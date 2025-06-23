@@ -3,10 +3,20 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { authenticateToken, AuthenticatedRequest } from "./middleware/auth";
 import authRoutes from "./routes/auth";
+import depositRoutes from "./routes/deposit";
+import walletRoutes from "./routes/wallet";
+import stakingTierRoutes from "./routes/staking-tiers";
+import stakeRoutes from "./routes/stake";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
   app.use('/api/auth', authRoutes);
+  
+  // XNRT Platform routes
+  app.use('/api', depositRoutes);
+  app.use('/api', walletRoutes);
+  app.use('/api', stakingTierRoutes);
+  app.use('/api', stakeRoutes);
 
   // Protected route example
   app.get('/api/protected', authenticateToken, async (req: AuthenticatedRequest, res) => {
