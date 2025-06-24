@@ -40,11 +40,16 @@ app.use((req, res, next) => {
   next();
 });
 
+// Initialize cron jobs
+initializeCronJobs();
+
+// Register staking routes
+import("./routes/staking.routes").then(module => {
+  app.use("/api/staking", module.default);
+});
+
 (async () => {
   const server = await registerRoutes(app);
-
-  // Initialize cron jobs
-  initializeCronJobs();
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
