@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  createUser(user: InsertUser & { role?: string; permissions?: string[] }): Promise<User>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -19,10 +19,14 @@ export class DatabaseStorage implements IStorage {
     return user || undefined;
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
+  async createUser(insertUser: InsertUser & { role?: string; permissions?: string[] }): Promise<User> {
     const [user] = await db
       .insert(users)
-      .values(insertUser)
+      .values({
+        ...insertUser,
+        role: insertUser.role || 'user',
+        permissions: insertUser.permissions || ['basic:read']
+      })
       .returning();
     return user;
   }

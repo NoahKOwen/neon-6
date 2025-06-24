@@ -10,8 +10,10 @@ A complete Express.js backend API with TypeScript, PostgreSQL, JWT authenticatio
 - **Framework**: Express.js with TypeScript
 - **Database**: PostgreSQL with Drizzle ORM
 - **Authentication**: JWT-based with bcrypt password hashing (12 salt rounds)
+- **Authorization**: Role-Based Access Control (RBAC) with granular permissions
 - **API Design**: RESTful API with comprehensive validation
-- **Middleware**: JWT authentication middleware for protected routes
+- **Middleware**: JWT authentication + RBAC authorization middleware for protected routes
+- **Security**: API rate limiting with tiered limits based on operation type
 
 ### XNRT Platform Features
 - **Deposit System**: USDT to XNRT token conversion (1 USDT = 100 XNRT)
@@ -179,6 +181,14 @@ A complete Express.js backend API with TypeScript, PostgreSQL, JWT authenticatio
 
 ## Changelog
 
+- June 24, 2025: Role-Based Access Control (RBAC) Implementation
+  - Added comprehensive RBAC system with role and permission-based access control
+  - Implemented 4 user roles: user, vip, moderator, admin with hierarchical permissions
+  - Created 25+ granular permissions for different system operations
+  - Added role management endpoints for admins to manage user roles and permissions
+  - Updated all API routes with appropriate permission checks
+  - Created migration script to update existing users with default roles
+  - Enhanced security with fine-grained access control across all modules
 - June 24, 2025: API Rate Limiting Implementation
   - Added comprehensive rate limiting middleware with express-rate-limit
   - Implemented tiered rate limits: General (100/15min), Auth (5/15min), Financial (10/1hr), Mining (10/5min), Admin (50/10min), Tasks (5/1hr)

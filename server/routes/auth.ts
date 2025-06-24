@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { storage } from '../storage';
 import { generateToken } from '../utils/jwt';
 import { insertUserSchema } from '@shared/schema';
+import { getDefaultUserRoleAndPermissions } from '../utils/assignDefaultRoles';
 
 const router = Router();
 
@@ -31,10 +32,15 @@ router.post('/register', async (req: Request, res: Response) => {
     const saltRounds = 12;
     const hashedPassword = await bcrypt.hash(validatedData.password, saltRounds);
 
+    // Get default role and permissions
+    const { role, permissions } = getDefaultUserRoleAndPermissions();
+
     // Create user
     const newUser = await storage.createUser({
       email: validatedData.email,
       password: hashedPassword,
+      role,
+      permissions,
     });
 
     // Generate JWT token

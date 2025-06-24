@@ -1,7 +1,8 @@
 import { Router, Response } from 'express';
+import { authenticateToken, AuthenticatedRequest } from '../middleware/auth';
+import { requirePermission, PERMISSIONS } from '../middleware/rbac';
 import { db } from '../db';
 import { miningSessions, xnrtWallets } from '@shared/schema';
-import { authenticateToken, AuthenticatedRequest } from '../middleware/auth';
 import { eq, and } from 'drizzle-orm';
 import { z } from 'zod';
 
@@ -13,7 +14,7 @@ const BASE_REWARD = 5; // 5 XNRT base reward
 const AD_BOOST_PERCENT = 10; // 10% boost for watching ads
 
 // POST /api/mining/start - Start 3-hour mining session
-router.post('/mining/start', authenticateToken, async (req: AuthenticatedRequest, res: Response) => {
+router.post('/mining/start', authenticateToken, requirePermission(PERMISSIONS.MINING_START), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.user!.userId;
 
@@ -113,7 +114,7 @@ router.post('/mining/ad', authenticateToken, async (req: AuthenticatedRequest, r
 });
 
 // POST /api/mining/claim - Claim up to 5 XNRT + ad boost
-router.post('/mining/claim', authenticateToken, async (req: AuthenticatedRequest, res: Response) => {
+router.post('/mining/claim', authenticateToken, requirePermission(PERMISSIONS.MINING_CLAIM), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.user!.userId;
 

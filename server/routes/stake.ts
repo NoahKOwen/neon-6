@@ -1,5 +1,6 @@
 import { Router, Response } from 'express';
 import { authenticateToken, AuthenticatedRequest } from '../middleware/auth';
+import { requirePermission, PERMISSIONS } from '../middleware/rbac';
 import { db } from '../db';
 import { stakes, stakingTiers, xnrtWallets } from '@shared/schema';
 import { eq } from 'drizzle-orm';
@@ -13,7 +14,7 @@ const stakeSchema = z.object({
 });
 
 // Create a new stake
-router.post('/stake', authenticateToken, async (req: AuthenticatedRequest, res: Response) => {
+router.post('/stake', authenticateToken, requirePermission(PERMISSIONS.STAKE_CREATE), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const validatedData = stakeSchema.parse(req.body);
     const { tierId, amount } = validatedData;
@@ -85,7 +86,7 @@ router.post('/stake', authenticateToken, async (req: AuthenticatedRequest, res: 
 });
 
 // Get user's stakes
-router.get('/stakes', authenticateToken, async (req: AuthenticatedRequest, res: Response) => {
+router.get('/stakes', authenticateToken, requirePermission(PERMISSIONS.STAKE_VIEW), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.user!.userId;
     

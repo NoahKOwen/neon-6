@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { authenticateToken, AuthenticatedRequest } from '../middleware/auth';
+import { requirePermission, PERMISSIONS } from '../middleware/rbac';
 import { db } from '../db';
 import { deposits, xnrtWallets } from '@shared/schema';
 import { eq } from 'drizzle-orm';
@@ -12,7 +13,7 @@ const depositSchema = z.object({
   amountUSDT: z.number().min(1, 'Amount must be at least 1 USDT'),
 });
 
-router.post('/deposit', authenticateToken, async (req: AuthenticatedRequest, res: Response) => {
+router.post('/deposit', authenticateToken, requirePermission(PERMISSIONS.FINANCE_DEPOSIT), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const validatedData = depositSchema.parse(req.body);
     const { amountUSDT } = validatedData;
@@ -74,7 +75,7 @@ router.post('/deposit', authenticateToken, async (req: AuthenticatedRequest, res
 });
 
 // Get user's deposit history
-router.get('/deposits', authenticateToken, async (req: AuthenticatedRequest, res: Response) => {
+router.get('/deposits', authenticateToken, requirePermission(PERMISSIONS.BASIC_READ), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.user!.userId;
     
