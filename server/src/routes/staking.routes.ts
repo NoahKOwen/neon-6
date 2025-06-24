@@ -1,37 +1,15 @@
-import { Router } from 'express';
-import { authenticateToken } from '../../middleware/auth';
-import { requirePermission } from '../../middleware/rbac';
-import { financialLimiter } from '../../middleware/rateLimiter';
-import * as stakingController from '../controllers/staking.controller';
+import express from "express";
+import {
+  getStakingPlans,
+  getStakingPositions,
+  createStakingPosition,
+} from "@/controllers/staking.controller";
+import { authMiddleware } from "@/middleware/auth";
 
-const router = Router();
+const router = express.Router();
 
-// Get all staking tiers (public endpoint)
-router.get('/staking-tiers', stakingController.getStakingTiers);
-
-// Create new staking tier (admin only)
-router.post(
-  '/admin/staking-tier',
-  authenticateToken,
-  requirePermission('ADMIN_ACCESS'),
-  stakingController.createStakingTier
-);
-
-// Create new stake
-router.post(
-  '/stake',
-  financialLimiter,
-  authenticateToken,
-  requirePermission('FINANCIAL_TRANSACTIONS'),
-  stakingController.createStake
-);
-
-// Get user's stakes
-router.get(
-  '/stakes',
-  authenticateToken,
-  requirePermission('VIEW_STAKES'),
-  stakingController.getUserStakes
-);
+router.get("/plans", authMiddleware, getStakingPlans);
+router.get("/positions", authMiddleware, getStakingPositions);
+router.post("/positions", authMiddleware, createStakingPosition);
 
 export default router;

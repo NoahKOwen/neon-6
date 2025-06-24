@@ -1,130 +1,61 @@
-import { Request, Response } from 'express';
-import { db } from '../../db';
-import { stakingTiers, stakes, xnrtWallets } from '../db/schema';
-import { AuthenticatedRequest } from '../../middleware/auth';
-import { eq, and } from 'drizzle-orm';
-import { insertStakingTierSchema, insertStakeSchema } from '../db/schema';
+import { db } from "@/lib/db";
+import { stakingPlans, stakingPositions } from "@/db/schema";
+import { eq } from "drizzle-orm";
+import { Request, Response } from "express";
+import dayjs from "dayjs";
 
-// Get all staking tiers
-export const getStakingTiers = async (req: Request, res: Response) => {
-  try {
-    const tiers = await db.select().from(stakingTiers);
-    res.json(tiers);
-  } catch (error) {
-    console.error('Error fetching staking tiers:', error);
-    res.status(500).json({ error: 'Failed to fetch staking tiers' });
-  }
+// GET /api/staking/plans
+export const getStakingPlans = async (req: Request, res: Response) => {
+  const plans = await db
+    .select()
+    .from(stakingPlans)
+    .where(eq(stakingPlans.isActive, true));
+  return res.json(plans);
 };
 
-// Create new staking tier (admin only)
-export const createStakingTier = async (req: AuthenticatedRequest, res: Response) => {
-  try {
-    const validatedData = insertStakingTierSchema.parse(req.body);
-    
-    const [newTier] = await db
-      .insert(stakingTiers)
-      .values(validatedData)
-      .returning();
-    
-    res.status(201).json(newTier);
-  } catch (error) {
-    console.error('Error creating staking tier:', error);
-    res.status(500).json({ error: 'Failed to create staking tier' });
-  }
+// GET /api/staking/positions
+export const getStakingPositions = async (req: Request, res: Response) => {
+  const userId = req.user.id;
+  const positions = await db
+    .select()
+    .from(stakingPositions)
+    .where(eq(stakingPositions.userId, userId));
+  return res.json(positions);
 };
 
-// Create new stake
-export const createStake = async (req: AuthenticatedRequest, res: Response) => {
-  try {
-    const { tierId, amount } = req.body;
-    const userId = req.user!.userId;
+// POST /api/staking/positions
+export const createStakingPosition = async (req: Request, res: Response) => {
+  const userId = req.user.id;
+  const { planId, amount } = req.body;
 
-    // Validate input
-    if (!tierId || !amount || amount <= 0) {
-      return res.status(400).json({ error: 'Invalid tier ID or amount' });
-    }
+  const plan = await db.query.stakingPlans.findFirst({
+    where: eq(stakingPlans.id, planId),
+  });
+  if (!plan) return res.status(404).json({ error: "Plan not found" });
 
-    // Check if tier exists
-    const [tier] = await db
-      .select()
-      .from(stakingTiers)
-      .where(eq(stakingTiers.id, tierId));
-
-    if (!tier) {
-      return res.status(404).json({ error: 'Staking tier not found' });
-    }
-
-    // Check user's wallet balance
-    const [wallet] = await db
-      .select()
-      .from(xnrtWallets)
-      .where(eq(xnrtWallets.userId, userId));
-
-    if (!wallet || wallet.balance < amount) {
-      return res.status(400).json({ error: 'Insufficient XNRT balance' });
-    }
-
-    // Calculate end date
-    const startDate = new Date();
-    const endDate = new Date();
-    endDate.setDate(startDate.getDate() + tier.durationDays);
-
-    // Create stake
-    const [newStake] = await db
-      .insert(stakes)
-      .values({
-        userId,
-        tierId,
-        amount,
-        startDate: startDate.toISOString(),
-        endDate: endDate.toISOString(),
-      })
-      .returning();
-
-    // Update wallet balance
-    await db
-      .update(xnrtWallets)
-      .set({ balance: wallet.balance - amount })
-      .where(eq(xnrtWallets.userId, userId));
-
-    // Return stake with tier information
-    const stakeWithTier = {
-      ...newStake,
-      tier,
-    };
-
-    res.status(201).json(stakeWithTier);
-  } catch (error) {
-    console.error('Error creating stake:', error);
-    res.status(500).json({ error: 'Failed to create stake' });
+  const amountNum = parseFloat(amount);
+  if (
+    amountNum < parseFloat(plan.minAmount) ||
+    amountNum > parseFloat(plan.maxAmount)
+  ) {
+    return res.status(400).json({ error: "Amount out of allowed range" });
   }
-};
 
-// Get user's stakes
-export const getUserStakes = async (req: AuthenticatedRequest, res: Response) => {
-  try {
-    const userId = req.user!.userId;
+  const multiplier = amountNum / 10000;
+  const dailyReward = parseFloat(plan.dailyEarningInXnrt) * multiplier;
+  const totalReward = parseFloat(plan.totalReturn) * multiplier;
+  const endDate = dayjs().add(plan.planDays, "day").toDate();
 
-    const userStakes = await db
-      .select({
-        id: stakes.id,
-        amount: stakes.amount,
-        startDate: stakes.startDate,
-        endDate: stakes.endDate,
-        tier: {
-          id: stakingTiers.id,
-          name: stakingTiers.name,
-          durationDays: stakingTiers.durationDays,
-          roiPercent: stakingTiers.roiPercent,
-        },
-      })
-      .from(stakes)
-      .innerJoin(stakingTiers, eq(stakes.tierId, stakingTiers.id))
-      .where(eq(stakes.userId, userId));
+  await db.insert(stakingPositions).values({
+    userId,
+    planId: plan.id,
+    planName: plan.tierName,
+    amount: amountNum,
+    dailyReward,
+    totalReward,
+    endDate,
+    status: "active",
+  });
 
-    res.json(userStakes);
-  } catch (error) {
-    console.error('Error fetching user stakes:', error);
-    res.status(500).json({ error: 'Failed to fetch stakes' });
-  }
+  return res.status(201).json({ success: true });
 };
