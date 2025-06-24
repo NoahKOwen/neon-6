@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 interface MiningStatus {
   canStart: boolean;
@@ -13,13 +13,13 @@ export default function Mining() {
   const [status, setStatus] = useState<MiningStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem("token");
     if (!token) {
-      navigate('/');
+      navigate("/");
       return;
     }
     fetchMiningStatus();
@@ -27,17 +27,17 @@ export default function Mining() {
 
   const fetchMiningStatus = async () => {
     try {
-      const token = localStorage.getItem('token');
-      const res = await fetch('/api/mining/status', {
-        headers: { 'Authorization': `Bearer ${token}` }
+      const token = localStorage.getItem("token");
+      const res = await fetch("/api/mining/status", {
+        headers: { Authorization: `Bearer ${token}` },
       });
-      
+
       if (res.ok) {
         const data = await res.json();
         setStatus(data);
       }
     } catch (error) {
-      setMessage('Failed to fetch mining status');
+      setMessage("Failed to fetch mining status");
     } finally {
       setLoading(false);
     }
@@ -46,21 +46,21 @@ export default function Mining() {
   const startMining = async () => {
     setActionLoading(true);
     try {
-      const token = localStorage.getItem('token');
-      const res = await fetch('/api/mining/start', {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${token}` }
+      const token = localStorage.getItem("token");
+      const res = await fetch("/api/mining/start", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
       });
-      
+
       const data = await res.json();
       if (res.ok) {
-        setMessage('Mining session started!');
+        setMessage("Mining session started!");
         fetchMiningStatus();
       } else {
-        setMessage(data.error || 'Failed to start mining');
+        setMessage(data.error || "Failed to start mining");
       }
     } catch (error) {
-      setMessage('Network error occurred');
+      setMessage("Network error occurred");
     } finally {
       setActionLoading(false);
     }
@@ -69,21 +69,21 @@ export default function Mining() {
   const watchAd = async () => {
     setActionLoading(true);
     try {
-      const token = localStorage.getItem('token');
-      const res = await fetch('/api/mining/ad', {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${token}` }
+      const token = localStorage.getItem("token");
+      const res = await fetch("/api/mining/ad", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
       });
-      
+
       const data = await res.json();
       if (res.ok) {
-        setMessage('Ad watched! +10% mining boost applied');
+        setMessage("Ad watched! +10% mining boost applied");
         fetchMiningStatus();
       } else {
-        setMessage(data.error || 'Failed to watch ad');
+        setMessage(data.error || "Failed to watch ad");
       }
     } catch (error) {
-      setMessage('Network error occurred');
+      setMessage("Network error occurred");
     } finally {
       setActionLoading(false);
     }
@@ -92,21 +92,21 @@ export default function Mining() {
   const claimRewards = async () => {
     setActionLoading(true);
     try {
-      const token = localStorage.getItem('token');
-      const res = await fetch('/api/mining/claim', {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${token}` }
+      const token = localStorage.getItem("token");
+      const res = await fetch("/api/mining/claim", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
       });
-      
+
       const data = await res.json();
       if (res.ok) {
         setMessage(`Claimed ${data.amount} XNRT!`);
         fetchMiningStatus();
       } else {
-        setMessage(data.error || 'Failed to claim rewards');
+        setMessage(data.error || "Failed to claim rewards");
       }
     } catch (error) {
-      setMessage('Network error occurred');
+      setMessage("Network error occurred");
     } finally {
       setActionLoading(false);
     }
@@ -116,7 +116,7 @@ export default function Mining() {
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
     const secs = seconds % 60;
-    return `${hours}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    return `${hours}:${minutes.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
   };
 
   if (loading) {
@@ -144,7 +144,7 @@ export default function Mining() {
         <div className="px-4 py-6 sm:px-0">
           <div className="bg-white shadow rounded-lg p-6 mb-6">
             <h2 className="text-xl font-semibold mb-4">Mining Status</h2>
-            
+
             {message && (
               <div className="mb-4 p-3 bg-blue-100 border border-blue-400 text-blue-700 rounded">
                 {message}
@@ -156,7 +156,10 @@ export default function Mining() {
                 <div className="bg-green-100 p-4 rounded-lg">
                   <h3 className="font-medium text-green-800">Mining Active</h3>
                   <p className="text-green-600">
-                    Time remaining: {status.timeRemaining ? formatTime(status.timeRemaining) : 'Calculating...'}
+                    Time remaining:{" "}
+                    {status.timeRemaining
+                      ? formatTime(status.timeRemaining)
+                      : "Calculating..."}
                   </p>
                   <p className="text-green-600">
                     Current earnings: {status.earnedAmount || 0} XNRT
@@ -170,7 +173,9 @@ export default function Mining() {
                       disabled={actionLoading}
                       className="bg-yellow-600 text-white px-4 py-2 rounded hover:bg-yellow-700 disabled:opacity-50"
                     >
-                      {actionLoading ? 'Processing...' : 'Watch Ad (+10% Boost)'}
+                      {actionLoading
+                        ? "Processing..."
+                        : "Watch Ad (+10% Boost)"}
                     </button>
                   )}
 
@@ -180,7 +185,7 @@ export default function Mining() {
                       disabled={actionLoading}
                       className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 disabled:opacity-50"
                     >
-                      {actionLoading ? 'Claiming...' : 'Claim Rewards'}
+                      {actionLoading ? "Claiming..." : "Claim Rewards"}
                     </button>
                   )}
                 </div>
@@ -199,7 +204,7 @@ export default function Mining() {
                   disabled={actionLoading || !status?.canStart}
                   className="bg-blue-600 text-white px-6 py-3 rounded hover:bg-blue-700 disabled:opacity-50"
                 >
-                  {actionLoading ? 'Starting...' : 'Start Mining Session'}
+                  {actionLoading ? "Starting..." : "Start Mining Session"}
                 </button>
 
                 {!status?.canStart && (

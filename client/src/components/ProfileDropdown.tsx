@@ -1,31 +1,35 @@
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuLabel, 
-  DropdownMenuSeparator, 
-  DropdownMenuTrigger 
-} from '@/components/ui/dropdown-menu';
-import { Badge } from '@/components/ui/badge';
-import { User, Settings, LogOut, Shield } from 'lucide-react';
-import { useUserInfo } from '@/hooks/useAuth';
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Badge } from "@/components/ui/badge";
+import { User, Settings, LogOut, Shield } from "lucide-react";
+import { useUserInfo } from "@/hooks/useAuth";
 
 export const ProfileDropdown = () => {
   const { userInfo, isLoading } = useUserInfo();
 
   const handleLogout = () => {
     localStorage.clear();
-    window.location.href = '/login';
+    window.location.href = "/login";
   };
 
   const getRoleBadgeColor = (role: string) => {
     switch (role) {
-      case 'admin': return 'bg-red-500 text-white';
-      case 'moderator': return 'bg-orange-500 text-white';
-      case 'vip': return 'bg-purple-500 text-white';
-      default: return 'bg-blue-500 text-white';
+      case "admin":
+        return "bg-red-500 text-white";
+      case "moderator":
+        return "bg-orange-500 text-white";
+      case "vip":
+        return "bg-purple-500 text-white";
+      default:
+        return "bg-blue-500 text-white";
     }
   };
 
@@ -42,7 +46,9 @@ export const ProfileDropdown = () => {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="sm" className="flex items-center gap-2">
           <User className="h-4 w-4" />
-          <span className="hidden sm:inline">{userInfo.email.split('@')[0]}</span>
+          <span className="hidden sm:inline">
+            {userInfo.email.split("@")[0]}
+          </span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
@@ -60,26 +66,26 @@ export const ProfileDropdown = () => {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        
-        <DropdownMenuItem onClick={() => window.location.href = '/dashboard'}>
+
+        <DropdownMenuItem onClick={() => (window.location.href = "/dashboard")}>
           <User className="mr-2 h-4 w-4" />
           Dashboard
         </DropdownMenuItem>
-        
-        {(userInfo.role === 'admin' || userInfo.role === 'moderator') && (
-          <DropdownMenuItem onClick={() => window.location.href = '/admin'}>
+
+        {(userInfo.role === "admin" || userInfo.role === "moderator") && (
+          <DropdownMenuItem onClick={() => (window.location.href = "/admin")}>
             <Shield className="mr-2 h-4 w-4" />
             Admin Panel
           </DropdownMenuItem>
         )}
-        
+
         <DropdownMenuItem disabled>
           <Settings className="mr-2 h-4 w-4" />
           Settings
         </DropdownMenuItem>
-        
+
         <DropdownMenuSeparator />
-        
+
         <DropdownMenuItem onClick={handleLogout} className="text-red-600">
           <LogOut className="mr-2 h-4 w-4" />
           Logout

@@ -2,13 +2,13 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { authenticateToken, AuthenticatedRequest } from "./middleware/auth";
-import { 
-  generalLimiter, 
-  authLimiter, 
-  financialLimiter, 
-  miningLimiter, 
-  adminLimiter, 
-  taskLimiter 
+import {
+  generalLimiter,
+  authLimiter,
+  financialLimiter,
+  miningLimiter,
+  adminLimiter,
+  taskLimiter,
 } from "./middleware/rateLimiter";
 import authRoutes from "./routes/auth";
 import depositRoutes from "./routes/deposit";
@@ -29,69 +29,73 @@ import roleManagementRoutes from "./routes/roleManagement";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Apply general rate limiting to all API routes
-  app.use('/api', generalLimiter);
-  
+  app.use("/api", generalLimiter);
+
   // Auth routes with strict rate limiting
-  app.use('/api/auth', authLimiter, authRoutes);
-  
+  app.use("/api/auth", authLimiter, authRoutes);
+
   // Financial operations with strict rate limiting
-  app.use('/api/deposit', financialLimiter, depositRoutes);
-  app.use('/api/withdraw', financialLimiter, withdrawalRoutes);
-  
+  app.use("/api/deposit", financialLimiter, depositRoutes);
+  app.use("/api/withdraw", financialLimiter, withdrawalRoutes);
+
   // Mining routes with specific rate limiting
-  app.use('/api/mining', miningLimiter, miningRoutes);
-  
+  app.use("/api/mining", miningLimiter, miningRoutes);
+
   // Task routes with submission rate limiting
-  app.use('/api/tasks', taskLimiter, taskRoutes);
-  
+  app.use("/api/tasks", taskLimiter, taskRoutes);
+
   // Admin routes with elevated rate limiting
-  app.use('/api/admin', adminLimiter, adminRoutes);
-  
+  app.use("/api/admin", adminLimiter, adminRoutes);
+
   // Rate limit monitoring routes (admin only)
-  app.use('/api/admin/rate-limits', adminLimiter, rateLimitMonitorRoutes);
-  
+  app.use("/api/admin/rate-limits", adminLimiter, rateLimitMonitorRoutes);
+
   // Role management routes (admin only)
-  app.use('/api/rbac', adminLimiter, roleManagementRoutes);
-  
+  app.use("/api/rbac", adminLimiter, roleManagementRoutes);
+
   // Standard XNRT Platform routes
-  app.use('/api', walletRoutes);
-  app.use('/api', stakingTierRoutes);
-  app.use('/api', stakeRoutes);
-  app.use('/api', kycRoutes);
-  app.use('/api', loyaltyRoutes);
-  app.use('/api/loan', loanRoutes);
-  app.use('/api/leaderboard', leaderboardRoutes);
-  app.use('/api/checkin', checkinRoutes);
+  app.use("/api", walletRoutes);
+  app.use("/api", stakingTierRoutes);
+  app.use("/api", stakeRoutes);
+  app.use("/api", kycRoutes);
+  app.use("/api", loyaltyRoutes);
+  app.use("/api/loan", loanRoutes);
+  app.use("/api/leaderboard", leaderboardRoutes);
+  app.use("/api/checkin", checkinRoutes);
 
   // Protected route example
-  app.get('/api/protected', authenticateToken, async (req: AuthenticatedRequest, res) => {
-    try {
-      if (!req.user) {
-        return res.status(401).json({ message: 'User not authenticated' });
-      }
+  app.get(
+    "/api/protected",
+    authenticateToken,
+    async (req: AuthenticatedRequest, res) => {
+      try {
+        if (!req.user) {
+          return res.status(401).json({ message: "User not authenticated" });
+        }
 
-      const user = await storage.getUser(req.user.userId);
-      if (!user) {
-        return res.status(404).json({ message: 'User not found' });
-      }
+        const user = await storage.getUser(req.user.userId);
+        if (!user) {
+          return res.status(404).json({ message: "User not found" });
+        }
 
-      const { password, ...userWithoutPassword } = user;
-      res.json({
-        message: 'Access granted to protected resource',
-        user: userWithoutPassword,
-      });
-    } catch (error) {
-      console.error('Protected route error:', error);
-      res.status(500).json({ message: 'Internal server error' });
-    }
-  });
+        const { password, ...userWithoutPassword } = user;
+        res.json({
+          message: "Access granted to protected resource",
+          user: userWithoutPassword,
+        });
+      } catch (error) {
+        console.error("Protected route error:", error);
+        res.status(500).json({ message: "Internal server error" });
+      }
+    },
+  );
 
   // Health check endpoint
-  app.get('/api/health', (req, res) => {
-    res.json({ 
-      status: 'OK', 
+  app.get("/api/health", (req, res) => {
+    res.json({
+      status: "OK",
       timestamp: new Date().toISOString(),
-      environment: process.env.NODE_ENV || 'development'
+      environment: process.env.NODE_ENV || "development",
     });
   });
 

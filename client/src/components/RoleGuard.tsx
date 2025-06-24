@@ -1,5 +1,10 @@
-import { Navigate } from 'react-router-dom';
-import { useUserInfo, hasRole, hasAnyRole, hasPermission } from '@/hooks/useAuth';
+import { Navigate } from "react-router-dom";
+import {
+  useUserInfo,
+  hasRole,
+  hasAnyRole,
+  hasPermission,
+} from "@/hooks/useAuth";
 
 interface RoleGuardProps {
   children: JSX.Element;
@@ -9,12 +14,12 @@ interface RoleGuardProps {
   fallbackRoute?: string;
 }
 
-export const RoleGuard = ({ 
-  children, 
-  requiredRole, 
-  requiredRoles, 
+export const RoleGuard = ({
+  children,
+  requiredRole,
+  requiredRoles,
   requiredPermission,
-  fallbackRoute = '/dashboard' 
+  fallbackRoute = "/dashboard",
 }: RoleGuardProps) => {
   const { userInfo, isLoading, error } = useUserInfo();
 
@@ -43,7 +48,10 @@ export const RoleGuard = ({
   }
 
   // Check permission-based access
-  if (requiredPermission && !hasPermission(userInfo.permissions, requiredPermission)) {
+  if (
+    requiredPermission &&
+    !hasPermission(userInfo.permissions, requiredPermission)
+  ) {
     return <Navigate to={fallbackRoute} replace />;
   }
 

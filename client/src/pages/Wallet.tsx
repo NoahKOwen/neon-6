@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 interface WalletData {
   balance: number;
@@ -17,14 +17,14 @@ export default function Wallet() {
   const [deposits, setDeposits] = useState<Deposit[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
-  const [message, setMessage] = useState('');
-  const [depositAmount, setDepositAmount] = useState('');
+  const [message, setMessage] = useState("");
+  const [depositAmount, setDepositAmount] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem("token");
     if (!token) {
-      navigate('/');
+      navigate("/");
       return;
     }
     fetchWalletData();
@@ -33,17 +33,17 @@ export default function Wallet() {
 
   const fetchWalletData = async () => {
     try {
-      const token = localStorage.getItem('token');
-      const res = await fetch('/api/wallet', {
-        headers: { 'Authorization': `Bearer ${token}` }
+      const token = localStorage.getItem("token");
+      const res = await fetch("/api/wallet", {
+        headers: { Authorization: `Bearer ${token}` },
       });
-      
+
       if (res.ok) {
         const data = await res.json();
         setWallet(data);
       }
     } catch (error) {
-      setMessage('Failed to fetch wallet data');
+      setMessage("Failed to fetch wallet data");
     } finally {
       setLoading(false);
     }
@@ -51,17 +51,17 @@ export default function Wallet() {
 
   const fetchDeposits = async () => {
     try {
-      const token = localStorage.getItem('token');
-      const res = await fetch('/api/deposits', {
-        headers: { 'Authorization': `Bearer ${token}` }
+      const token = localStorage.getItem("token");
+      const res = await fetch("/api/deposits", {
+        headers: { Authorization: `Bearer ${token}` },
       });
-      
+
       if (res.ok) {
         const data = await res.json();
         setDeposits(data);
       }
     } catch (error) {
-      console.error('Failed to fetch deposits');
+      console.error("Failed to fetch deposits");
     }
   };
 
@@ -71,29 +71,29 @@ export default function Wallet() {
 
     setActionLoading(true);
     try {
-      const token = localStorage.getItem('token');
-      const res = await fetch('/api/deposit/deposit', {
-        method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}` 
+      const token = localStorage.getItem("token");
+      const res = await fetch("/api/deposit/deposit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          usdtAmount: parseFloat(depositAmount)
-        })
+          usdtAmount: parseFloat(depositAmount),
+        }),
       });
-      
+
       const data = await res.json();
       if (res.ok) {
         setMessage(`Deposit successful! You received ${data.xnrtAmount} XNRT`);
-        setDepositAmount('');
+        setDepositAmount("");
         fetchWalletData();
         fetchDeposits();
       } else {
-        setMessage(data.error || 'Deposit failed');
+        setMessage(data.error || "Deposit failed");
       }
     } catch (error) {
-      setMessage('Network error occurred');
+      setMessage("Network error occurred");
     } finally {
       setActionLoading(false);
     }
@@ -144,10 +144,12 @@ export default function Wallet() {
             <p className="text-gray-600 mb-4">
               Convert USDT to XNRT tokens. Exchange rate: 1 USDT = 100 XNRT
             </p>
-            
+
             <form onSubmit={makeDeposit} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700">USDT Amount</label>
+                <label className="block text-sm font-medium text-gray-700">
+                  USDT Amount
+                </label>
                 <input
                   type="number"
                   min="0.01"
@@ -160,7 +162,8 @@ export default function Wallet() {
                 />
                 {depositAmount && (
                   <p className="text-sm text-gray-600 mt-1">
-                    You will receive: {(parseFloat(depositAmount) * 100).toFixed(2)} XNRT
+                    You will receive:{" "}
+                    {(parseFloat(depositAmount) * 100).toFixed(2)} XNRT
                   </p>
                 )}
               </div>
@@ -170,7 +173,7 @@ export default function Wallet() {
                 disabled={actionLoading || !depositAmount}
                 className="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700 disabled:opacity-50"
               >
-                {actionLoading ? 'Processing...' : 'Make Deposit'}
+                {actionLoading ? "Processing..." : "Make Deposit"}
               </button>
             </form>
           </div>
@@ -183,7 +186,10 @@ export default function Wallet() {
             ) : (
               <div className="space-y-3">
                 {deposits.map((deposit) => (
-                  <div key={deposit.id} className="flex justify-between items-center p-3 border rounded-lg">
+                  <div
+                    key={deposit.id}
+                    className="flex justify-between items-center p-3 border rounded-lg"
+                  >
                     <div>
                       <p className="font-medium text-gray-900">
                         {deposit.usdtAmount} USDT → {deposit.xnrtAmount} XNRT

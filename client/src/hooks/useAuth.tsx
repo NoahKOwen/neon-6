@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 interface JwtPayload {
   userId: number;
@@ -21,26 +21,26 @@ export const useTokenExpiry = () => {
 
   useEffect(() => {
     const checkToken = () => {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem("token");
       if (!token) {
-        navigate('/login', { replace: true });
+        navigate("/login", { replace: true });
         return;
       }
 
       try {
         // Decode JWT manually (simple base64 decode for payload)
-        const payload = JSON.parse(atob(token.split('.')[1])) as JwtPayload;
-        
+        const payload = JSON.parse(atob(token.split(".")[1])) as JwtPayload;
+
         // Check if token is expired
         if (payload.exp < Date.now() / 1000) {
           localStorage.clear();
-          navigate('/login', { replace: true });
-          console.log('Session expired, please log in again');
+          navigate("/login", { replace: true });
+          console.log("Session expired, please log in again");
         }
       } catch (error) {
-        console.error('Invalid token:', error);
+        console.error("Invalid token:", error);
         localStorage.clear();
-        navigate('/login', { replace: true });
+        navigate("/login", { replace: true });
       }
     };
 
@@ -62,28 +62,28 @@ export const useUserInfo = () => {
     const fetchUserInfo = async () => {
       try {
         setIsLoading(true);
-        const token = localStorage.getItem('token');
+        const token = localStorage.getItem("token");
         if (!token) {
-          setError('No token found');
+          setError("No token found");
           return;
         }
 
-        const response = await fetch('/api/rbac/me', {
+        const response = await fetch("/api/rbac/me", {
           headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
           },
         });
 
         if (!response.ok) {
-          throw new Error('Failed to fetch user info');
+          throw new Error("Failed to fetch user info");
         }
 
         const data = await response.json();
         setUserInfo(data);
         setError(null);
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'An error occurred');
+        setError(err instanceof Error ? err.message : "An error occurred");
         setUserInfo(null);
       } finally {
         setIsLoading(false);
@@ -93,10 +93,18 @@ export const useUserInfo = () => {
     fetchUserInfo();
   }, []);
 
-  return { userInfo, isLoading, error, refetch: () => window.location.reload() };
+  return {
+    userInfo,
+    isLoading,
+    error,
+    refetch: () => window.location.reload(),
+  };
 };
 
-export const hasPermission = (userPermissions: string[], requiredPermission: string): boolean => {
+export const hasPermission = (
+  userPermissions: string[],
+  requiredPermission: string,
+): boolean => {
   return userPermissions.includes(requiredPermission);
 };
 
@@ -104,6 +112,9 @@ export const hasRole = (userRole: string, requiredRole: string): boolean => {
   return userRole === requiredRole;
 };
 
-export const hasAnyRole = (userRole: string, requiredRoles: string[]): boolean => {
+export const hasAnyRole = (
+  userRole: string,
+  requiredRoles: string[],
+): boolean => {
   return requiredRoles.includes(userRole);
 };

@@ -1,4 +1,11 @@
-import { pgTable, text, serial, integer, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  serial,
+  integer,
+  timestamp,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { relations } from "drizzle-orm";
@@ -22,7 +29,9 @@ export const deposits = pgTable("deposits", {
 });
 
 export const xnrtWallets = pgTable("xnrt_wallets", {
-  userId: integer("user_id").primaryKey().references(() => users.id),
+  userId: integer("user_id")
+    .primaryKey()
+    .references(() => users.id),
   balance: integer("balance").default(0),
 });
 
@@ -54,7 +63,9 @@ export const referralRewards = pgTable("referral_rewards", {
 // Withdrawals table
 export const withdrawals = pgTable("withdrawals", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull().references(() => users.id),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id),
   amount: integer("amount").notNull(),
   status: text("status").notNull().default("pending"), // pending, approved, rejected
   adminNote: text("admin_note"),
@@ -65,7 +76,9 @@ export const withdrawals = pgTable("withdrawals", {
 // Mining sessions table
 export const miningSessions = pgTable("mining_sessions", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull().references(() => users.id),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id),
   startTime: timestamp("start_time").notNull(),
   endTime: timestamp("end_time").notNull(),
   baseReward: integer("base_reward").notNull().default(5), // Base 5 XNRT
@@ -78,7 +91,9 @@ export const miningSessions = pgTable("mining_sessions", {
 // KYC submissions table
 export const kycSubmissions = pgTable("kyc_submissions", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull().references(() => users.id),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id),
   documentUrl: text("document_url").notNull(),
   status: text("status").notNull().default("pending"), // pending, approved, rejected
   adminNote: text("admin_note"),
@@ -89,7 +104,9 @@ export const kycSubmissions = pgTable("kyc_submissions", {
 // Loyalty scores table
 export const loyaltyScores = pgTable("loyalty_scores", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull().references(() => users.id),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id),
   totalScore: integer("total_score").notNull().default(0),
   miningSessionsCount: integer("mining_sessions_count").notNull().default(0),
   directReferralsCount: integer("direct_referrals_count").notNull().default(0),
@@ -99,7 +116,9 @@ export const loyaltyScores = pgTable("loyalty_scores", {
 // Loans table
 export const loans = pgTable("loans", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull().references(() => users.id),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id),
   amountRequested: integer("amount_requested").notNull(),
   status: text("status").notNull().default("pending"), // pending, approved, rejected
   reason: text("reason"),
@@ -111,7 +130,9 @@ export const loans = pgTable("loans", {
 // Tasks table
 export const tasks = pgTable("tasks", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull().references(() => users.id),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id),
   description: text("description").notNull(),
   proofUrl: text("proof_url").notNull(),
   status: text("status").notNull().default("pending"), // pending, approved, rejected
@@ -124,7 +145,9 @@ export const tasks = pgTable("tasks", {
 // Daily check-ins table
 export const dailyCheckins = pgTable("daily_checkins", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull().references(() => users.id),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id),
   checkinDate: timestamp("checkin_date").notNull(),
   reward: integer("reward").notNull().default(1), // 1 XNRT per check-in
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -158,13 +181,27 @@ export const xnrtWalletsRelations = relations(xnrtWallets, ({ one }) => ({
 
 export const stakesRelations = relations(stakes, ({ one }) => ({
   user: one(users, { fields: [stakes.userId], references: [users.id] }),
-  tier: one(stakingTiers, { fields: [stakes.tierId], references: [stakingTiers.id] }),
+  tier: one(stakingTiers, {
+    fields: [stakes.tierId],
+    references: [stakingTiers.id],
+  }),
 }));
 
-export const referralRewardsRelations = relations(referralRewards, ({ one }) => ({
-  referee: one(users, { fields: [referralRewards.refereeId], references: [users.id], relationName: "referee" }),
-  referrer: one(users, { fields: [referralRewards.referrerId], references: [users.id], relationName: "referrer" }),
-}));
+export const referralRewardsRelations = relations(
+  referralRewards,
+  ({ one }) => ({
+    referee: one(users, {
+      fields: [referralRewards.refereeId],
+      references: [users.id],
+      relationName: "referee",
+    }),
+    referrer: one(users, {
+      fields: [referralRewards.referrerId],
+      references: [users.id],
+      relationName: "referrer",
+    }),
+  }),
+);
 
 export const withdrawalsRelations = relations(withdrawals, ({ one }) => ({
   user: one(users, { fields: [withdrawals.userId], references: [users.id] }),
@@ -222,12 +259,16 @@ export const insertWithdrawalSchema = createInsertSchema(withdrawals).omit({
   updatedAt: true,
 });
 
-export const insertMiningSessionSchema = createInsertSchema(miningSessions).omit({
+export const insertMiningSessionSchema = createInsertSchema(
+  miningSessions,
+).omit({
   id: true,
   createdAt: true,
 });
 
-export const insertKycSubmissionSchema = createInsertSchema(kycSubmissions).omit({
+export const insertKycSubmissionSchema = createInsertSchema(
+  kycSubmissions,
+).omit({
   id: true,
   createdAt: true,
   updatedAt: true,

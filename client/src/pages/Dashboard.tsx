@@ -1,11 +1,24 @@
-import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Wallet, TrendingUp, Users, Clock, User, CheckCircle } from 'lucide-react';
-import { toast } from 'sonner';
-import { queryClient } from '@/lib/queryClient';
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  Wallet,
+  TrendingUp,
+  Users,
+  Clock,
+  User,
+  CheckCircle,
+} from "lucide-react";
+import { toast } from "sonner";
+import { queryClient } from "@/lib/queryClient";
 
 interface UserInfo {
   userId: number;
@@ -31,28 +44,28 @@ const Dashboard = () => {
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
 
   const { data: wallet } = useQuery<WalletData>({
-    queryKey: ['/api/wallet'],
+    queryKey: ["/api/wallet"],
   });
 
   const { data: checkinStatus } = useQuery<CheckinStatus>({
-    queryKey: ['/api/checkin/status'],
+    queryKey: ["/api/checkin/status"],
   });
 
   const { data: stakes } = useQuery({
-    queryKey: ['/api/stakes'],
+    queryKey: ["/api/stakes"],
   });
 
   // Fetch user role and info
   useEffect(() => {
     const fetchUserInfo = async () => {
       try {
-        const token = localStorage.getItem('token');
+        const token = localStorage.getItem("token");
         if (!token) return;
 
-        const response = await fetch('/api/rbac/me', {
+        const response = await fetch("/api/rbac/me", {
           headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
           },
         });
 
@@ -61,7 +74,7 @@ const Dashboard = () => {
           setUserInfo(data);
         }
       } catch (error) {
-        console.error('Error fetching user info:', error);
+        console.error("Error fetching user info:", error);
       }
     };
 
