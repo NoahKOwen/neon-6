@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import AdminNavigation from "../components/AdminNavigation";
 
 interface AdminSummary {
   totalUsers: number;
@@ -77,22 +78,24 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-white shadow">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
+    <>
+      <AdminNavigation />
+      <div className="min-h-screen bg-gray-50">
+        <div className="bg-white shadow">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex justify-between items-center py-4">
             <h1 className="text-2xl font-bold text-gray-900">
               Admin Dashboard
             </h1>
             <Link to="/dashboard" className="text-blue-600 hover:text-blue-500">
               ← Back to Dashboard
             </Link>
+            </div>
           </div>
         </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-        <div className="px-4 py-6 sm:px-0">
+        
+        <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+          <div className="px-4 py-6 sm:px-0">
           {message && (
             <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
               {message}
@@ -231,6 +234,6 @@ export default function AdminDashboard() {
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

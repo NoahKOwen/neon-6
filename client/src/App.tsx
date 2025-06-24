@@ -12,6 +12,7 @@ import Tasks from "./pages/Tasks";
 import Stake from "./pages/Stake";
 import Wallet from "./pages/Wallet";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminPanel from "./pages/AdminPanel";
 import NotFound from "./pages/not-found";
 
 function App() {
@@ -32,6 +33,11 @@ function App() {
               <Route path="/admin" element={
                 <RoleGuard requiredRoles={['admin', 'moderator']}>
                   <AdminDashboard />
+                </RoleGuard>
+              } />
+              <Route path="/admin/panel" element={
+                <RoleGuard requiredRole="admin">
+                  <AdminPanel />
                 </RoleGuard>
               } />
               <Route path="*" element={<NotFound />} />

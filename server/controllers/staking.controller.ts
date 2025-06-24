@@ -19,17 +19,70 @@ export const getStakingTiers = async (req: Request, res: Response) => {
 // Create new staking tier (admin only)
 export const createStakingTier = async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const validatedData = insertStakingTierSchema.parse(req.body);
-    
-    const [newTier] = await db
+    const { name, durationDays, roiPercent, minAmount, maxAmount } = req.body;
+
+    if (!name || !durationDays || !roiPercent || !minAmount || !maxAmount) {
+      return res.status(400).json({ error: "All fields are required" });
+    }
+
+    if (minAmount >= maxAmount) {
+      return res.status(400).json({ error: "Maximum amount must be greater than minimum amount" });
+    }
+
+    if (durationDays <= 0 || roiPercent <= 0 || minAmount <= 0 || maxAmount <= 0) {
+      return res.status(400).json({ error: "All numeric values must be positive" });
+    }
+
+    const [tier] = await db
       .insert(stakingTiers)
-      .values(validatedData)
+      .values({
+        name,
+        durationDays,
+        roiPercent,
+        minAmount,
+        maxAmount,
+      })
       .returning();
-    
-    res.status(201).json(newTier);
+
+    res.status(201).json(tier);
   } catch (error) {
-    console.error('Error creating staking tier:', error);
-    res.status(500).json({ error: 'Failed to create staking tier' });
+    console.error("Error creating staking tier:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+export const deleteStakingTier = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const { id } = req.params;
+
+    if (!id || isNaN(Number(id))) {
+      return res.status(400).json({ error: "Valid tier ID is required" });
+    }
+
+    const tier = await db.query.stakingTiers.findFirst({
+      where: eq(stakingTiers.id, Number(id)),
+    });
+
+    if (!tier) {
+      return res.status(404).json({ error: "Staking tier not found" });
+    }
+
+    const activeStakes = await db.query.stakes.findMany({
+      where: eq(stakes.tierId, Number(id)),
+    });
+
+    if (activeStakes.length > 0) {
+      return res.status(400).json({ 
+        error: "Cannot delete tier with active stakes. Please wait for all stakes to complete." 
+      });
+    }
+
+    await db.delete(stakingTiers).where(eq(stakingTiers.id, Number(id)));
+
+    res.json({ message: "Staking tier deleted successfully" });
+  } catch (error) {
+    console.error("Error deleting staking tier:", error);
+    res.status(500).json({ error: "Internal server error" });
   }
 };
 

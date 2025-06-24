@@ -17,6 +17,14 @@ router.post(
   stakingController.createStakingTier
 );
 
+// Delete staking tier (admin only)
+router.delete(
+  '/tiers/:id',
+  authenticateToken,
+  requirePermission('ADMIN_ACCESS'),
+  stakingController.deleteStakingTier
+);
+
 // Create new stake
 router.post(
   '/',
