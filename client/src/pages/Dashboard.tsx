@@ -52,7 +52,7 @@ const Dashboard = () => {
   });
 
   const { data: stakes } = useQuery({
-    queryKey: ["/api/stakes"],
+    queryKey: ["/api/staking"],
   });
 
   // Fetch user role and info
@@ -82,20 +82,27 @@ const Dashboard = () => {
   }, []);
 
   const handleCheckin = async () => {
-    const res = await fetch("/api/checkin", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-    });
-    const data = await res.json();
-    setCheckin({ checkedIn: true, message: data.message });
-    // Refetch wallet after earning 1 XNRT
-    const updatedWallet = await fetch("/api/wallet", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    setWallet(await updatedWallet.json());
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch('/api/checkin', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      if (response.ok) {
+        toast({ title: "Success", description: "Checked in successfully! +1 XNRT" });
+        queryClient.invalidateQueries({ queryKey: ["/api/checkin/status"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
+      } else {
+        const error = await response.json();
+        toast({ title: "Error", description: error.error || "Failed to check in", variant: "destructive" });
+      }
+    } catch (error) {
+      toast({ title: "Error", description: "Failed to check in", variant: "destructive" });
+    }
   };
 
   return (
@@ -111,8 +118,8 @@ const Dashboard = () => {
 
       <div className="bg-white rounded-xl shadow-md p-4 mb-6">
         <h2 className="text-xl font-semibold">📅 Daily Check-In</h2>
-        {checkin?.checkedIn ? (
-          <p className="text-green-600">{checkin.message}</p>
+        {checkinStatus?.checkedInToday ? (
+          <p className="text-green-600">✓ Checked in today</p>
         ) : (
           <button
             onClick={handleCheckin}
