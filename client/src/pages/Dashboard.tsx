@@ -41,7 +41,7 @@ interface CheckinStatus {
 }
 
 const Dashboard = () => {
-  const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
+  const { userInfo } = useAuth();
 
   const { data: wallet } = useQuery<WalletData>({
     queryKey: ["/api/wallet"],
@@ -55,31 +55,7 @@ const Dashboard = () => {
     queryKey: ["/api/staking"],
   });
 
-  // Fetch user role and info
-  useEffect(() => {
-    const fetchUserInfo = async () => {
-      try {
-        const token = localStorage.getItem("token");
-        if (!token) return;
-
-        const response = await fetch("/api/rbac/me", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          setUserInfo(data);
-        }
-      } catch (error) {
-        console.error("Error fetching user info:", error);
-      }
-    };
-
-    fetchUserInfo();
-  }, []);
+  // User info is now provided by AuthContext
 
   const handleCheckin = async () => {
     try {

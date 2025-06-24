@@ -213,6 +213,13 @@ A complete Express.js backend API with TypeScript, PostgreSQL, JWT authenticatio
 
 ## Recent Changes
 
+- June 24, 2025: AuthContext Integration Implementation
+  - Implemented centralized AuthContext for authentication state management
+  - Added automatic token expiry checking with JWT decode
+  - Updated RoleGuard component to use centralized auth state
+  - Enhanced ProfileDropdown with proper logout functionality
+  - Integrated AuthProvider wrapper in App component for global auth state
+  - Removed duplicate authentication logic across components
 - June 24, 2025: Backend MVC Restructure Implementation
   - Restructured backend to follow MVC pattern with proper separation
   - Created organized folder structure: src/routes, src/controllers, src/db
