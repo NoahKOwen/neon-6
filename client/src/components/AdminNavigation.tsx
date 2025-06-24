@@ -29,6 +29,11 @@ const AdminNavigation = () => {
       icon: Users,
     },
     {
+      href: "/admin/analytics",
+      label: "Analytics",
+      icon: TrendingUp,
+    },
+    {
       href: "/admin/settings",
       label: "Settings",
       icon: Settings,

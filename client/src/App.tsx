@@ -16,6 +16,7 @@ import Wallet from "./pages/Wallet";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminPanel from "./pages/AdminPanel";
 import RoleManagement from "./pages/RoleManagement";
+import Analytics from "./pages/Analytics";
 import NotFound from "./pages/not-found";
 
 function App() {
