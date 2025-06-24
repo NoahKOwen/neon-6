@@ -27,7 +27,11 @@ A complete Express.js backend API with TypeScript, PostgreSQL, JWT authenticatio
 ├── xnrt_wallets         # User XNRT token balances
 ├── staking_tiers        # Configurable staking options
 ├── stakes               # Active user stakes with time periods
-└── referral_rewards     # Multi-level referral reward tracking
+├── referral_rewards     # Multi-level referral reward tracking
+├── withdrawals          # User withdrawal requests with admin approval
+├── mining_sessions      # 3-hour mining sessions with ad boosts
+├── kyc_submissions      # KYC document submissions for verification
+└── loyalty_scores       # User loyalty scores based on activity
 ```
 
 ## API Endpoints
@@ -37,7 +41,7 @@ A complete Express.js backend API with TypeScript, PostgreSQL, JWT authenticatio
 - `POST /api/auth/login` - User authentication with JWT token
 - `GET /api/protected` - Protected route example
 
-### XNRT Platform
+### XNRT Platform Core
 - `POST /api/deposit` - Process USDT deposits and issue XNRT tokens
 - `GET /api/deposits` - User's deposit history
 - `GET /api/wallet` - User's XNRT wallet balance
@@ -45,7 +49,30 @@ A complete Express.js backend API with TypeScript, PostgreSQL, JWT authenticatio
 - `POST /api/admin/staking-tier` - Create new staking tiers (admin only)
 - `POST /api/stake` - Create new stake with selected tier
 - `GET /api/stakes` - User's active stakes with tier details
-- `GET /api/health` - System health check
+
+### Withdrawals Module
+- `POST /api/withdraw` - User requests withdrawal
+- `GET /api/withdraws` - View user's withdrawal history
+- `PATCH /api/admin/withdraw/:id` - Admin approves/rejects withdrawals
+- `GET /api/admin/withdraws` - Admin view all withdrawals
+
+### Mining Module
+- `POST /api/mining/start` - Start 3-hour mining session
+- `POST /api/mining/ad` - Watch ad for +10% boost
+- `POST /api/mining/claim` - Claim up to 5 XNRT + ad boost
+- `GET /api/mining/status` - Get current mining session status
+- `GET /api/mining/history` - Get user's mining history
+
+### KYC Module
+- `POST /api/kyc` - Submit KYC document URL
+- `GET /api/kyc/status` - Get user's KYC status
+- `GET /api/admin/kyc` - Admin view all KYC submissions
+- `PATCH /api/admin/kyc/:id` - Approve/Reject KYC
+
+### Loyalty System
+- `GET /api/loyalty/score` - Get user's loyalty score
+- `GET /api/loyalty/leaderboard` - Get top loyalty scores
+- `POST /api/loyalty/refresh` - Manually refresh user's loyalty score
 
 ### Current Staking Tiers
 - **Bronze Tier**: 30 days, 5% ROI
@@ -105,9 +132,36 @@ A complete Express.js backend API with TypeScript, PostgreSQL, JWT authenticatio
 - `JWT_EXPIRES_IN`: Token expiration time (optional, defaults to 24h)
 - `NODE_ENV`: Environment mode (development/production)
 
+## System Features
+
+### Core XNRT Platform
+- **Token Conversion**: 1 USDT = 100 XNRT automatic conversion
+- **Multi-Tier Staking**: 4 tiers with 5%-35% ROI (Bronze, Silver, Gold, Platinum)
+- **3-Level Referrals**: Automatic reward distribution (6%, 3%, 1%)
+- **Wallet Management**: Real-time XNRT balance tracking
+
+### Advanced Modules
+- **Withdrawals System**: User requests with admin approval/rejection workflow
+- **Mining Sessions**: 3-hour sessions earning 5 XNRT base + 10% ad boost
+- **KYC Verification**: Document submission with admin review process
+- **Loyalty Scoring**: Points for mining sessions (×5) and referrals (×10)
+- **Email Notifications**: Gmail SMTP integration for system events
+
+### Automation
+- **Daily Cron Job**: Loyalty score updates at 2 AM UTC
+- **Referral Processing**: Automatic reward distribution on deposits
+- **Mining Timer**: Precise 3-hour session management with claim mechanics
+
 ## Changelog
 
-- June 23, 2025. Initial setup
+- June 24, 2025: Complete 5-module system implementation
+  - Withdrawals module with admin approval workflow
+  - Mining module with 3-hour sessions and ad boosts
+  - KYC module with document submission and verification
+  - Loyalty system with scoring and leaderboard
+  - Email notification utility with Gmail SMTP
+  - Daily cron job for loyalty score updates
+- June 23, 2025: Initial setup
 
 ## User Preferences
 

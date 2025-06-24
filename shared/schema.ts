@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { relations } from "drizzle-orm";
@@ -51,11 +51,60 @@ export const referralRewards = pgTable("referral_rewards", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Withdrawals table
+export const withdrawals = pgTable("withdrawals", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  amount: integer("amount").notNull(),
+  status: text("status").notNull().default("pending"), // pending, approved, rejected
+  adminNote: text("admin_note"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Mining sessions table
+export const miningSessions = pgTable("mining_sessions", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  startTime: timestamp("start_time").notNull(),
+  endTime: timestamp("end_time").notNull(),
+  baseReward: integer("base_reward").notNull().default(5), // Base 5 XNRT
+  adBoostPercent: integer("ad_boost_percent").notNull().default(0), // 0-10%
+  totalReward: integer("total_reward").notNull(),
+  status: text("status").notNull().default("active"), // active, completed, claimed
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// KYC submissions table
+export const kycSubmissions = pgTable("kyc_submissions", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  documentUrl: text("document_url").notNull(),
+  status: text("status").notNull().default("pending"), // pending, approved, rejected
+  adminNote: text("admin_note"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Loyalty scores table
+export const loyaltyScores = pgTable("loyalty_scores", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  totalScore: integer("total_score").notNull().default(0),
+  miningSessionsCount: integer("mining_sessions_count").notNull().default(0),
+  directReferralsCount: integer("direct_referrals_count").notNull().default(0),
+  lastUpdated: timestamp("last_updated").defaultNow().notNull(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ one, many }) => ({
   wallet: one(xnrtWallets),
   deposits: many(deposits),
   stakes: many(stakes),
+  withdrawals: many(withdrawals),
+  miningSessions: many(miningSessions),
+  kycSubmissions: many(kycSubmissions),
+  loyaltyScore: one(loyaltyScores),
   referralRewards: many(referralRewards, { relationName: "referrer" }),
   receivedRewards: many(referralRewards, { relationName: "referee" }),
   referrer: one(users, { fields: [users.referredBy], references: [users.id] }),
@@ -80,6 +129,22 @@ export const referralRewardsRelations = relations(referralRewards, ({ one }) => 
   referrer: one(users, { fields: [referralRewards.referrerId], references: [users.id], relationName: "referrer" }),
 }));
 
+export const withdrawalsRelations = relations(withdrawals, ({ one }) => ({
+  user: one(users, { fields: [withdrawals.userId], references: [users.id] }),
+}));
+
+export const miningSessionsRelations = relations(miningSessions, ({ one }) => ({
+  user: one(users, { fields: [miningSessions.userId], references: [users.id] }),
+}));
+
+export const kycSubmissionsRelations = relations(kycSubmissions, ({ one }) => ({
+  user: one(users, { fields: [kycSubmissions.userId], references: [users.id] }),
+}));
+
+export const loyaltyScoresRelations = relations(loyaltyScores, ({ one }) => ({
+  user: one(users, { fields: [loyaltyScores.userId], references: [users.id] }),
+}));
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   email: true,
@@ -102,6 +167,28 @@ export const insertStakingTierSchema = createInsertSchema(stakingTiers).omit({
   id: true,
 });
 
+export const insertWithdrawalSchema = createInsertSchema(withdrawals).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertMiningSessionSchema = createInsertSchema(miningSessions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertKycSubmissionSchema = createInsertSchema(kycSubmissions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertLoyaltyScoreSchema = createInsertSchema(loyaltyScores).omit({
+  id: true,
+  lastUpdated: true,
+});
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -110,3 +197,7 @@ export type XnrtWallet = typeof xnrtWallets.$inferSelect;
 export type StakingTier = typeof stakingTiers.$inferSelect;
 export type Stake = typeof stakes.$inferSelect;
 export type ReferralReward = typeof referralRewards.$inferSelect;
+export type Withdrawal = typeof withdrawals.$inferSelect;
+export type MiningSession = typeof miningSessions.$inferSelect;
+export type KycSubmission = typeof kycSubmissions.$inferSelect;
+export type LoyaltyScore = typeof loyaltyScores.$inferSelect;

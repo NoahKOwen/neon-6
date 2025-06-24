@@ -7,6 +7,10 @@ import depositRoutes from "./routes/deposit";
 import walletRoutes from "./routes/wallet";
 import stakingTierRoutes from "./routes/staking-tiers";
 import stakeRoutes from "./routes/stake";
+import withdrawalRoutes from "./routes/withdrawal";
+import miningRoutes from "./routes/mining";
+import kycRoutes from "./routes/kyc";
+import loyaltyRoutes from "./routes/loyalty";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
@@ -17,6 +21,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use('/api', walletRoutes);
   app.use('/api', stakingTierRoutes);
   app.use('/api', stakeRoutes);
+  app.use('/api', withdrawalRoutes);
+  app.use('/api', miningRoutes);
+  app.use('/api', kycRoutes);
+  app.use('/api', loyaltyRoutes);
 
   // Protected route example
   app.get('/api/protected', authenticateToken, async (req: AuthenticatedRequest, res) => {
