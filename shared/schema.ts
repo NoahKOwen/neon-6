@@ -3,6 +3,7 @@ import {
   text,
   serial,
   integer,
+  decimal,
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
@@ -38,8 +39,10 @@ export const xnrtWallets = pgTable("xnrt_wallets", {
 export const stakingTiers = pgTable("staking_tiers", {
   id: serial("id").primaryKey(),
   name: text("name"),
+  minAmount: integer("min_amount"),
+  maxAmount: integer("max_amount"),
   durationDays: integer("duration_days"),
-  roiPercent: integer("roi_percent"),
+  roiPercent: text("roi_percent"), // Store as text to avoid data loss, convert in application
 });
 
 export const stakes = pgTable("stakes", {

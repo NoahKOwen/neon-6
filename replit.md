@@ -213,6 +213,13 @@ A complete Express.js backend API with TypeScript, PostgreSQL, JWT authenticatio
 
 ## Recent Changes
 
+- June 24, 2025: Enhanced Staking System Implementation
+  - Added comprehensive 11-tier staking system with detailed ROI percentages
+  - Implemented min/max amount validation for each staking tier
+  - Updated database schema to support decimal ROI values and tier limits
+  - Enhanced frontend validation with real-time amount range checking
+  - Added Elite (6.35%), Master (16.53%), Legend (25.71%), up to Mythic (899.84%) tiers
+  - Improved user experience with formatted numbers and clear tier information
 - June 24, 2025: Axios API Setup Implementation
   - Created centralized Axios HTTP client with automatic token authentication
   - Added request interceptor for automatic token attachment

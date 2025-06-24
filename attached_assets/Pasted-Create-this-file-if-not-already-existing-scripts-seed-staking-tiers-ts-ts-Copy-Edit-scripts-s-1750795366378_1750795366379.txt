@@ -1,0 +1,58 @@
+Create this file (if not already existing):
+scripts/seed-staking-tiers.ts
+
+ts
+Copy
+Edit
+// scripts/seed-staking-tiers.ts
+import { db } from "../server/db";
+import { stakingTiers } from "../server/schema";
+import { eq } from "drizzle-orm";
+
+async function seedStakingTiers() {
+  const tiers = [
+    { name: "Elite", minStaking: 100000, maxStaking: 300000, durationDays: 7, roiPercent: 6.353375 },
+    { name: "Master", minStaking: 50000, maxStaking: 400000, durationDays: 15, roiPercent: 16.525 },
+    { name: "Legend", minStaking: 20000, maxStaking: 500000, durationDays: 21, roiPercent: 25.70875 },
+    { name: "Silver", minStaking: 2000, maxStaking: 1000000, durationDays: 30, roiPercent: 40.225 },
+    { name: "Gold", minStaking: 5000, maxStaking: 1000000, durationDays: 45, roiPercent: 65.40625 },
+    { name: "Platinum", minStaking: 10000, maxStaking: 250000, durationDays: 90, roiPercent: 154.28125 },
+    { name: "Diamond", minStaking: 30000, maxStaking: 250000, durationDays: 120, roiPercent: 217.975 },
+    { name: "Emerald", minStaking: 10000, maxStaking: 250000, durationDays: 150, roiPercent: 280.1875 },
+    { name: "Ruby", minStaking: 10000, maxStaking: 250000, durationDays: 180, roiPercent: 354.25 },
+    { name: "Sapphire", minStaking: 10000, maxStaking: 250000, durationDays: 270, roiPercent: 585.325 },
+    { name: "Mythic", minStaking: 20000, maxStaking: 500000, durationDays: 365, roiPercent: 899.8438 },
+  ];
+
+  for (const tier of tiers) {
+    const exists = await db.query.stakingTiers.findFirst({
+      where: eq(stakingTiers.name, tier.name),
+    });
+
+    if (!exists) {
+      await db.insert(stakingTiers).values(tier);
+      console.log(`✅ Inserted tier: ${tier.name}`);
+    } else {
+      console.log(`ℹ️ Tier already exists: ${tier.name}`);
+    }
+  }
+
+  process.exit();
+}
+
+seedStakingTiers().catch(console.error);
+2. ▶️ Run the Seed Script
+Use the following command in your Replit shell or terminal:
+
+bash
+Copy
+Edit
+npx tsx scripts/seed-staking-tiers.ts
+3. ✅ Frontend Display Already Correct
+Your Stake.tsx component is already showing:
+
+tsx
+Copy
+Edit
+ROI: <strong>{stake.tier.roiPercent}%</strong>
+Est. Profit: <strong>{roi} XNRT</strong>
