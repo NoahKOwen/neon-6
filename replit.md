@@ -102,10 +102,17 @@ A complete Express.js backend API with TypeScript, PostgreSQL, JWT authenticatio
 - `GET /api/admin/tasks` - View all task submissions
 
 ### Current Staking Tiers
-- **Bronze Tier**: 30 days, 5% ROI
-- **Silver Tier**: 60 days, 12% ROI  
-- **Gold Tier**: 90 days, 20% ROI
-- **Platinum Tier**: 180 days, 35% ROI
+- **Elite**: 7 days, 6.35% ROI (100K-300K XNRT)
+- **Master**: 15 days, 16.53% ROI (50K-400K XNRT)
+- **Legend**: 21 days, 25.71% ROI (20K-500K XNRT)
+- **Silver**: 30 days, 40.23% ROI (2K-1M XNRT)
+- **Gold**: 45 days, 65.41% ROI (5K-1M XNRT)
+- **Platinum**: 90 days, 154.28% ROI (10K-250K XNRT)
+- **Diamond**: 120 days, 217.98% ROI (30K-250K XNRT)
+- **Emerald**: 150 days, 280.19% ROI (10K-250K XNRT)
+- **Ruby**: 180 days, 354.25% ROI (10K-250K XNRT)
+- **Sapphire**: 270 days, 585.33% ROI (10K-250K XNRT)
+- **Mythic**: 365 days, 899.84% ROI (20K-500K XNRT)
 
 ## Data Flow
 
@@ -214,12 +221,12 @@ A complete Express.js backend API with TypeScript, PostgreSQL, JWT authenticatio
 ## Recent Changes
 
 - June 24, 2025: Enhanced Staking System Implementation
-  - Added comprehensive 11-tier staking system with detailed ROI percentages
-  - Implemented min/max amount validation for each staking tier
-  - Updated database schema to support decimal ROI values and tier limits
-  - Enhanced frontend validation with real-time amount range checking
-  - Added Elite (6.35%), Master (16.53%), Legend (25.71%), up to Mythic (899.84%) tiers
-  - Improved user experience with formatted numbers and clear tier information
+  - Implemented comprehensive 11-tier staking system with precise decimal ROI percentages
+  - Successfully migrated database schema to use NUMERIC(10,6) for accurate ROI calculations
+  - Added min/max amount validation for each staking tier with real-time frontend checking
+  - Created professional-grade staking tiers from Elite (6.35%, 7 days) to Mythic (899.84%, 365 days)
+  - Fixed all API endpoint registrations and frontend integration for seamless staking operations
+  - Enhanced user experience with formatted numbers, clear tier limits, and professional UI
 - June 24, 2025: Axios API Setup Implementation
   - Created centralized Axios HTTP client with automatic token authentication
   - Added request interceptor for automatic token attachment

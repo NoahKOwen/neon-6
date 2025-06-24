@@ -4,10 +4,10 @@ import API from "../api";
 interface StakingTier {
   id: number;
   name: string;
-  minAmount?: number;
-  maxAmount?: number;
+  minAmount: number;
+  maxAmount: number;
   durationDays: number;
-  roiPercent: string;
+  roiPercent: number;
 }
 
 interface Stake {
@@ -104,8 +104,8 @@ const Stake: React.FC = () => {
           <option value="">-- Choose a Tier --</option>
           {tiers.map((tier) => (
             <option key={tier.id} value={tier.id}>
-              {tier.name} - {tier.durationDays} days @ {parseFloat(tier.roiPercent).toFixed(2)}%
-              {tier.minAmount && ` (Min: ${tier.minAmount.toLocaleString()})`}
+              {tier.name} - {tier.durationDays} days @ {tier.roiPercent.toFixed(2)}%
+              (Min: {tier.minAmount.toLocaleString()})
             </option>
           ))}
         </select>
@@ -121,13 +121,13 @@ const Stake: React.FC = () => {
           min={selectedTierId ? tiers.find(t => t.id === selectedTierId)?.minAmount || 1 : 1}
           max={selectedTierId ? tiers.find(t => t.id === selectedTierId)?.maxAmount : undefined}
           placeholder={selectedTierId ? 
-            `Min: ${tiers.find(t => t.id === selectedTierId)?.minAmount?.toLocaleString() || 1} XNRT` : 
+            `Min: ${tiers.find(t => t.id === selectedTierId)?.minAmount.toLocaleString()} XNRT` : 
             "Enter amount"
           }
         />
-        {selectedTierId && tiers.find(t => t.id === selectedTierId) && (
+        {selectedTierId && (
           <p className="text-xs text-gray-500 mt-1">
-            Range: {tiers.find(t => t.id === selectedTierId)?.minAmount?.toLocaleString()} - {tiers.find(t => t.id === selectedTierId)?.maxAmount?.toLocaleString()} XNRT
+            Range: {tiers.find(t => t.id === selectedTierId)?.minAmount.toLocaleString()} - {tiers.find(t => t.id === selectedTierId)?.maxAmount.toLocaleString()} XNRT
           </p>
         )}
       </div>
@@ -154,7 +154,7 @@ const Stake: React.FC = () => {
                   <div>
                     <h4 className="font-medium">{stake.tier.name}</h4>
                     <p className="text-sm text-gray-500">
-                      {stake.amount.toLocaleString()} XNRT • {parseFloat(stake.tier.roiPercent).toFixed(2)}% ROI
+                      {stake.amount.toLocaleString()} XNRT • {stake.tier.roiPercent.toFixed(2)}% ROI
                     </p>
                   </div>
                   <div className="text-right">
