@@ -41,8 +41,8 @@ export default function Stake() {
     try {
       const token = localStorage.getItem("token");
       const [tiersRes, stakesRes] = await Promise.all([
-        fetch("/api/staking-tiers"),
-        fetch("/api/stakes", {
+        fetch("/api/staking/tiers"),
+        fetch("/api/staking", {
           headers: { Authorization: `Bearer ${token}` },
         }),
       ]);
@@ -70,7 +70,7 @@ export default function Stake() {
     setStakeLoading(true);
     try {
       const token = localStorage.getItem("token");
-      const res = await fetch("/api/stake", {
+      const res = await fetch("/api/staking", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

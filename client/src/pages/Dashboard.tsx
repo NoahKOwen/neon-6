@@ -17,7 +17,7 @@ import {
   User,
   CheckCircle,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
 
 interface UserInfo {
