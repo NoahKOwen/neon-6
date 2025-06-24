@@ -28,7 +28,7 @@ router.post('/withdraw', authenticateToken, async (req: AuthenticatedRequest, re
       .from(xnrtWallets)
       .where(eq(xnrtWallets.userId, userId));
 
-    if (!wallet || wallet.balance < amount) {
+    if (!wallet || !wallet.balance || wallet.balance < amount) {
       return res.status(400).json({ error: 'Insufficient balance' });
     }
 
@@ -41,7 +41,7 @@ router.post('/withdraw', authenticateToken, async (req: AuthenticatedRequest, re
 
     // Reserve the amount by reducing wallet balance temporarily
     await db.update(xnrtWallets)
-      .set({ balance: wallet.balance - amount })
+      .set({ balance: (wallet.balance || 0) - amount })
       .where(eq(xnrtWallets.userId, userId));
 
     res.json({
@@ -121,7 +121,7 @@ router.patch('/admin/withdraw/:id', authenticateToken, async (req: Authenticated
 
       if (wallet) {
         await db.update(xnrtWallets)
-          .set({ balance: wallet.balance + withdrawal.amount })
+          .set({ balance: (wallet.balance || 0) + withdrawal.amount })
           .where(eq(xnrtWallets.userId, withdrawal.userId));
       }
     }

@@ -154,7 +154,7 @@ router.post('/mining/claim', authenticateToken, async (req: AuthenticatedRequest
     }
 
     const [updatedWallet] = await db.update(xnrtWallets)
-      .set({ balance: wallet.balance + activeMining.totalReward })
+      .set({ balance: (wallet.balance || 0) + activeMining.totalReward })
       .where(eq(xnrtWallets.userId, userId))
       .returning();
 
