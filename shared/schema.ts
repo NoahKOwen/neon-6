@@ -96,6 +96,40 @@ export const loyaltyScores = pgTable("loyalty_scores", {
   lastUpdated: timestamp("last_updated").defaultNow().notNull(),
 });
 
+// Loans table
+export const loans = pgTable("loans", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  amountRequested: integer("amount_requested").notNull(),
+  status: text("status").notNull().default("pending"), // pending, approved, rejected
+  reason: text("reason"),
+  adminNote: text("admin_note"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Tasks table
+export const tasks = pgTable("tasks", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  description: text("description").notNull(),
+  proofUrl: text("proof_url").notNull(),
+  status: text("status").notNull().default("pending"), // pending, approved, rejected
+  reward: integer("reward").notNull().default(10), // XNRT reward amount
+  adminNote: text("admin_note"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Daily check-ins table
+export const dailyCheckins = pgTable("daily_checkins", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  checkinDate: timestamp("checkin_date").notNull(),
+  reward: integer("reward").notNull().default(1), // 1 XNRT per check-in
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ one, many }) => ({
   wallet: one(xnrtWallets),
@@ -105,6 +139,9 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   miningSessions: many(miningSessions),
   kycSubmissions: many(kycSubmissions),
   loyaltyScore: one(loyaltyScores),
+  loans: many(loans),
+  tasks: many(tasks),
+  dailyCheckins: many(dailyCheckins),
   referralRewards: many(referralRewards, { relationName: "referrer" }),
   receivedRewards: many(referralRewards, { relationName: "referee" }),
   referrer: one(users, { fields: [users.referredBy], references: [users.id] }),
@@ -143,6 +180,18 @@ export const kycSubmissionsRelations = relations(kycSubmissions, ({ one }) => ({
 
 export const loyaltyScoresRelations = relations(loyaltyScores, ({ one }) => ({
   user: one(users, { fields: [loyaltyScores.userId], references: [users.id] }),
+}));
+
+export const loansRelations = relations(loans, ({ one }) => ({
+  user: one(users, { fields: [loans.userId], references: [users.id] }),
+}));
+
+export const tasksRelations = relations(tasks, ({ one }) => ({
+  user: one(users, { fields: [tasks.userId], references: [users.id] }),
+}));
+
+export const dailyCheckinsRelations = relations(dailyCheckins, ({ one }) => ({
+  user: one(users, { fields: [dailyCheckins.userId], references: [users.id] }),
 }));
 
 // Insert schemas
@@ -189,6 +238,23 @@ export const insertLoyaltyScoreSchema = createInsertSchema(loyaltyScores).omit({
   lastUpdated: true,
 });
 
+export const insertLoanSchema = createInsertSchema(loans).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertTaskSchema = createInsertSchema(tasks).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertDailyCheckinSchema = createInsertSchema(dailyCheckins).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -201,3 +267,6 @@ export type Withdrawal = typeof withdrawals.$inferSelect;
 export type MiningSession = typeof miningSessions.$inferSelect;
 export type KycSubmission = typeof kycSubmissions.$inferSelect;
 export type LoyaltyScore = typeof loyaltyScores.$inferSelect;
+export type Loan = typeof loans.$inferSelect;
+export type Task = typeof tasks.$inferSelect;
+export type DailyCheckin = typeof dailyCheckins.$inferSelect;

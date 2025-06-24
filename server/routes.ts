@@ -11,6 +11,11 @@ import withdrawalRoutes from "./routes/withdrawal";
 import miningRoutes from "./routes/mining";
 import kycRoutes from "./routes/kyc";
 import loyaltyRoutes from "./routes/loyalty";
+import loanRoutes from "./routes/loan";
+import leaderboardRoutes from "./routes/leaderboard";
+import taskRoutes from "./routes/task";
+import checkinRoutes from "./routes/checkin";
+import adminRoutes from "./routes/admin";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
@@ -25,6 +30,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use('/api', miningRoutes);
   app.use('/api', kycRoutes);
   app.use('/api', loyaltyRoutes);
+  app.use('/api/loan', loanRoutes);
+  app.use('/api/leaderboard', leaderboardRoutes);
+  app.use('/api/tasks', taskRoutes);
+  app.use('/api/checkin', checkinRoutes);
+  app.use('/api/admin', adminRoutes);
 
   // Protected route example
   app.get('/api/protected', authenticateToken, async (req: AuthenticatedRequest, res) => {

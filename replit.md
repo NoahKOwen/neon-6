@@ -74,6 +74,31 @@ A complete Express.js backend API with TypeScript, PostgreSQL, JWT authenticatio
 - `GET /api/loyalty/leaderboard` - Get top loyalty scores
 - `POST /api/loyalty/refresh` - Manually refresh user's loyalty score
 
+### Loan Request Module (Phase 5)
+- `POST /api/loan/request` - Request loan based on loyalty score
+- `GET /api/loan/history` - Get user's loan history
+- `GET /api/loan/eligibility` - Check loan eligibility
+
+### Leaderboard API (Phase 5)
+- `GET /api/leaderboard` - Get top performers across all categories
+- `GET /api/leaderboard/category/:type` - Get specific leaderboard (investors/referrers/miners)
+
+### Task + Daily Check-in (Phase 5)
+- `POST /api/tasks` - Submit task for approval
+- `GET /api/tasks` - Get user's task history
+- `GET /api/tasks/:id` - Get specific task details
+- `POST /api/checkin` - Daily check-in for 1 XNRT reward
+- `GET /api/checkin/status` - Check daily check-in status
+- `GET /api/checkin/history` - Get check-in history
+
+### Admin Dashboard Analytics (Phase 5)
+- `GET /api/admin/summary` - Comprehensive platform analytics
+- `GET /api/admin/suspicious` - Detect suspicious activities
+- `POST /api/admin/loan/approve/:id` - Approve/reject loan requests
+- `POST /api/admin/tasks/:id/approve` - Approve/reject task submissions
+- `GET /api/admin/loans` - View all loan requests
+- `GET /api/admin/tasks` - View all task submissions
+
 ### Current Staking Tiers
 - **Bronze Tier**: 30 days, 5% ROI
 - **Silver Tier**: 60 days, 12% ROI  
@@ -154,6 +179,12 @@ A complete Express.js backend API with TypeScript, PostgreSQL, JWT authenticatio
 
 ## Changelog
 
+- June 24, 2025: Complete Phase 5 modules implementation
+  - Loan Request Module: Loyalty-based lending with KYC requirements
+  - Leaderboard API: Top performers across investors/referrers/miners
+  - Task + Daily Check-in: User task submissions with 1 XNRT daily rewards
+  - Suspicious Activity Detection: Automated fraud detection system
+  - Admin Dashboard Analytics: Comprehensive platform statistics
 - June 24, 2025: Complete 5-module system implementation
   - Withdrawals module with admin approval workflow
   - Mining module with 3-hour sessions and ad boosts

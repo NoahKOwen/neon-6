@@ -1,0 +1,145 @@
+Phase 5 Modules Overview and Logic
+🏦 1. Loan Request Module (Loyalty Based)
+Logic:
+
+Endpoint: POST /api/loan/request
+
+Accept: { amountRequested }
+
+Conditions:
+
+User must pass KYC.
+
+User's loyalty score must be ≥ threshold (e.g., 50).
+
+Max loan = loyaltyScore × 10
+
+Save to loans table: userId, amountRequested, status (pending), reason (optional)
+
+Admin Approves/Rejects:
+
+Endpoint: POST /api/admin/loan/approve/:id
+
+Moves amount to wallet balance
+
+🥇 2. Leaderboard API
+Logic:
+
+Endpoint: GET /api/leaderboard
+
+Return top 10 users by:
+
+Total Deposit (investors)
+
+Total Referral Rewards (referrers)
+
+Total Mining (miners)
+
+Schema: You can aggregate from existing tables:
+
+deposits, referral_rewards, mining_sessions
+
+🎮 3. Task + Daily Check-in
+Logic:
+
+Endpoint (User Task Submit): POST /api/tasks
+
+Task Table: userId, description, proofUrl, status (pending), reward
+
+Admin Approves via POST /api/admin/tasks/:id/approve
+
+Reward: Add XNRT on approval
+
+Daily Check-in:
+
+Endpoint: POST /api/checkin
+
+Check only 1 entry per day
+
+Add 1 XNRT on success
+
+Store in daily_checkins table
+
+⚠️ 4. Suspicious Activity Detection
+Logic:
+
+Endpoint: GET /api/admin/suspicious
+
+Conditions:
+
+More than 3 deposits within 1 minute
+
+More than 5 referrals in 1 hour
+
+Mining > 15 XNRT in 3 hours
+
+Use SQL/Drizzle to flag suspicious users.
+
+📊 5. Admin Dashboard Analytics
+Logic:
+
+Endpoint: GET /api/admin/summary
+
+Returns:
+
+Total Users
+
+Total Deposits (USDT)
+
+Total XNRT Issued
+
+Active Stakes
+
+Pending Withdrawals / Loans / KYC
+
+Platform Health (cron status, last update)
+
+🛠️ Required Tables (Schema)
+Add to shared/schema.ts:
+
+loans
+
+tasks
+
+daily_checkins
+
+Also extend logic in:
+
+users, deposits, mining_sessions, referral_rewards
+
+💻 Replit Setup Commands
+In Replit console:
+
+bash
+Copy
+Edit
+# Create schema updates
+npx tsx shared/schema.ts
+
+# Push schema to DB
+npm run db:push
+
+# Create scripts
+mkdir -p server/routes
+
+# Add route files
+touch server/routes/loan.ts server/routes/leaderboard.ts server/routes/task.ts server/routes/checkin.ts server/routes/admin.ts
+
+# Create utils if needed
+mkdir -p server/utils
+touch server/utils/suspicious.ts
+🔁 Integrate New Routes in routes.ts
+ts
+Copy
+Edit
+import loanRoutes from './routes/loan';
+import leaderboardRoutes from './routes/leaderboard';
+import taskRoutes from './routes/task';
+import checkinRoutes from './routes/checkin';
+import adminRoutes from './routes/admin';
+
+router.use('/loan', authMiddleware, loanRoutes);
+router.use('/leaderboard', leaderboardRoutes);
+router.use('/tasks', authMiddleware, taskRoutes);
+router.use('/checkin', authMiddleware, checkinRoutes);
+router.use('/admin', authMiddleware, adminRoutes);
