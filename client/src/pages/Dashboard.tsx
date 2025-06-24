@@ -59,25 +59,15 @@ const Dashboard = () => {
 
   const handleCheckin = async () => {
     try {
-      const token = localStorage.getItem('token');
-      const response = await fetch('/api/checkin', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-
-      if (response.ok) {
-        toast({ title: "Success", description: "Checked in successfully! +1 XNRT" });
-        queryClient.invalidateQueries({ queryKey: ["/api/checkin/status"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
-      } else {
-        const error = await response.json();
-        toast({ title: "Error", description: error.error || "Failed to check in", variant: "destructive" });
-      }
-    } catch (error) {
-      toast({ title: "Error", description: "Failed to check in", variant: "destructive" });
+      const API = (await import('../api')).default;
+      await API.post('/checkin');
+      
+      toast({ title: "Success", description: "Checked in successfully! +1 XNRT" });
+      queryClient.invalidateQueries({ queryKey: ["/api/checkin/status"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.error || "Failed to check in";
+      toast({ title: "Error", description: errorMessage, variant: "destructive" });
     }
   };
 
