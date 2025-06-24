@@ -2,6 +2,14 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { authenticateToken, AuthenticatedRequest } from "./middleware/auth";
+import { 
+  generalLimiter, 
+  authLimiter, 
+  financialLimiter, 
+  miningLimiter, 
+  adminLimiter, 
+  taskLimiter 
+} from "./middleware/rateLimiter";
 import authRoutes from "./routes/auth";
 import depositRoutes from "./routes/deposit";
 import walletRoutes from "./routes/wallet";
@@ -16,25 +24,40 @@ import leaderboardRoutes from "./routes/leaderboard";
 import taskRoutes from "./routes/task";
 import checkinRoutes from "./routes/checkin";
 import adminRoutes from "./routes/admin";
+import rateLimitMonitorRoutes from "./routes/rateLimitMonitor";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Auth routes
-  app.use('/api/auth', authRoutes);
+  // Apply general rate limiting to all API routes
+  app.use('/api', generalLimiter);
   
-  // XNRT Platform routes
-  app.use('/api', depositRoutes);
+  // Auth routes with strict rate limiting
+  app.use('/api/auth', authLimiter, authRoutes);
+  
+  // Financial operations with strict rate limiting
+  app.use('/api/deposit', financialLimiter, depositRoutes);
+  app.use('/api/withdraw', financialLimiter, withdrawalRoutes);
+  
+  // Mining routes with specific rate limiting
+  app.use('/api/mining', miningLimiter, miningRoutes);
+  
+  // Task routes with submission rate limiting
+  app.use('/api/tasks', taskLimiter, taskRoutes);
+  
+  // Admin routes with elevated rate limiting
+  app.use('/api/admin', adminLimiter, adminRoutes);
+  
+  // Rate limit monitoring routes (admin only)
+  app.use('/api/admin/rate-limits', adminLimiter, rateLimitMonitorRoutes);
+  
+  // Standard XNRT Platform routes
   app.use('/api', walletRoutes);
   app.use('/api', stakingTierRoutes);
   app.use('/api', stakeRoutes);
-  app.use('/api', withdrawalRoutes);
-  app.use('/api', miningRoutes);
   app.use('/api', kycRoutes);
   app.use('/api', loyaltyRoutes);
   app.use('/api/loan', loanRoutes);
   app.use('/api/leaderboard', leaderboardRoutes);
-  app.use('/api/tasks', taskRoutes);
   app.use('/api/checkin', checkinRoutes);
-  app.use('/api/admin', adminRoutes);
 
   // Protected route example
   app.get('/api/protected', authenticateToken, async (req: AuthenticatedRequest, res) => {

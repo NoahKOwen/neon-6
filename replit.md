@@ -179,6 +179,13 @@ A complete Express.js backend API with TypeScript, PostgreSQL, JWT authenticatio
 
 ## Changelog
 
+- June 24, 2025: API Rate Limiting Implementation
+  - Added comprehensive rate limiting middleware with express-rate-limit
+  - Implemented tiered rate limits: General (100/15min), Auth (5/15min), Financial (10/1hr), Mining (10/5min), Admin (50/10min), Tasks (5/1hr)
+  - Created rate limit violation logging and monitoring system
+  - Added admin endpoints for monitoring violations and configuration
+  - Integrated automatic cleanup of old violation logs
+  - Enhanced security against abuse and DoS attacks
 - June 24, 2025: Complete Phase 5 modules implementation
   - Loan Request Module: Loyalty-based lending with KYC requirements
   - Leaderboard API: Top performers across investors/referrers/miners
