@@ -15,6 +15,7 @@ import depositRoutes from "./routes/deposit";
 import walletRoutes from "./routes/wallet";
 import stakingTierRoutes from "./routes/staking-tiers";
 import stakeRoutes from "./routes/stake";
+import stakingRoutes from "./routes/staking.routes";
 import withdrawalRoutes from "./routes/withdrawal";
 import miningRoutes from "./routes/mining";
 import kycRoutes from "./routes/kyc";
@@ -57,6 +58,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api", walletRoutes);
   app.use("/api", stakingTierRoutes);
   app.use("/api", stakeRoutes);
+  app.use("/api/staking", stakingRoutes);
   app.use("/api", kycRoutes);
   app.use("/api", loyaltyRoutes);
   app.use("/api/loan", loanRoutes);
