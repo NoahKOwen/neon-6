@@ -4,6 +4,8 @@ import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from "./contexts/AuthContext";
 import { RoleGuard } from "./components/RoleGuard";
+
+// Pages
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
@@ -22,24 +24,37 @@ function App() {
         <BrowserRouter>
           <AuthProvider>
             <Routes>
+              {/* Public Routes */}
               <Route path="/" element={<Login />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
+
+              {/* Authenticated User Routes */}
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/mining" element={<Mining />} />
               <Route path="/tasks" element={<Tasks />} />
               <Route path="/stake" element={<Stake />} />
               <Route path="/wallet" element={<Wallet />} />
-              <Route path="/admin" element={
-                <RoleGuard requiredRoles={['admin', 'moderator']}>
-                  <AdminDashboard />
-                </RoleGuard>
-              } />
-              <Route path="/admin/panel" element={
-                <RoleGuard requiredRole="admin">
-                  <AdminPanel />
-                </RoleGuard>
-              } />
+
+              {/* Admin Routes */}
+              <Route
+                path="/admin"
+                element={
+                  <RoleGuard requiredRoles={["admin", "moderator"]}>
+                    <AdminDashboard />
+                  </RoleGuard>
+                }
+              />
+              <Route
+                path="/admin/panel"
+                element={
+                  <RoleGuard requiredRole="admin">
+                    <AdminPanel />
+                  </RoleGuard>
+                }
+              />
+
+              {/* 404 Page */}
               <Route path="*" element={<NotFound />} />
             </Routes>
           </AuthProvider>
