@@ -80,7 +80,7 @@ const AdminPanel = () => {
 
   const handleCreateTier = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.name || formData.durationDays <= 0 || formData.roiPercent <= 0 || 
         formData.minAmount <= 0 || formData.maxAmount <= 0) {
       toast({
@@ -107,7 +107,7 @@ const AdminPanel = () => {
         title: "Success",
         description: "Staking tier created successfully",
       });
-      
+
       // Reset form
       setFormData({
         name: "",
@@ -116,7 +116,7 @@ const AdminPanel = () => {
         minAmount: 0,
         maxAmount: 0,
       });
-      
+
       // Refresh tiers list
       await fetchTiers();
     } catch (error: any) {
@@ -337,6 +337,8 @@ const AdminPanel = () => {
           </div>
         </CardContent>
       </Card>
+    </div>
+      </div>
     </>
   );
 };
