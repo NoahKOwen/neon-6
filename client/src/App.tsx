@@ -15,6 +15,7 @@ import Stake from "./pages/Stake";
 import Wallet from "./pages/Wallet";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminPanel from "./pages/AdminPanel";
+import RoleManagement from "./pages/RoleManagement";
 import NotFound from "./pages/not-found";
 
 function App() {

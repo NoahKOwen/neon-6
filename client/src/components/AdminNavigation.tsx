@@ -24,8 +24,8 @@ const AdminNavigation = () => {
       icon: TrendingUp,
     },
     {
-      href: "/admin/users",
-      label: "User Management",
+      href: "/admin/roles",
+      label: "Role Management", 
       icon: Users,
     },
     {
