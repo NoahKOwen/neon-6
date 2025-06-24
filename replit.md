@@ -213,6 +213,12 @@ A complete Express.js backend API with TypeScript, PostgreSQL, JWT authenticatio
 
 ## Recent Changes
 
+- June 24, 2025: Backend MVC Restructure Implementation
+  - Restructured backend to follow MVC pattern with proper separation
+  - Created organized folder structure: src/routes, src/controllers, src/db
+  - Implemented staking module as example with clean architecture
+  - Separated route handlers, business logic, and database schema
+  - Enhanced code organization and maintainability
 - June 24, 2025: Frontend Enhancement Implementation
   - Added comprehensive role-based access control to frontend
   - Implemented token expiry checking with automatic logout
