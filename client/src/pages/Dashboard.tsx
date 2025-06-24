@@ -1,45 +1,72 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Wallet, TrendingUp, Users, Clock, User, CheckCircle } from 'lucide-react';
+import { toast } from 'sonner';
+import { queryClient } from '@/lib/queryClient';
 
-type WalletData = {
+interface UserInfo {
+  userId: number;
+  email: string;
+  role: string;
+  permissions: string[];
+  isActive: boolean;
+  kycStatus: string;
+}
+
+interface WalletData {
   balance: number;
   userId: number;
-};
+}
 
-type CheckinStatus = {
-  checkedIn: boolean;
-  message: string;
-};
+interface CheckinStatus {
+  checkedInToday: boolean;
+  lastCheckin?: string;
+  streak?: number;
+}
 
 const Dashboard = () => {
-  const [wallet, setWallet] = useState<WalletData | null>(null);
-  const [checkin, setCheckin] = useState<CheckinStatus | null>(null);
-  const navigate = useNavigate();
+  const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
 
-  const token = localStorage.getItem("token");
+  const { data: wallet } = useQuery<WalletData>({
+    queryKey: ['/api/wallet'],
+  });
 
+  const { data: checkinStatus } = useQuery<CheckinStatus>({
+    queryKey: ['/api/checkin/status'],
+  });
+
+  const { data: stakes } = useQuery({
+    queryKey: ['/api/stakes'],
+  });
+
+  // Fetch user role and info
   useEffect(() => {
-    if (!token) return navigate("/");
+    const fetchUserInfo = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        if (!token) return;
 
-    const fetchWallet = async () => {
-      const res = await fetch("/api/wallet", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      const data = await res.json();
-      setWallet(data);
+        const response = await fetch('/api/rbac/me', {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          setUserInfo(data);
+        }
+      } catch (error) {
+        console.error('Error fetching user info:', error);
+      }
     };
 
-    const fetchCheckinStatus = async () => {
-      const res = await fetch("/api/checkin/status", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      const data = await res.json();
-      setCheckin(data);
-    };
-
-    fetchWallet();
-    fetchCheckinStatus();
-  }, [token, navigate]);
+    fetchUserInfo();
+  }, []);
 
   const handleCheckin = async () => {
     const res = await fetch("/api/checkin", {
