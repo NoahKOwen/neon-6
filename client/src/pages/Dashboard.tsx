@@ -141,27 +141,3 @@ export default function Dashboard() {
     </div>
   );
 }
-```
-
-```html
-<style>
-.glass-card {
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 16px;
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-}
-
-.card-hover:hover {
-  transform: translateY(-5px);
-  transition: transform 0.3s ease;
-}
-
-.gradient-text {
-  background: linear-gradient(to right, #30CFD0, #330867);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-</style>

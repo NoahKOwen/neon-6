@@ -74,7 +74,7 @@ const Stake: React.FC = () => {
     const selectedTier = tiers.find((tier) => tier.id === selectedTierId);
     if (!selectedTier || amount <= 0) return setRoiPreview(null);
 
-    const result = calculateROI(amount, selectedTier.roiPercent, selectedTier.durationDays);
+    const result = calculateROI(amount, Number(selectedTier.roiPercent), selectedTier.durationDays);
     setRoiPreview({
       dailyEarning: result / selectedTier.durationDays,
       earningsAtMaturity: result,
@@ -185,7 +185,7 @@ const Stake: React.FC = () => {
                           {tier.name}
                         </CardTitle>
                         <Badge variant="secondary" className="bg-gradient-to-r from-green-500 to-emerald-500 text-white">
-                          {tier.roiPercent.toFixed(1)}% ROI
+                          {Number(tier.roiPercent).toFixed(1)}% ROI
                         </Badge>
                       </div>
                     </CardHeader>
@@ -297,7 +297,7 @@ const Stake: React.FC = () => {
                   ) : (
                     <div className="space-y-4">
                       {stakes.map((stake) => {
-                        const roi = (stake.amount * stake.tier.roiPercent) / 100;
+                        const roi = (stake.amount * Number(stake.tier.roiPercent)) / 100;
                         return (
                           <Card key={stake.id} className="card-hover">
                             <CardContent className="pt-6">
@@ -311,7 +311,7 @@ const Stake: React.FC = () => {
                                     </span>
                                     <span className="flex items-center gap-1">
                                       <TrendingUp className="w-3 h-3" />
-                                      {stake.tier.roiPercent.toFixed(2)}% ROI
+                                      {Number(stake.tier.roiPercent).toFixed(2)}% ROI
                                     </span>
                                   </div>
                                   <div className="flex items-center gap-2">
