@@ -18,13 +18,22 @@ interface Tier {
 }
 
 export default function StakingRoiChart() {
-  const [tiers, setTiers] = useState<Tier[]>([]);
+  const [tiers, setTiers] = useState<Tier[] | null>(null); // allow null initially
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    API.get("/staking/tiers").then((res) => {
-      setTiers(res.data.tiers);
-    });
+    API.get("/staking/tiers")
+      .then((res) => {
+        setTiers(res.data.tiers || []); // fallback to empty array if missing
+      })
+      .catch(() => {
+        setError("Failed to load ROI data");
+        setTiers([]);
+      });
   }, []);
+
+  if (error) return <div className="text-red-500">{error}</div>;
+  if (!tiers || tiers.length === 0) return <div>Loading ROI chart...</div>;
 
   const data = {
     labels: tiers.map((tier) => tier.name),

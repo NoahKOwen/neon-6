@@ -1,5 +1,11 @@
+// ✅ Updated Stake.tsx with Live ROI Integration
 import React, { useEffect, useState } from "react";
 import API from "../api";
+// Calculate ROI utility function
+const calculateROI = (amount: number, roiPercent: number, durationDays: number) => {
+  const dailyRate = roiPercent / 100 / durationDays;
+  return amount * dailyRate * durationDays;
+};
 
 interface StakingTier {
   id: number;
@@ -25,8 +31,9 @@ const Stake: React.FC = () => {
   const [amount, setAmount] = useState<number>(0);
   const [message, setMessage] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(true);
-  const roi = ((amount * selectedTier.roiPercent) / 100).toFixed(2);
-  setMessage(`✅ Staked successfully! Estimated ROI: ${roi} XNRT`);
+  const [roiPreview, setRoiPreview] = useState<ReturnType<
+    typeof calculateROI
+  > | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -44,16 +51,26 @@ const Stake: React.FC = () => {
         setLoading(false);
       }
     };
-
     fetchData();
   }, []);
+
+  useEffect(() => {
+    const selectedTier = tiers.find((tier) => tier.id === selectedTierId);
+    if (!selectedTier || amount <= 0) return setRoiPreview(null);
+
+    const result = calculateROI({
+      amount,
+      dailyEarningPer10k: selectedTier.roiPercent,
+      durationDays: selectedTier.durationDays,
+    });
+    setRoiPreview(result);
+  }, [amount, selectedTierId, tiers]);
 
   const handleStake = async () => {
     if (!selectedTierId || amount <= 0) {
       setMessage("⚠️ Please select a tier and enter a valid amount.");
       return;
     }
-
     const selectedTier = tiers.find((t) => t.id === selectedTierId);
     if (!selectedTier) return;
 
@@ -78,7 +95,7 @@ const Stake: React.FC = () => {
       setMessage("✅ Stake created successfully.");
       setSelectedTierId(null);
       setAmount(0);
-
+      setRoiPreview(null);
       const stakesRes = await API.get("/staking");
       setStakes(stakesRes.data);
     } catch (err: any) {
@@ -86,6 +103,12 @@ const Stake: React.FC = () => {
       setMessage(err.response?.data?.error || "❌ Failed to create stake.");
     }
   };
+
+  const selectedTier = tiers.find((tier) => tier.id === selectedTierId);
+  const isAmountValid =
+    selectedTier &&
+    amount >= selectedTier.minAmount &&
+    amount <= selectedTier.maxAmount;
 
   if (loading) {
     return (
@@ -125,42 +148,51 @@ const Stake: React.FC = () => {
           onChange={(e) => setAmount(Number(e.target.value))}
           className="w-full border rounded p-2"
           placeholder="Enter amount"
-          min={
-            selectedTierId
-              ? tiers.find((t) => t.id === selectedTierId)?.minAmount
-              : 1
-          }
-          max={
-            selectedTierId
-              ? tiers.find((t) => t.id === selectedTierId)?.maxAmount
-              : undefined
-          }
+          min={selectedTier?.minAmount || 1}
+          max={selectedTier?.maxAmount}
         />
-        {selectedTierId && (
+        {selectedTier && (
           <p className="text-xs text-gray-500 mt-1">
-            Range:{" "}
-            {tiers
-              .find((t) => t.id === selectedTierId)
-              ?.minAmount.toLocaleString()}{" "}
-            -{" "}
-            {tiers
-              .find((t) => t.id === selectedTierId)
-              ?.maxAmount.toLocaleString()}{" "}
-            XNRT
+            Range: {selectedTier.minAmount.toLocaleString()} -{" "}
+            {selectedTier.maxAmount.toLocaleString()} XNRT
           </p>
         )}
       </div>
 
+      {roiPreview && (
+        <div className="bg-blue-50 p-4 rounded mt-4 text-sm">
+          <p>
+            <strong>📈 Estimated ROI:</strong>
+          </p>
+          <ul className="list-disc ml-4">
+            <li>Daily Earnings: {roiPreview.dailyEarning.toFixed(2)} XNRT</li>
+            <li>
+              Total Earnings at Maturity:{" "}
+              {roiPreview.earningsAtMaturity.toFixed(2)} XNRT
+            </li>
+            <li>Total Return: {roiPreview.totalReturn.toFixed(2)} XNRT</li>
+            <li>
+              Net Received (after fee): {roiPreview.netReceived.toFixed(2)} XNRT
+            </li>
+            <li>
+              <strong>
+                ROI After Fee: {roiPreview.roiPercent.toFixed(2)}%
+              </strong>
+            </li>
+          </ul>
+        </div>
+      )}
+
       <button
-        className="bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700"
+        className="bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700 mt-4"
         onClick={handleStake}
+        disabled={!isAmountValid}
       >
         🚀 Stake
       </button>
 
       {message && <p className="mt-4 text-sm text-red-600">{message}</p>}
 
-      {/* Active Stakes */}
       <div className="mt-8">
         <h3 className="text-lg font-semibold mb-2">📊 Your Active Stakes</h3>
         {stakes.length === 0 ? (
