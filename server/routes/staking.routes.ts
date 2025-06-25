@@ -1,45 +1,45 @@
-import { Router } from 'express';
-import { authenticateToken } from '../middleware/auth';
-import { requirePermission } from '../middleware/rbac';
-import { financialLimiter } from '../middleware/rateLimiter';
-import * as stakingController from '../controllers/staking.controller';
+import { Router } from "express";
+import { authenticateToken } from "../middleware/auth";
+import { requirePermission } from "../middleware/rbac";
+import { financialLimiter } from "../middleware/rateLimiter";
+import * as stakingController from "../controllers/staking.controller";
 
 const router = Router();
 
-// Get all staking tiers (public endpoint)
-router.get('/tiers', stakingController.getStakingTiers);
+// ✅ Public: Get all staking tiers
+router.get("/tiers", stakingController.getStakingTiers);
 
-// Create new staking tier (admin only)
+// ✅ Admin: Create staking tier
 router.post(
-  '/tiers',
-  authenticateToken,
-  requirePermission('ADMIN_ACCESS'),
-  stakingController.createStakingTier
+  "/tiers",
+  authenticateToken as any,
+  requirePermission("ADMIN_ACCESS") as any,
+  stakingController.createStakingTier,
 );
 
-// Delete staking tier (admin only)
+// ✅ Admin: Delete staking tier
 router.delete(
-  '/tiers/:id',
-  authenticateToken,
-  requirePermission('ADMIN_ACCESS'),
-  stakingController.deleteStakingTier
+  "/tiers/:id",
+  authenticateToken as any,
+  requirePermission("ADMIN_ACCESS") as any,
+  stakingController.deleteStakingTier,
 );
 
-// Create new stake
+// ✅ Authenticated user: Create stake
 router.post(
-  '/',
-  financialLimiter,
-  authenticateToken,
-  requirePermission('FINANCIAL_TRANSACTIONS'),
-  stakingController.createStake
+  "/",
+  financialLimiter as any,
+  authenticateToken as any,
+  requirePermission("FINANCIAL_TRANSACTIONS") as any,
+  stakingController.createStake,
 );
 
-// Get user's stakes
+// ✅ Authenticated user: Get own stakes
 router.get(
-  '/',
-  authenticateToken,
-  requirePermission('VIEW_STAKES'),
-  stakingController.getUserStakes
+  "/",
+  authenticateToken as any,
+  requirePermission("VIEW_STAKES") as any,
+  stakingController.getUserStakes,
 );
 
 export default router;

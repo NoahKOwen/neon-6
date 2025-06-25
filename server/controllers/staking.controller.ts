@@ -6,7 +6,7 @@ import { eq, desc } from "drizzle-orm";
 import { AuthenticatedRequest } from "../middleware/auth";
 
 // GET /staking/tiers - Get all staking tiers (public)
-export const getStakingTiers = async (req: Request, res: Response) => {
+export const getStakingTiers = async (req: Request, res: Response): Promise<void> => {
   try {
     const tiers = await db.select().from(stakingTiers).orderBy(desc(stakingTiers.roiPercent));
     res.json(tiers);
@@ -17,10 +17,9 @@ export const getStakingTiers = async (req: Request, res: Response) => {
 };
 
 // POST /staking/tiers - Create new staking tier (admin only)
-export const createStakingTier = async (req: AuthenticatedRequest, res: Response) => {
+export const createStakingTier = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
     const { name, durationDays, roiPercent, minAmount, maxAmount } = req.body;
-    
     const [newTier] = await db.insert(stakingTiers).values({
       name,
       durationDays,
@@ -37,18 +36,17 @@ export const createStakingTier = async (req: AuthenticatedRequest, res: Response
 };
 
 // DELETE /staking/tiers/:id - Delete staking tier (admin only)
-export const deleteStakingTier = async (req: AuthenticatedRequest, res: Response) => {
+export const deleteStakingTier = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
     const id = parseInt(req.params.id);
-    
-    // Check if there are active stakes for this tier
     const activeStakes = await db.select().from(stakes).where(eq(stakes.tierId, id));
-    
+
     if (activeStakes.length > 0) {
-      return res.status(400).json({ 
+      res.status(400).json({
         message: "Cannot delete tier with active stakes",
-        activeStakes: activeStakes.length 
+        activeStakes: activeStakes.length
       });
+      return;
     }
 
     await db.delete(stakingTiers).where(eq(stakingTiers.id, id));
@@ -60,7 +58,7 @@ export const deleteStakingTier = async (req: AuthenticatedRequest, res: Response
 };
 
 // POST /stakes - Create new stake
-export const createStake = async (req: AuthenticatedRequest, res: Response) => {
+export const createStake = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
     const { tierId, amount } = req.body;
     const userId = req.user!.userId;
@@ -80,10 +78,10 @@ export const createStake = async (req: AuthenticatedRequest, res: Response) => {
 };
 
 // GET /stakes - Get user's stakes
-export const getUserStakes = async (req: AuthenticatedRequest, res: Response) => {
+export const getUserStakes = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
     const userId = req.user!.userId;
-    
+
     const userStakes = await db.select({
       id: stakes.id,
       amount: stakes.amount,
@@ -105,7 +103,7 @@ export const getUserStakes = async (req: AuthenticatedRequest, res: Response) =>
 };
 
 // PUT /staking/tiers/:id - Update a tier (legacy function)
-export const updateStakingTierLegacy = async (req: Request, res: Response) => {
+export const updateStakingTierLegacy = async (req: Request, res: Response): Promise<void> => {
   const id = parseInt(req.params.id);
   const { name, durationDays, roiPercent } = req.body;
 
@@ -114,9 +112,9 @@ export const updateStakingTierLegacy = async (req: Request, res: Response) => {
       .update(stakingTiers)
       .set({ name, durationDays, roiPercent })
       .where(eq(stakingTiers.id, id));
-    return res.json({ success: true, message: "Tier updated" });
+    res.json({ success: true, message: "Tier updated" });
   } catch (error) {
     console.error("Update tier error:", error);
-    return res.status(500).json({ error: "Failed to update tier" });
+    res.status(500).json({ error: "Failed to update tier" });
   }
 };
