@@ -220,6 +220,12 @@ A complete Express.js backend API with TypeScript, PostgreSQL, JWT authenticatio
 
 ## Recent Changes
 
+- June 25, 2025: Custom Admin and User Account Setup
+  - Configured noahkeaneowen@hotmail.com as admin with password Udaina06011999
+  - Configured noman_css@hotmail.com as user with password Alisha222
+  - Verified both accounts working with proper role assignments
+  - Admin account has full dashboard access with analytics and user management
+  - User account has access to staking functionality with all 11 tiers
 - June 25, 2025: User Account Management and Authentication Fixes
   - Resolved user deletion and re-registration issues by properly cleaning database records
   - Fixed password authentication with correct bcrypt hash generation
