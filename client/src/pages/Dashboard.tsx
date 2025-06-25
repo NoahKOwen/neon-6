@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/contexts/AuthContext";
+import { LogOut } from "lucide-react";
 
 interface WalletData {
   balance: number;
@@ -25,7 +26,7 @@ interface CheckinStatus {
 }
 
 export default function Dashboard() {
-  const { userInfo } = useAuth();
+  const { userInfo, logout } = useAuth();
 
   const { data: wallet } = useQuery<WalletData>({
     queryKey: ["/api/wallet"],
@@ -58,7 +59,17 @@ export default function Dashboard() {
 
   return (
     <div className="p-6 space-y-6">
-      <h1 className="text-3xl font-bold mb-4">🚀 Welcome to XNRT Dashboard</h1>
+      <div className="flex justify-between items-center mb-4">
+        <h1 className="text-3xl font-bold">🚀 Welcome to XNRT Dashboard</h1>
+        <Button
+          onClick={logout}
+          variant="outline"
+          className="flex items-center gap-2 text-red-600 border-red-200 hover:bg-red-50"
+        >
+          <LogOut className="w-4 h-4" />
+          Logout
+        </Button>
+      </div>
 
       {/* Wallet */}
       <Card className="glass-card card-hover">

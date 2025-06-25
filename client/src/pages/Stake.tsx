@@ -201,7 +201,7 @@ const Stake: React.FC = () => {
                       <div className="flex items-center gap-2 text-gray-600">
                         <DollarSign className="w-4 h-4" />
                         <span className="text-sm">
-                          {tier.minAmount.toLocaleString()} - {tier.maxAmount.toLocaleString()} XNRT
+                          {tier.minAmount ? tier.minAmount.toLocaleString() : 'No limit'} - {tier.maxAmount ? tier.maxAmount.toLocaleString() : 'No limit'} XNRT
                         </span>
                       </div>
                       <div className="flex items-center gap-2 text-gray-600">

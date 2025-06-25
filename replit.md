@@ -220,6 +220,14 @@ A complete Express.js backend API with TypeScript, PostgreSQL, JWT authenticatio
 
 ## Recent Changes
 
+- June 25, 2025: User Login Fix and Logout Functionality Implementation
+  - Fixed toLocaleString error in Stake component by handling null values for tier amounts
+  - Resolved user login authentication flow with proper password verification and token handling
+  - Updated login form with loading states and improved error handling
+  - Fixed React rendering issues in authentication context with proper useEffect hooks
+  - Enhanced ProfileDropdown to use AuthContext logout function instead of localStorage.clear()
+  - Added logout button to Dashboard header for easy access
+  - Verified complete authentication flow working for both admin and user accounts
 - June 25, 2025: Backend Issues Resolution and System Stabilization
   - Fixed Drizzle ORM queries in staking controller with proper nested object structure
   - Resolved authentication middleware error handling with improved token validation

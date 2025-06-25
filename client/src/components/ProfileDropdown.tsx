@@ -10,14 +10,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { User, Settings, LogOut, Shield } from "lucide-react";
-import { useUserInfo } from "@/hooks/useAuth";
+import { useAuth } from "../contexts/AuthContext";
 
 export const ProfileDropdown = () => {
-  const { userInfo, isLoading } = useUserInfo();
+  const { userInfo, isLoading, logout } = useAuth();
 
   const handleLogout = () => {
-    localStorage.clear();
-    window.location.href = "/login";
+    logout();
   };
 
   const getRoleBadgeColor = (role: string) => {
