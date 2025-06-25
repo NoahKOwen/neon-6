@@ -38,4 +38,18 @@ router.get(
   adminUserController.getUserPermissions
 );
 
+// Activate specific user (admin only)
+router.post(
+  '/users/:id/activate',
+  requirePermission('MANAGE_USER_ROLES'),
+  adminUserController.activateUser
+);
+
+// Get detailed user status (admin only)
+router.get(
+  '/users/:id/status',
+  requirePermission('MANAGE_USER_ROLES'),
+  adminUserController.getUserStatus
+);
+
 export default router;

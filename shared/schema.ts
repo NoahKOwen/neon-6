@@ -17,6 +17,10 @@ export const users = pgTable("users", {
   password: text("password").notNull(),
   role: text("role").default("user"),
   referredBy: integer("referred_by"),
+  isActive: text("is_active").default("true"), // Changed to text for boolean compatibility
+  isSuspicious: text("is_suspicious").default("false"), // Added suspicious flag
+  kycStatus: text("kyc_status").default("pending"), // pending, approved, rejected
+  updatedAt: timestamp("updated_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

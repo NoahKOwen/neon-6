@@ -166,6 +166,105 @@ export const toggleUserStatus = async (req: AuthenticatedRequest, res: Response)
   }
 };
 
+// POST /api/admin/users/:id/activate - Activate a specific user account
+export const activateUser = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const userId = parseInt(req.params.id);
+    const currentUserId = req.user!.userId;
+
+    // Prevent self-modification
+    if (userId === currentUserId) {
+      return res.status(403).json({ error: 'Cannot activate your own account' });
+    }
+
+    // Check if target user exists
+    const targetUser = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    if (targetUser.length === 0) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    // Get current user for logging
+    const currentUser = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, currentUserId))
+      .limit(1);
+
+    // Activate the user
+    await db
+      .update(users)
+      .set({ 
+        isActive: true,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId));
+
+    console.log(`Admin ${currentUser[0].email} activated account for user ${targetUser[0].email}`);
+
+    res.json({ 
+      message: 'User account activated successfully',
+      user: {
+        id: userId,
+        email: targetUser[0].email,
+        isActive: true,
+      }
+    });
+  } catch (error) {
+    console.error('Error activating user:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
+// GET /api/admin/users/:id/status - Get detailed user status
+export const getUserStatus = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const userId = parseInt(req.params.id);
+
+    // Check if user exists and get detailed status
+    const user = await db
+      .select({
+        id: users.id,
+        email: users.email,
+        role: users.role,
+        isActive: users.isActive,
+        kycStatus: users.kycStatus,
+        isSuspicious: users.isSuspicious,
+        createdAt: users.createdAt,
+        updatedAt: users.updatedAt,
+      })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    if (user.length === 0) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    const userStatus = user[0];
+    const permissions = assignRolePermissions(userStatus.role as Role);
+
+    res.json({
+      user: userStatus,
+      permissions,
+      canAccessSystem: userStatus.isActive && !userStatus.isSuspicious,
+      statusSummary: {
+        active: userStatus.isActive,
+        verified: userStatus.kycStatus === 'approved',
+        suspicious: userStatus.isSuspicious,
+        role: userStatus.role,
+      }
+    });
+  } catch (error) {
+    console.error('Error fetching user status:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
 // GET /api/admin/users/:id/permissions - Get user permissions
 export const getUserPermissions = async (req: AuthenticatedRequest, res: Response) => {
   try {
