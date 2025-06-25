@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import StakingRoiChart from "../components/StakingRoiChart";
 import {
   Card,
   CardContent,
@@ -8,27 +9,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import {
-  Wallet,
-  TrendingUp,
-  Users,
-  Clock,
-  User,
-  CheckCircle,
-} from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/contexts/AuthContext";
-
-interface UserInfo {
-  userId: number;
-  email: string;
-  role: string;
-  permissions: string[];
-  isActive: boolean;
-  kycStatus: string;
-}
 
 interface WalletData {
   balance: number;
@@ -41,7 +24,7 @@ interface CheckinStatus {
   streak?: number;
 }
 
-const Dashboard = () => {
+export default function Dashboard() {
   const { userInfo } = useAuth();
 
   const { data: wallet } = useQuery<WalletData>({
@@ -52,83 +35,100 @@ const Dashboard = () => {
     queryKey: ["/api/checkin/status"],
   });
 
-  const { data: stakes } = useQuery({
-    queryKey: ["/api/staking"],
-  });
-
-  // User info is now provided by AuthContext
-
   const handleCheckin = async () => {
     try {
-      const API = (await import('../api')).default;
-      await API.post('/checkin');
-      
-      toast({ title: "Success", description: "Checked in successfully! +1 XNRT" });
+      const API = (await import("../api")).default;
+      await API.post("/checkin");
+
+      toast({
+        title: "✅ Success",
+        description: "Checked in successfully! +1 XNRT",
+      });
+
       queryClient.invalidateQueries({ queryKey: ["/api/checkin/status"] });
       queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
     } catch (error: any) {
-      const errorMessage = error.response?.data?.error || "Failed to check in";
-      toast({ title: "Error", description: errorMessage, variant: "destructive" });
+      toast({
+        title: "❌ Error",
+        description: error.response?.data?.error || "Failed to check in",
+        variant: "destructive",
+      });
     }
   };
 
   return (
-    <div className="p-6">
+    <div className="p-6 space-y-6">
       <h1 className="text-3xl font-bold mb-4">🚀 Welcome to XNRT Dashboard</h1>
 
-      <div className="bg-white rounded-xl shadow-md p-4 mb-6">
-        <h2 className="text-xl font-semibold">💰 Wallet Balance</h2>
-        <p className="text-2xl text-green-600">
-          {wallet ? `${wallet.balance} XNRT` : "Loading..."}
-        </p>
-      </div>
+      {/* Wallet */}
+      <Card>
+        <CardHeader>
+          <CardTitle>💰 Wallet Balance</CardTitle>
+          <CardDescription>Current XNRT in your account</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p className="text-2xl text-green-600">
+            {wallet ? `${wallet.balance} XNRT` : "Loading..."}
+          </p>
+        </CardContent>
+      </Card>
 
-      <div className="bg-white rounded-xl shadow-md p-4 mb-6">
-        <h2 className="text-xl font-semibold">📅 Daily Check-In</h2>
-        {checkinStatus?.checkedInToday ? (
-          <p className="text-green-600">✓ Checked in today</p>
-        ) : (
-          <button
-            onClick={handleCheckin}
-            className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-          >
-            ✅ Check In Now (Earn 1 XNRT)
-          </button>
-        )}
-      </div>
+      {/* Check-in */}
+      <Card>
+        <CardHeader>
+          <CardTitle>📅 Daily Check-In</CardTitle>
+          <CardDescription>Earn 1 XNRT daily</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {checkinStatus?.checkedInToday ? (
+            <p className="text-green-600">✓ Checked in today</p>
+          ) : (
+            <Button onClick={handleCheckin}>
+              ✅ Check In Now (Earn 1 XNRT)
+            </Button>
+          )}
+        </CardContent>
+      </Card>
 
-      <div className="bg-white rounded-xl shadow-md p-4">
-        <h2 className="text-xl font-semibold">📊 Quick Links</h2>
-        <ul className="list-disc pl-5 mt-2">
-          <li>
-            <a href="/wallet" className="text-blue-600 underline">
-              Wallet
-            </a>
-          </li>
-          <li>
-            <a href="/stake" className="text-blue-600 underline">
-              Staking Plans
-            </a>
-          </li>
-          <li>
-            <a href="/mining" className="text-blue-600 underline">
-              Mining
-            </a>
-          </li>
-          <li>
-            <a href="/tasks" className="text-blue-600 underline">
-              Tasks
-            </a>
-          </li>
-          <li>
-            <a href="/loan" className="text-blue-600 underline">
-              Loan Request
-            </a>
-          </li>
-        </ul>
-      </div>
+      {/* ROI Chart */}
+      <StakingRoiChart />
+
+      {/* Quick Links */}
+      <Card>
+        <CardHeader>
+          <CardTitle>📊 Quick Links</CardTitle>
+          <CardDescription>Navigate easily</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ul className="list-disc pl-5 space-y-1">
+            <li>
+              <a href="/wallet" className="text-blue-600 underline">
+                Wallet
+              </a>
+            </li>
+            <li>
+              <a href="/stake" className="text-blue-600 underline">
+                Staking Plans
+              </a>
+            </li>
+            <li>
+              <a href="/mining" className="text-blue-600 underline">
+                Mining
+              </a>
+            </li>
+            <li>
+              <a href="/tasks" className="text-blue-600 underline">
+                Tasks
+              </a>
+            </li>
+            <li>
+              <a href="/loan" className="text-blue-600 underline">
+                Loan Request
+              </a>
+            </li>
+          </ul>
+        </CardContent>
+      </Card>
     </div>
   );
-};
-
-export default Dashboard;
+}

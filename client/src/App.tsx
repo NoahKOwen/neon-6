@@ -47,14 +47,21 @@ function App() {
                   </RoleGuard>
                 }
               />
-              <Route
-                path="/admin/panel"
-                element={
-                  <RoleGuard requiredRole="admin">
-                    <AdminPanel />
-                  </RoleGuard>
-                }
-              />
+              <Route path="/admin/panel" element={
+                <RoleGuard requiredPermission="MANAGE_STAKING_TIERS">
+                  <AdminPanel />
+                </RoleGuard>
+              } />
+              <Route path="/admin/roles" element={
+                <RoleGuard requiredPermission="MANAGE_USER_ROLES">
+                  <RoleManagement />
+                </RoleGuard>
+              } />
+              <Route path="/admin/analytics" element={
+                <RoleGuard requiredPermission="VIEW_ANALYTICS">
+                  <Analytics />
+                </RoleGuard>
+              } />
 
               {/* 404 Page */}
               <Route path="*" element={<NotFound />} />
