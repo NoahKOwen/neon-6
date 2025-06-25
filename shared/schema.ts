@@ -27,11 +27,13 @@ export const users = pgTable("users", {
 
 export const deposits = pgTable("deposits", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").references(() => users.id),
-  amountUSDT: integer("amount_usdt"),
-  xnrtIssued: integer("xnrt_issued"),
-  status: text("status").default("pending"),
-  createdAt: timestamp("created_at").defaultNow(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  walletAddress: text("wallet_address").notNull(),
+  txHash: text("tx_hash").notNull(),
+  amountUSDT: integer("amount_usdt").notNull(),
+  xnrtCredited: integer("xnrt_credited").default(0),
+  status: text("status").notNull().default("pending"), // pending | approved | rejected
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export const xnrtWallets = pgTable("xnrt_wallets", {
