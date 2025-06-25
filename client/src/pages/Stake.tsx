@@ -38,14 +38,20 @@ const Stake: React.FC = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [tiersRes, stakesRes] = await Promise.all([
-          API.get("/staking/tiers"),
-          API.get("/staking"),
-        ]);
+        // Fetch tiers first (public endpoint)
+        const tiersRes = await API.get("/staking/tiers");
         setTiers(tiersRes.data);
-        setStakes(stakesRes.data);
+        
+        // Fetch user stakes (protected endpoint)
+        try {
+          const stakesRes = await API.get("/staking");
+          setStakes(stakesRes.data);
+        } catch (stakesError) {
+          console.log("User stakes not accessible, continuing with tiers only");
+          setStakes([]);
+        }
       } catch (err) {
-        console.error("Failed to load data:", err);
+        console.error("Failed to load staking tiers:", err);
         setMessage("❌ Failed to load staking data.");
       } finally {
         setLoading(false);
