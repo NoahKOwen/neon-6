@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { LogOut } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
@@ -16,7 +17,7 @@ interface UserStats {
 }
 
 function Dashboard() {
-  const { user } = useAuth();
+  const { userInfo, logout } = useAuth();
   const [showBalance, setShowBalance] = useState(true);
 
   const { data: stats } = useQuery<UserStats>({
@@ -34,10 +35,10 @@ function Dashboard() {
         referralCount: 0
       };
     },
-    enabled: !!user
+    enabled: !!userInfo
   });
 
-  if (!user) {
+  if (!userInfo) {
     return <div>Please log in to view your dashboard.</div>;
   }
 
@@ -51,7 +52,7 @@ function Dashboard() {
             <span className="text-sm font-medium text-primary">XNRT Platform</span>
           </div>
           <h1 className="text-5xl font-bold text-gradient">
-            Welcome back, {user.email?.split('@')[0]}!
+            Welcome back, {userInfo?.email?.split('@')[0]}!
           </h1>
           <p className="text-muted-foreground text-xl max-w-2xl mx-auto">
             Track your XNRT portfolio and explore staking opportunities with our advanced platform
