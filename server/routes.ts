@@ -35,15 +35,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Apply general rate limiting to all API routes
   app.use("/api", generalLimiter);
 
-  // Auth routes with strict rate limiting
+  // Main routes
   app.use("/api/auth", authLimiter, authRoutes);
-
-  // Financial operations with strict rate limiting
-  app.use("/api/deposit", financialLimiter, depositRoutes);
-  app.use("/api/withdraw", financialLimiter, withdrawalRoutes);
-
-  // Mining routes with specific rate limiting
+  app.use("/api/staking", stakingRoutes);
+  app.use("/api/wallet", financialLimiter, walletRoutes);
+  app.use("/api/deposits", financialLimiter, depositRoutes);
+  app.use("/api/withdrawals", financialLimiter, withdrawalRoutes);
   app.use("/api/mining", miningLimiter, miningRoutes);
+  app.use("/api/checkin", generalLimiter, checkinRoutes);
 
   // Task routes with submission rate limiting
   app.use("/api/tasks", taskLimiter, taskRoutes);
@@ -59,23 +58,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Analytics routes (admin only)
   app.use("/api/admin", adminLimiter, analyticsRoutes);
-  
+
   // Admin user management routes (admin only)
   app.use("/api/admin", adminLimiter, adminUserRoutes);
-  
+
   // Admin statistics routes (admin only)
   app.use("/api/admin", adminLimiter, adminStatsRoutes);
 
   // Standard XNRT Platform routes
-  app.use("/api", walletRoutes);
   app.use("/api", stakingTierRoutes);
   app.use("/api", stakeRoutes);
-  app.use("/api/staking", stakingRoutes);
   app.use("/api", kycRoutes);
   app.use("/api", loyaltyRoutes);
   app.use("/api/loan", loanRoutes);
   app.use("/api/leaderboard", leaderboardRoutes);
-  app.use("/api/checkin", checkinRoutes);
 
   // Protected route example
   app.get(

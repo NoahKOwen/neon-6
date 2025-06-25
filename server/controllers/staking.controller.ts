@@ -63,17 +63,42 @@ export const createStake = async (req: AuthenticatedRequest, res: Response): Pro
     const { tierId, amount } = req.body;
     const userId = req.user!.userId;
 
+    // Validate input
+    if (!tierId || !amount || amount <= 0) {
+      res.status(400).json({ message: "Invalid tier ID or amount" });
+      return;
+    }
+
+    // Get tier info to calculate end date
+    const tier = await db.select().from(stakingTiers).where(eq(stakingTiers.id, tierId)).limit(1);
+    if (tier.length === 0) {
+      res.status(404).json({ message: "Staking tier not found" });
+      return;
+    }
+
+    // Validate amount against tier limits
+    if (amount < tier[0].minAmount || amount > tier[0].maxAmount) {
+      res.status(400).json({ 
+        message: `Amount must be between ${tier[0].minAmount} and ${tier[0].maxAmount} XNRT` 
+      });
+      return;
+    }
+
+    const startDate = new Date();
+    const endDate = new Date(startDate.getTime() + tier[0].durationDays * 24 * 60 * 60 * 1000);
+
     const [newStake] = await db.insert(stakes).values({
       userId,
       tierId,
       amount,
-      createdAt: new Date(),
+      startDate,
+      endDate,
     }).returning();
 
     res.status(201).json({ message: "Stake created successfully", stake: newStake });
   } catch (error) {
     console.error("Error creating stake:", error);
-    res.status(500).json({ message: "Internal server error" });
+    res.status(500).json({ message: "Internal server error", error: error.message });
   }
 };
 
@@ -85,7 +110,8 @@ export const getUserStakes = async (req: AuthenticatedRequest, res: Response): P
     const userStakes = await db.select({
       id: stakes.id,
       amount: stakes.amount,
-      createdAt: stakes.createdAt,
+      startDate: stakes.startDate,
+      endDate: stakes.endDate,
       tierName: stakingTiers.name,
       roiPercent: stakingTiers.roiPercent,
       durationDays: stakingTiers.durationDays,
@@ -93,12 +119,12 @@ export const getUserStakes = async (req: AuthenticatedRequest, res: Response): P
     .from(stakes)
     .innerJoin(stakingTiers, eq(stakes.tierId, stakingTiers.id))
     .where(eq(stakes.userId, userId))
-    .orderBy(desc(stakes.createdAt));
+    .orderBy(desc(stakes.startDate));
 
     res.json(userStakes);
   } catch (error) {
     console.error("Error fetching user stakes:", error);
-    res.status(500).json({ message: "Internal server error" });
+    res.status(500).json({ message: "Internal server error", error: error.message });
   }
 };
 

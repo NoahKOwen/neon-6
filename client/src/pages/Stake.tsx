@@ -13,8 +13,15 @@ import { DollarSign, Clock, Zap, TrendingUp, Target, Sparkles } from "lucide-rea
 
 // Calculate ROI utility function
 const calculateROI = (amount: number, roiPercent: number, durationDays: number) => {
-  const dailyRate = roiPercent / 100 / durationDays;
-  return amount * dailyRate * durationDays;
+  const dailyEarning = (amount * roiPercent / 100) / durationDays;
+  const earningsAtMaturity = amount * roiPercent / 100;
+  return {
+    dailyEarning,
+    earningsAtMaturity,
+    totalReturn: amount + earningsAtMaturity,
+    netReceived: amount + earningsAtMaturity,
+    roiPercent,
+  };
 };
 
 interface StakingTier {
@@ -41,9 +48,13 @@ const Stake: React.FC = () => {
   const [amount, setAmount] = useState<number>(0);
   const [message, setMessage] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(true);
-  const [roiPreview, setRoiPreview] = useState<ReturnType<
-    typeof calculateROI
-  > | null>(null);
+  const [roiPreview, setRoiPreview] = useState<{
+    dailyEarning: number;
+    earningsAtMaturity: number;
+    totalReturn: number;
+    netReceived: number;
+    roiPercent: number;
+  } | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -72,16 +83,13 @@ const Stake: React.FC = () => {
 
   useEffect(() => {
     const selectedTier = tiers.find((tier) => tier.id === selectedTierId);
-    if (!selectedTier || amount <= 0) return setRoiPreview(null);
+    if (!selectedTier || amount <= 0) {
+      setRoiPreview(null);
+      return;
+    }
 
     const result = calculateROI(amount, Number(selectedTier.roiPercent), selectedTier.durationDays);
-    setRoiPreview({
-      dailyEarning: result / selectedTier.durationDays,
-      earningsAtMaturity: result,
-      totalReturn: amount + result,
-      netReceived: amount + result,
-      roiPercent: selectedTier.roiPercent,
-    });
+    setRoiPreview(result);
   }, [amount, selectedTierId, tiers]);
 
   const handleStake = async () => {
