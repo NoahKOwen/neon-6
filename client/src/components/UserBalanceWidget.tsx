@@ -1,15 +1,32 @@
 
-import React from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { userService } from '../services/userService';
+import React, { useEffect, useState } from 'react';
+import { getCurrentUser } from '../services/userService';
 import { Card, CardContent } from '@/components/ui/card';
 import { Wallet, User } from 'lucide-react';
 
 export default function UserBalanceWidget() {
-  const { data: user, isLoading, error } = useQuery({
-    queryKey: ['user', 'me'],
-    queryFn: userService.getCurrentUser,
-  });
+  const [user, setUser] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      setError("No authentication token");
+      setLoading(false);
+      return;
+    }
+
+    getCurrentUser(token)
+      .then((userData) => {
+        setUser(userData);
+      })
+      .catch((err) => {
+        setError("Failed to load user data");
+        console.error(err);
+      })
+      .finally(() => setLoading(false));
+  }, []);
 
   const formatBalance = (balance: string) => {
     const num = parseFloat(balance);
@@ -19,7 +36,7 @@ export default function UserBalanceWidget() {
     }).format(num);
   };
 
-  if (isLoading) {
+  if (loading) {
     return (
       <Card className="w-full">
         <CardContent className="p-4">

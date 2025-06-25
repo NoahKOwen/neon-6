@@ -1,7 +1,6 @@
 
-import React from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { userService, UpdateUserData } from '../services/userService';
+import React, { useEffect, useState } from 'react';
+import { getCurrentUser, updateUser, UserProfile } from '../services/userService';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,58 +8,77 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
 import { User, Wallet, Shield, Edit, Save, X } from 'lucide-react';
-import { useState } from 'react';
 
-export default function UserProfile() {
+export default function UserProfileComponent() {
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
-  const [editData, setEditData] = useState<UpdateUserData>({});
-  const queryClient = useQueryClient();
+  const [username, setUsername] = useState("");
+  const [walletAddress, setWalletAddress] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  // Fetch user data
-  const { data: user, isLoading, error } = useQuery({
-    queryKey: ['user', 'me'],
-    queryFn: userService.getCurrentUser,
-  });
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      setLoading(false);
+      return;
+    }
 
-  // Update user mutation
-  const updateMutation = useMutation({
-    mutationFn: userService.updateUser,
-    onSuccess: (data) => {
-      queryClient.setQueryData(['user', 'me'], data);
+    getCurrentUser(token)
+      .then((data) => {
+        setUser(data);
+        setUsername(data.username || '');
+        setWalletAddress(data.walletAddress || '');
+      })
+      .catch((error) => {
+        console.error("Failed to fetch user:", error);
+        toast({
+          title: "Error",
+          description: "Failed to load user profile",
+          variant: "destructive",
+        });
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  const handleEdit = () => {
+    setUsername(user?.username || '');
+    setWalletAddress(user?.walletAddress || '');
+    setIsEditing(true);
+  };
+
+  const handleSave = async () => {
+    const token = localStorage.getItem("token");
+    if (!token) return;
+
+    setSaving(true);
+    try {
+      const updatedUser = await updateUser({ username, walletAddress }, token);
+      setUser(updatedUser);
       setIsEditing(false);
-      setEditData({});
       toast({
         title: "Success",
         description: "Profile updated successfully",
       });
-    },
-    onError: (error: any) => {
+    } catch (error) {
+      console.error("Update failed:", error);
       toast({
         title: "Error",
-        description: error.response?.data?.error || "Failed to update profile",
+        description: "Failed to update profile",
         variant: "destructive",
       });
-    },
-  });
-
-  const handleEdit = () => {
-    setEditData({
-      username: user?.username || '',
-      walletAddress: user?.walletAddress || '',
-    });
-    setIsEditing(true);
-  };
-
-  const handleSave = () => {
-    updateMutation.mutate(editData);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleCancel = () => {
     setIsEditing(false);
-    setEditData({});
+    setUsername(user?.username || '');
+    setWalletAddress(user?.walletAddress || '');
   };
 
-  if (isLoading) {
+  if (loading) {
     return (
       <Card className="w-full max-w-2xl">
         <CardHeader>
@@ -80,7 +98,7 @@ export default function UserProfile() {
     );
   }
 
-  if (error) {
+  if (!user) {
     return (
       <Card className="w-full max-w-2xl">
         <CardHeader>
@@ -94,10 +112,6 @@ export default function UserProfile() {
         </CardContent>
       </Card>
     );
-  }
-
-  if (!user) {
-    return null;
   }
 
   const formatBalance = (balance: string) => {
@@ -138,7 +152,7 @@ export default function UserProfile() {
               <Button 
                 onClick={handleSave} 
                 size="sm"
-                disabled={updateMutation.isPending}
+                disabled={saving}
               >
                 <Save className="h-4 w-4 mr-2" />
                 Save
@@ -147,7 +161,7 @@ export default function UserProfile() {
                 onClick={handleCancel} 
                 variant="outline" 
                 size="sm"
-                disabled={updateMutation.isPending}
+                disabled={saving}
               >
                 <X className="h-4 w-4 mr-2" />
                 Cancel
@@ -177,8 +191,8 @@ export default function UserProfile() {
             {isEditing ? (
               <Input
                 id="username"
-                value={editData.username || ''}
-                onChange={(e) => setEditData({ ...editData, username: e.target.value })}
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
                 placeholder="Enter username"
               />
             ) : (
@@ -199,8 +213,8 @@ export default function UserProfile() {
             {isEditing ? (
               <Input
                 id="walletAddress"
-                value={editData.walletAddress || ''}
-                onChange={(e) => setEditData({ ...editData, walletAddress: e.target.value })}
+                value={walletAddress}
+                onChange={(e) => setWalletAddress(e.target.value)}
                 placeholder="Enter wallet address"
               />
             ) : (
