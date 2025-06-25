@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { db } from "../db";
-import { users, stakes, stakingTiers } from "@shared/schema";
+import { users, stakes, stakingTiers, deposits } from "@shared/schema";
 import { count, eq, sum, desc, sql } from "drizzle-orm";
 import { AuthenticatedRequest } from "../middleware/auth";
 
@@ -56,8 +56,32 @@ export const getAdminStats = async (req: AuthenticatedRequest, res: Response) =>
     const activeUsersResult = await db
       .select({ count: count() })
       .from(users)
-      .where(eq(users.isActive, true));
+      .where(eq(users.isActive, "true"));
     const activeUsers = activeUsersResult[0]?.count || 0;
+
+    // Get deposit statistics
+    const totalDepositsResult = await db
+      .select({ 
+        count: count(),
+        totalAmount: sum(deposits.amountUSDT)
+      })
+      .from(deposits);
+    const totalDepositsCount = totalDepositsResult[0]?.count || 0;
+    const totalDepositAmount = Number(totalDepositsResult[0]?.totalAmount || 0);
+
+    // Get pending deposits count
+    const pendingDepositsResult = await db
+      .select({ count: count() })
+      .from(deposits)
+      .where(eq(deposits.status, "pending"));
+    const pendingDeposits = pendingDepositsResult[0]?.count || 0;
+
+    // Get approved deposits count
+    const approvedDepositsResult = await db
+      .select({ count: count() })
+      .from(deposits)
+      .where(eq(deposits.status, "approved"));
+    const approvedDeposits = approvedDepositsResult[0]?.count || 0;
 
     // Get role distribution
     const roleDistribution = await db
@@ -100,6 +124,12 @@ export const getAdminStats = async (req: AuthenticatedRequest, res: Response) =>
       tierStats: formattedTierStats,
       roleDistribution,
       recentSignups,
+      deposits: {
+        totalCount: totalDepositsCount,
+        totalAmount: totalDepositAmount,
+        pendingCount: pendingDeposits,
+        approvedCount: approvedDeposits,
+      },
       summary: {
         totalUsers,
         activePercentage: totalUsers > 0 ? Math.round((activeUsers / totalUsers) * 100) : 0,
