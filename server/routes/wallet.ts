@@ -10,7 +10,11 @@ const router = Router();
 // GET /wallet - Get user's wallet balance
 router.get("/", authenticateToken, async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const userId = req.user!.userId;
+    if (!req.user) {
+      return res.status(401).json({ message: "Authentication required" });
+    }
+
+    const userId = req.user.userId;
     
     console.log(`[WALLET] Fetching wallet for user ${userId}`);
 

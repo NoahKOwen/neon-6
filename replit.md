@@ -220,6 +220,15 @@ A complete Express.js backend API with TypeScript, PostgreSQL, JWT authenticatio
 
 ## Recent Changes
 
+- June 25, 2025: Backend Issues Resolution and System Stabilization
+  - Fixed Drizzle ORM queries in staking controller with proper nested object structure
+  - Resolved authentication middleware error handling with improved token validation
+  - Fixed 401 unauthorized errors on /api/wallet and /api/checkin/status endpoints
+  - Enhanced error logging and debugging throughout authentication flow
+  - Updated database schema alignment to match actual PostgreSQL structure
+  - Added comprehensive error handler middleware for 500 errors and not found routes
+  - Verified all critical APIs working: staking, wallet, checkin, authentication
+  - Strengthened RBAC permission validation with proper middleware integration
 - June 25, 2025: Custom Admin and User Account Setup
   - Configured noahkeaneowen@hotmail.com as admin with password Udaina06011999
   - Configured noman_css@hotmail.com as user with password Alisha222

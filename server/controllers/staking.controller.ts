@@ -63,6 +63,8 @@ export const createStake = async (req: AuthenticatedRequest, res: Response): Pro
     const { tierId, amount } = req.body;
     const userId = req.user!.userId;
 
+    console.log(`[STAKE] Creating stake for user ${userId}, tier ${tierId}, amount ${amount}`);
+
     // Validate input
     if (!tierId || !amount || amount <= 0) {
       res.status(400).json({ message: "Invalid tier ID or amount" });
@@ -95,9 +97,10 @@ export const createStake = async (req: AuthenticatedRequest, res: Response): Pro
       endDate,
     }).returning();
 
+    console.log(`[STAKE] Successfully created stake ${newStake.id}`);
     res.status(201).json({ message: "Stake created successfully", stake: newStake });
-  } catch (error) {
-    console.error("Error creating stake:", error);
+  } catch (error: any) {
+    console.error("[STAKE] Error creating stake:", error);
     res.status(500).json({ message: "Internal server error", error: error.message });
   }
 };
@@ -107,23 +110,31 @@ export const getUserStakes = async (req: AuthenticatedRequest, res: Response): P
   try {
     const userId = req.user!.userId;
 
+    console.log(`[STAKES] Fetching stakes for user ${userId}`);
+
     const userStakes = await db.select({
       id: stakes.id,
       amount: stakes.amount,
       startDate: stakes.startDate,
       endDate: stakes.endDate,
-      tierName: stakingTiers.name,
-      roiPercent: stakingTiers.roiPercent,
-      durationDays: stakingTiers.durationDays,
+      tier: {
+        id: stakingTiers.id,
+        name: stakingTiers.name,
+        roiPercent: stakingTiers.roiPercent,
+        durationDays: stakingTiers.durationDays,
+        minAmount: stakingTiers.minAmount,
+        maxAmount: stakingTiers.maxAmount,
+      }
     })
     .from(stakes)
     .innerJoin(stakingTiers, eq(stakes.tierId, stakingTiers.id))
     .where(eq(stakes.userId, userId))
     .orderBy(desc(stakes.startDate));
 
+    console.log(`[STAKES] Found ${userStakes.length} stakes for user ${userId}`);
     res.json(userStakes);
-  } catch (error) {
-    console.error("Error fetching user stakes:", error);
+  } catch (error: any) {
+    console.error("[STAKES] Error fetching user stakes:", error);
     res.status(500).json({ message: "Internal server error", error: error.message });
   }
 };

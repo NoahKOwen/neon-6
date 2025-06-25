@@ -26,7 +26,7 @@ export function authenticateToken(
     console.log(`[AUTH] Token verified for user ${decoded.userId}`);
     next();
   } catch (error: any) {
-    console.error(`[AUTH] Token verification failed: ${error.message}`);
-    return res.status(403).json({ message: "Invalid or expired token", error: error.message });
+    console.error(`[AUTH] Token verification failed for ${req.path}: ${error.message}`);
+    return res.status(401).json({ message: "Invalid or expired token" });
   }
 }

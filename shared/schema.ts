@@ -18,8 +18,8 @@ export const users = pgTable("users", {
   password: text("password").notNull(),
   role: text("role").default("user"),
   referredBy: integer("referred_by"),
-  isActive: boolean("is_active").default(true).notNull(),
-  isSuspicious: boolean("is_suspicious").default(false).notNull(),
+  isActive: text("is_active").default("true").notNull(),
+  isSuspicious: text("is_suspicious").default("false").notNull(),
   kycStatus: text("kyc_status").default("pending"),
   updatedAt: timestamp("updated_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -54,11 +54,11 @@ export const stakingTiers = pgTable("staking_tiers", {
 
 export const stakes = pgTable("stakes", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").references(() => users.id),
-  tierId: integer("tier_id").references(() => stakingTiers.id),
-  amount: integer("amount"),
-  startDate: timestamp("start_date").defaultNow(),
-  endDate: timestamp("end_date"),
+  userId: integer("user_id").notNull().references(() => users.id),
+  tierId: integer("tier_id").notNull().references(() => stakingTiers.id),
+  amount: integer("amount").notNull(),
+  startDate: timestamp("start_date").defaultNow().notNull(),
+  endDate: timestamp("end_date").notNull(),
 });
 
 export const referralRewards = pgTable("referral_rewards", {
