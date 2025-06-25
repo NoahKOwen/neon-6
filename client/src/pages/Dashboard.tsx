@@ -61,20 +61,29 @@ export default function Dashboard() {
       <h1 className="text-3xl font-bold mb-4">🚀 Welcome to XNRT Dashboard</h1>
 
       {/* Wallet */}
-      <Card>
+      <Card className="glass-card card-hover">
         <CardHeader>
           <CardTitle>💰 Wallet Balance</CardTitle>
           <CardDescription>Current XNRT in your account</CardDescription>
         </CardHeader>
-        <CardContent>
-          <p className="text-2xl text-green-600">
-            {wallet ? `${wallet.balance} XNRT` : "Loading..."}
-          </p>
+        <CardContent className="p-6">
+          <div className="flex items-center">
+            <div className="p-3 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl shadow-lg">
+              {/* Assuming Wallet icon component is available */}
+              {/* <Wallet className="h-8 w-8 text-white" /> */}
+            </div>
+            <div className="ml-4">
+              <p className="text-sm font-medium text-gray-600">Balance</p>
+              <p className="text-2xl font-bold gradient-text">
+                {wallet ? `${wallet.balance} XNRT` : "Loading..."}
+              </p>
+            </div>
+          </div>
         </CardContent>
       </Card>
 
       {/* Check-in */}
-      <Card>
+      <Card className="glass-card card-hover">
         <CardHeader>
           <CardTitle>📅 Daily Check-In</CardTitle>
           <CardDescription>Earn 1 XNRT daily</CardDescription>
@@ -94,7 +103,7 @@ export default function Dashboard() {
       <StakingRoiChart />
 
       {/* Quick Links */}
-      <Card>
+      <Card className="glass-card card-hover">
         <CardHeader>
           <CardTitle>📊 Quick Links</CardTitle>
           <CardDescription>Navigate easily</CardDescription>
@@ -132,3 +141,27 @@ export default function Dashboard() {
     </div>
   );
 }
+```
+
+```html
+<style>
+.glass-card {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.card-hover:hover {
+  transform: translateY(-5px);
+  transition: transform 0.3s ease;
+}
+
+.gradient-text {
+  background: linear-gradient(to right, #30CFD0, #330867);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+</style>

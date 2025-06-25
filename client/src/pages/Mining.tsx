@@ -216,27 +216,46 @@ export default function Mining() {
             )}
           </div>
 
-          <div className="bg-white shadow rounded-lg p-6">
-            <h2 className="text-xl font-semibold mb-4">Mining Information</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <h3 className="font-medium text-gray-800">Session Duration</h3>
-                <p className="text-gray-600">3 hours per session</p>
+          <Card className="glass-card">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Zap className="w-5 h-5 text-blue-600" />
+                Mining Information
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-blue-600" />
+                    <h3 className="font-medium text-gray-800">Session Duration</h3>
+                  </div>
+                  <p className="text-gray-600 ml-6">3 hours per session</p>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <DollarSign className="w-4 h-4 text-green-600" />
+                    <h3 className="font-medium text-gray-800">Base Reward</h3>
+                  </div>
+                  <p className="text-gray-600 ml-6">5 XNRT tokens</p>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <TrendingUp className="w-4 h-4 text-purple-600" />
+                    <h3 className="font-medium text-gray-800">Ad Boost</h3>
+                  </div>
+                  <p className="text-gray-600 ml-6">+10% additional reward</p>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <Target className="w-4 h-4 text-orange-600" />
+                    <h3 className="font-medium text-gray-800">Daily Limit</h3>
+                  </div>
+                  <p className="text-gray-600 ml-6">1 session per day</p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-medium text-gray-800">Base Reward</h3>
-                <p className="text-gray-600">5 XNRT tokens</p>
-              </div>
-              <div>
-                <h3 className="font-medium text-gray-800">Ad Boost</h3>
-                <p className="text-gray-600">+10% additional reward</p>
-              </div>
-              <div>
-                <h3 className="font-medium text-gray-800">Daily Limit</h3>
-                <p className="text-gray-600">1 session per day</p>
-              </div>
-            </div>
-          </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>
