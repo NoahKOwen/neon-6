@@ -1,159 +1,84 @@
-
 import { Request, Response } from "express";
-import { AuthenticatedRequest } from "../middleware/auth";
-import { DepositService } from "../services/depositService";
-import { z } from "zod";
-
-// Validation schemas
-const createDepositSchema = z.object({
-  walletAddress: z.string().min(1, "Wallet address is required"),
-  txHash: z.string().min(1, "Transaction hash is required"),
-  amountUSDT: z.number().min(1, "Amount must be at least 1 USDT"),
-});
-
-const approveDepositSchema = z.object({
-  depositId: z.number().min(1, "Deposit ID is required"),
-});
+import * as depositService from "../services/depositService";
 
 export class DepositController {
-  // Create deposit (user)
-  static async createDeposit(req: AuthenticatedRequest, res: Response) {
+  static async createDeposit(req: Request, res: Response) {
     try {
-      const validatedData = createDepositSchema.parse(req.body);
-      const userId = req.user!.userId;
+      const { walletAddress, txHash, amountUSDT } = req.body;
+      const userId = req.user?.id;
 
-      const deposit = await DepositService.createDeposit({
-        userId,
-        ...validatedData,
-      });
-
-      res.status(201).json({
-        message: "Deposit submitted successfully. Awaiting admin approval.",
-        deposit: {
-          id: deposit.id,
-          walletAddress: deposit.walletAddress,
-          txHash: deposit.txHash,
-          amountUSDT: deposit.amountUSDT,
-          status: deposit.status,
-          createdAt: deposit.createdAt,
-        },
-      });
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({
-          message: "Validation error",
-          errors: error.errors.map((err) => ({
-            field: err.path.join("."),
-            message: err.message,
-          })),
-        });
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
       }
 
-      if (error instanceof Error) {
-        return res.status(400).json({ message: error.message });
+      if (!walletAddress || !txHash || !amountUSDT) {
+        return res.status(400).json({ message: "Missing required fields" });
       }
 
-      console.error("Create deposit error:", error);
-      res.status(500).json({ message: "Internal server error" });
+      const deposit = await depositService.createDeposit(userId, walletAddress, txHash, Number(amountUSDT));
+      res.json({ success: true, deposit });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
     }
   }
 
-  // Get user deposits
-  static async getUserDeposits(req: AuthenticatedRequest, res: Response) {
+  static async getUserDeposits(req: Request, res: Response) {
     try {
-      const userId = req.user!.userId;
-      const deposits = await DepositService.getUserDeposits(userId);
+      const userId = req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
 
-      res.json({ deposits });
-    } catch (error) {
-      console.error("Get user deposits error:", error);
-      res.status(500).json({ message: "Internal server error" });
+      const deposits = await depositService.getUserDeposits(userId);
+      res.json(deposits);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
     }
   }
 
-  // Get pending deposits (admin)
-  static async getPendingDeposits(req: AuthenticatedRequest, res: Response) {
+  static async getPendingDeposits(req: Request, res: Response) {
     try {
-      const deposits = await DepositService.getPendingDeposits();
-      res.json({ deposits });
-    } catch (error) {
-      console.error("Get pending deposits error:", error);
-      res.status(500).json({ message: "Internal server error" });
+      const deposits = await depositService.getPendingDeposits();
+      res.json(deposits);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
     }
   }
 
-  // Get all deposits (admin)
-  static async getAllDeposits(req: AuthenticatedRequest, res: Response) {
+  static async getAllDeposits(req: Request, res: Response) {
     try {
-      const deposits = await DepositService.getAllDeposits();
-      res.json({ deposits });
-    } catch (error) {
-      console.error("Get all deposits error:", error);
-      res.status(500).json({ message: "Internal server error" });
+      const deposits = await depositService.getAllDeposits();
+      res.json(deposits);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
     }
   }
 
-  // Approve deposit (admin)
-  static async approveDeposit(req: AuthenticatedRequest, res: Response) {
+  static async approveDeposit(req: Request, res: Response) {
     try {
-      const validatedData = approveDepositSchema.parse(req.body);
-      const adminId = req.user!.userId;
-
-      const result = await DepositService.approveDeposit({
-        depositId: validatedData.depositId,
-        adminId,
-      });
-
-      res.json({
-        message: "Deposit approved successfully",
-        xnrtCredited: result.xnrtCredited,
-      });
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({
-          message: "Validation error",
-          errors: error.errors.map((err) => ({
-            field: err.path.join("."),
-            message: err.message,
-          })),
-        });
+      const { depositId } = req.body;
+      if (!depositId) {
+        return res.status(400).json({ message: "Deposit ID is required" });
       }
 
-      if (error instanceof Error) {
-        return res.status(400).json({ message: error.message });
-      }
-
-      console.error("Approve deposit error:", error);
-      res.status(500).json({ message: "Internal server error" });
+      await depositService.approveDeposit(Number(depositId));
+      res.json({ success: true, message: "Deposit approved successfully" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
     }
   }
 
-  // Reject deposit (admin)
-  static async rejectDeposit(req: AuthenticatedRequest, res: Response) {
+  static async rejectDeposit(req: Request, res: Response) {
     try {
-      const validatedData = approveDepositSchema.parse(req.body);
-      const adminId = req.user!.userId;
-
-      await DepositService.rejectDeposit(validatedData.depositId, adminId);
-
-      res.json({ message: "Deposit rejected successfully" });
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({
-          message: "Validation error",
-          errors: error.errors.map((err) => ({
-            field: err.path.join("."),
-            message: err.message,
-          })),
-        });
+      const { depositId } = req.body;
+      if (!depositId) {
+        return res.status(400).json({ message: "Deposit ID is required" });
       }
 
-      if (error instanceof Error) {
-        return res.status(400).json({ message: error.message });
-      }
-
-      console.error("Reject deposit error:", error);
-      res.status(500).json({ message: "Internal server error" });
+      await depositService.rejectDeposit(Number(depositId));
+      res.json({ success: true, message: "Deposit rejected successfully" });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
     }
   }
 }

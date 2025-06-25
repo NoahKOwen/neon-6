@@ -200,8 +200,7 @@ export default function Wallet() {
                     {(parseFloat(depositAmount) * 100).toFixed(0)} XNRT (pending approval)
                   </p>
                 )}
-              </div>v>
-
+              </div>
               <button
                 type="submit"
                 disabled={actionLoading || !depositAmount}
