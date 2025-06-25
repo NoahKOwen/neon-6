@@ -1,8 +1,11 @@
+
 import { db } from "../db";
-import { deposits, xnrtWallets, users } from "../../shared/schema";
+import { deposits, users, xnrtWallets } from "../../shared/schema";
 import { eq } from "drizzle-orm";
 
-// User submits deposit
+/**
+ * Creates a new deposit entry after checking for duplicate txHash.
+ */
 export const createDeposit = async (
   userId: number,
   walletAddress: string,
@@ -25,18 +28,21 @@ export const createDeposit = async (
       walletAddress,
       txHash,
       amountUSDT,
-      status: "pending",
     })
     .returning();
 
   return deposit;
 };
 
-// Get all deposits by current user
+/**
+ * Returns all deposits made by a specific user.
+ */
 export const getUserDeposits = (userId: number) =>
   db.select().from(deposits).where(eq(deposits.userId, userId));
 
-// Admin: get only pending deposits
+/**
+ * Returns all pending deposits along with the user who submitted them.
+ */
 export const getPendingDeposits = () =>
   db
     .select({
@@ -57,7 +63,9 @@ export const getPendingDeposits = () =>
     .leftJoin(users, eq(deposits.userId, users.id))
     .where(eq(deposits.status, "pending"));
 
-// Admin: get all deposits
+/**
+ * Returns all deposit records for admin panel.
+ */
 export const getAllDeposits = () =>
   db
     .select({
@@ -77,41 +85,49 @@ export const getAllDeposits = () =>
     .from(deposits)
     .leftJoin(users, eq(deposits.userId, users.id));
 
-// Admin: approve deposit
+/**
+ * Approves a deposit, credits XNRT to the user's wallet.
+ */
 export const approveDeposit = async (depositId: number) => {
   const [deposit] = await db
     .select()
     .from(deposits)
     .where(eq(deposits.id, depositId));
 
-  if (!deposit) throw new Error("Deposit not found");
-  if (deposit.status !== "pending")
-    throw new Error("Deposit already processed");
+  if (!deposit || deposit.status !== "pending") {
+    throw new Error("Invalid or already processed deposit");
+  }
 
-  const creditedXNRT = deposit.amountUSDT * 100;
+  const creditedXnrt = deposit.amountUSDT * 100;
 
-  // Credit or update user's wallet
   await db
     .insert(xnrtWallets)
-    .values({ userId: deposit.userId, balance: creditedXNRT })
+    .values({
+      userId: deposit.userId,
+      balance: creditedXnrt,
+    })
     .onConflictDoUpdate({
       target: xnrtWallets.userId,
-      set: { balance: db.raw(`balance + ${creditedXNRT}`) },
+      set: {
+        balance: db.raw(`balance + ${creditedXnrt}`),
+      },
     });
 
-  // Update deposit status and credit field
   await db
     .update(deposits)
     .set({
       status: "approved",
-      xnrtCredited: creditedXNRT,
+      xnrtCredited: creditedXnrt,
     })
     .where(eq(deposits.id, depositId));
 };
 
-// Admin: reject deposit
-export const rejectDeposit = (depositId: number) =>
-  db
+/**
+ * Rejects a deposit without crediting anything.
+ */
+export const rejectDeposit = async (depositId: number) => {
+  await db
     .update(deposits)
     .set({ status: "rejected" })
     .where(eq(deposits.id, depositId));
+};

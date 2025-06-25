@@ -13,6 +13,7 @@ import Mining from "./pages/Mining";
 import Tasks from "./pages/Tasks";
 import Stake from "./pages/Stake";
 import Wallet from "./pages/Wallet";
+import Deposit from "./pages/Deposit";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminPanel from "./pages/AdminPanel";
 import RoleManagement from "./pages/RoleManagement";
@@ -39,6 +40,7 @@ function App() {
               <Route path="/tasks" element={<Tasks />} />
               <Route path="/stake" element={<Stake />} />
               <Route path="/wallet" element={<Wallet />} />
+              <Route path="/deposit" element={<Deposit />} />
 
               {/* Admin Routes */}
               <Route
