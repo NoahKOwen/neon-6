@@ -6,6 +6,7 @@ import {
   decimal,
   timestamp,
   uniqueIndex,
+  boolean,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -17,9 +18,9 @@ export const users = pgTable("users", {
   password: text("password").notNull(),
   role: text("role").default("user"),
   referredBy: integer("referred_by"),
-  isActive: text("is_active").default("true"), // Changed to text for boolean compatibility
-  isSuspicious: text("is_suspicious").default("false"), // Added suspicious flag
-  kycStatus: text("kyc_status").default("pending"), // pending, approved, rejected
+  isActive: boolean("is_active").default(true).notNull(),
+  isSuspicious: boolean("is_suspicious").default(false).notNull(),
+  kycStatus: text("kyc_status").default("pending"),
   updatedAt: timestamp("updated_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -69,20 +70,18 @@ export const referralRewards = pgTable("referral_rewards", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// Withdrawals table
 export const withdrawals = pgTable("withdrawals", {
   id: serial("id").primaryKey(),
   userId: integer("user_id")
     .notNull()
     .references(() => users.id),
   amount: integer("amount").notNull(),
-  status: text("status").notNull().default("pending"), // pending, approved, rejected
+  status: text("status").notNull().default("pending"),
   adminNote: text("admin_note"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// Mining sessions table
 export const miningSessions = pgTable("mining_sessions", {
   id: serial("id").primaryKey(),
   userId: integer("user_id")
@@ -90,27 +89,25 @@ export const miningSessions = pgTable("mining_sessions", {
     .references(() => users.id),
   startTime: timestamp("start_time").notNull(),
   endTime: timestamp("end_time").notNull(),
-  baseReward: integer("base_reward").notNull().default(5), // Base 5 XNRT
-  adBoostPercent: integer("ad_boost_percent").notNull().default(0), // 0-10%
+  baseReward: integer("base_reward").notNull().default(5),
+  adBoostPercent: integer("ad_boost_percent").notNull().default(0),
   totalReward: integer("total_reward").notNull(),
-  status: text("status").notNull().default("active"), // active, completed, claimed
+  status: text("status").notNull().default("active"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// KYC submissions table
 export const kycSubmissions = pgTable("kyc_submissions", {
   id: serial("id").primaryKey(),
   userId: integer("user_id")
     .notNull()
     .references(() => users.id),
   documentUrl: text("document_url").notNull(),
-  status: text("status").notNull().default("pending"), // pending, approved, rejected
+  status: text("status").notNull().default("pending"),
   adminNote: text("admin_note"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// Loyalty scores table
 export const loyaltyScores = pgTable("loyalty_scores", {
   id: serial("id").primaryKey(),
   userId: integer("user_id")
@@ -122,21 +119,19 @@ export const loyaltyScores = pgTable("loyalty_scores", {
   lastUpdated: timestamp("last_updated").defaultNow().notNull(),
 });
 
-// Loans table
 export const loans = pgTable("loans", {
   id: serial("id").primaryKey(),
   userId: integer("user_id")
     .notNull()
     .references(() => users.id),
   amountRequested: integer("amount_requested").notNull(),
-  status: text("status").notNull().default("pending"), // pending, approved, rejected
+  status: text("status").notNull().default("pending"),
   reason: text("reason"),
   adminNote: text("admin_note"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// Tasks table
 export const tasks = pgTable("tasks", {
   id: serial("id").primaryKey(),
   userId: integer("user_id")
@@ -144,25 +139,23 @@ export const tasks = pgTable("tasks", {
     .references(() => users.id),
   description: text("description").notNull(),
   proofUrl: text("proof_url").notNull(),
-  status: text("status").notNull().default("pending"), // pending, approved, rejected
-  reward: integer("reward").notNull().default(10), // XNRT reward amount
+  status: text("status").notNull().default("pending"),
+  reward: integer("reward").notNull().default(10),
   adminNote: text("admin_note"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// Daily check-ins table
 export const dailyCheckins = pgTable("daily_checkins", {
   id: serial("id").primaryKey(),
   userId: integer("user_id")
     .notNull()
     .references(() => users.id),
   checkinDate: timestamp("checkin_date").notNull(),
-  reward: integer("reward").notNull().default(1), // 1 XNRT per check-in
+  reward: integer("reward").notNull().default(1),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// Relations
 export const usersRelations = relations(users, ({ one, many }) => ({
   wallet: one(xnrtWallets),
   deposits: many(deposits),
@@ -240,7 +233,6 @@ export const dailyCheckinsRelations = relations(dailyCheckins, ({ one }) => ({
   user: one(users, { fields: [dailyCheckins.userId], references: [users.id] }),
 }));
 
-// Insert schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   email: true,
   password: true,
@@ -305,7 +297,6 @@ export const insertDailyCheckinSchema = createInsertSchema(dailyCheckins).omit({
   createdAt: true,
 });
 
-// Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Deposit = typeof deposits.$inferSelect;
