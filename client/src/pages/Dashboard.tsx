@@ -1,154 +1,239 @@
-import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
-import StakingRoiChart from "../components/StakingRoiChart";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { toast } from "@/hooks/use-toast";
-import { queryClient } from "@/lib/queryClient";
-import { useAuth } from "@/contexts/AuthContext";
-import { LogOut } from "lucide-react";
+import React, { useEffect, useState } from 'react';
+import { useAuth } from '../contexts/AuthContext';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
+import { Button } from '../components/ui/button';
+import { Badge } from '../components/ui/badge';
+import { Coins, TrendingUp, Users, Award, ArrowUpRight, Eye, EyeOff, Sparkles, Zap, Shield } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import api from '../api';
 
-interface WalletData {
-  balance: number;
-  userId: number;
+interface UserStats {
+  totalBalance: number;
+  activeStakes: number;
+  totalEarnings: number;
+  referralCount: number;
 }
 
-interface CheckinStatus {
-  checkedInToday: boolean;
-  lastCheckin?: string;
-  streak?: number;
-}
+function Dashboard() {
+  const { user } = useAuth();
+  const [showBalance, setShowBalance] = useState(true);
 
-export default function Dashboard() {
-  const { userInfo, logout } = useAuth();
+  const { data: stats } = useQuery<UserStats>({
+    queryKey: ['userStats'],
+    queryFn: async () => {
+      const [walletRes, stakingRes] = await Promise.all([
+        api.get('/api/wallet'),
+        api.get('/api/staking')
+      ]);
 
-  const { data: wallet } = useQuery<WalletData>({
-    queryKey: ["/api/wallet"],
+      return {
+        totalBalance: walletRes.data.xnrtBalance || 0,
+        activeStakes: stakingRes.data.length || 0,
+        totalEarnings: stakingRes.data.reduce((sum: number, stake: any) => sum + (stake.currentValue || 0), 0),
+        referralCount: 0
+      };
+    },
+    enabled: !!user
   });
 
-  const { data: checkinStatus } = useQuery<CheckinStatus>({
-    queryKey: ["/api/checkin/status"],
-  });
-
-  const handleCheckin = async () => {
-    try {
-      const API = (await import("../api")).default;
-      await API.post("/checkin");
-
-      toast({
-        title: "✅ Success",
-        description: "Checked in successfully! +1 XNRT",
-      });
-
-      queryClient.invalidateQueries({ queryKey: ["/api/checkin/status"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
-    } catch (error: any) {
-      toast({
-        title: "❌ Error",
-        description: error.response?.data?.error || "Failed to check in",
-        variant: "destructive",
-      });
-    }
-  };
+  if (!user) {
+    return <div>Please log in to view your dashboard.</div>;
+  }
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex justify-between items-center mb-4">
-        <h1 className="text-3xl font-bold">🚀 Welcome to XNRT Dashboard</h1>
-        <Button
-          onClick={logout}
-          variant="outline"
-          className="flex items-center gap-2 text-red-600 border-red-200 hover:bg-red-50"
-        >
-          <LogOut className="w-4 h-4" />
-          Logout
-        </Button>
-      </div>
-
-      {/* Wallet */}
-      <Card className="glass-card card-hover">
-        <CardHeader>
-          <CardTitle>💰 Wallet Balance</CardTitle>
-          <CardDescription>Current XNRT in your account</CardDescription>
-        </CardHeader>
-        <CardContent className="p-6">
-          <div className="flex items-center">
-            <div className="p-3 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl shadow-lg">
-              {/* Assuming Wallet icon component is available */}
-              {/* <Wallet className="h-8 w-8 text-white" /> */}
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Balance</p>
-              <p className="text-2xl font-bold gradient-text">
-                {wallet ? `${wallet.balance} XNRT` : "Loading..."}
-              </p>
-            </div>
+    <div className="min-h-screen gradient-bg p-6">
+      <div className="max-w-7xl mx-auto space-y-8">
+        {/* Header */}
+        <div className="text-center space-y-6">
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-full border border-primary/20">
+            <Sparkles className="h-4 w-4 text-primary" />
+            <span className="text-sm font-medium text-primary">XNRT Platform</span>
           </div>
-        </CardContent>
-      </Card>
+          <h1 className="text-5xl font-bold text-gradient">
+            Welcome back, {user.email?.split('@')[0]}!
+          </h1>
+          <p className="text-muted-foreground text-xl max-w-2xl mx-auto">
+            Track your XNRT portfolio and explore staking opportunities with our advanced platform
+          </p>
+        </div>
 
-      {/* Check-in */}
-      <Card className="glass-card card-hover">
-        <CardHeader>
-          <CardTitle>📅 Daily Check-In</CardTitle>
-          <CardDescription>Earn 1 XNRT daily</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {checkinStatus?.checkedInToday ? (
-            <p className="text-green-600">✓ Checked in today</p>
-          ) : (
-            <Button onClick={handleCheckin}>
-              ✅ Check In Now (Earn 1 XNRT)
-            </Button>
-          )}
-        </CardContent>
-      </Card>
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <Card className="border-0 shadow-xl glass-effect hover:shadow-2xl transition-all duration-300 group">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Total Balance
+              </CardTitle>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowBalance(!showBalance)}
+                  className="h-6 w-6 p-0 hover:bg-primary/10"
+                >
+                  {showBalance ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+                </Button>
+                <div className="p-2 bg-blue-500/10 rounded-lg">
+                  <Coins className="h-5 w-5 text-blue-600" />
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold group-hover:text-primary transition-colors">
+                {showBalance ? `${stats?.totalBalance?.toLocaleString() || 0} XNRT` : '••••••'}
+              </div>
+              <div className="flex items-center gap-1 mt-2">
+                <Badge variant="secondary" className="bg-green-100 text-green-700 border-green-200">
+                  <ArrowUpRight className="h-3 w-3 mr-1" />
+                  +12.5%
+                </Badge>
+                <span className="text-xs text-muted-foreground">from last month</span>
+              </div>
+            </CardContent>
+          </Card>
 
-      {/* ROI Chart */}
-      <StakingRoiChart />
+          <Card className="border-0 shadow-xl glass-effect hover:shadow-2xl transition-all duration-300 group">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Active Stakes
+              </CardTitle>
+              <div className="p-2 bg-green-500/10 rounded-lg">
+                <TrendingUp className="h-5 w-5 text-green-600" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold group-hover:text-primary transition-colors">
+                {stats?.activeStakes || 0}
+              </div>
+              <div className="flex items-center gap-1 mt-2">
+                <Badge variant="outline" className="text-xs">
+                  <Zap className="h-3 w-3 mr-1" />
+                  Multi-tier
+                </Badge>
+              </div>
+            </CardContent>
+          </Card>
 
-      {/* Quick Links */}
-      <Card className="glass-card card-hover">
-        <CardHeader>
-          <CardTitle>📊 Quick Links</CardTitle>
-          <CardDescription>Navigate easily</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ul className="list-disc pl-5 space-y-1">
-            <li>
-              <a href="/wallet" className="text-blue-600 underline">
-                Wallet
-              </a>
-            </li>
-            <li>
-              <a href="/stake" className="text-blue-600 underline">
-                Staking Plans
-              </a>
-            </li>
-            <li>
-              <a href="/mining" className="text-blue-600 underline">
-                Mining
-              </a>
-            </li>
-            <li>
-              <a href="/tasks" className="text-blue-600 underline">
-                Tasks
-              </a>
-            </li>
-            <li>
-              <a href="/loan" className="text-blue-600 underline">
-                Loan Request
-              </a>
-            </li>
-          </ul>
-        </CardContent>
-      </Card>
+          <Card className="border-0 shadow-xl glass-effect hover:shadow-2xl transition-all duration-300 group">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Total Earnings
+              </CardTitle>
+              <div className="p-2 bg-yellow-500/10 rounded-lg">
+                <Award className="h-5 w-5 text-yellow-600" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold group-hover:text-primary transition-colors">
+                {showBalance ? `${stats?.totalEarnings?.toLocaleString() || 0} XNRT` : '••••••'}
+              </div>
+              <div className="flex items-center gap-1 mt-2">
+                <Badge variant="secondary" className="bg-green-100 text-green-700 border-green-200">
+                  <ArrowUpRight className="h-3 w-3 mr-1" />
+                  ROI Active
+                </Badge>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-0 shadow-xl glass-effect hover:shadow-2xl transition-all duration-300 group">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Referrals
+              </CardTitle>
+              <div className="p-2 bg-purple-500/10 rounded-lg">
+                <Users className="h-5 w-5 text-purple-600" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold group-hover:text-primary transition-colors">
+                {stats?.referralCount || 0}
+              </div>
+              <div className="flex items-center gap-1 mt-2">
+                <Badge variant="outline" className="text-xs">
+                  <Shield className="h-3 w-3 mr-1" />
+                  Network
+                </Badge>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Quick Actions */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <Card className="border-0 shadow-xl bg-gradient-to-br from-blue-50 via-blue-100 to-purple-50 hover:shadow-2xl transition-all duration-500 hover:scale-[1.02] group overflow-hidden relative">
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <CardHeader className="relative z-10">
+              <CardTitle className="flex items-center gap-3 text-blue-900 text-xl">
+                <div className="p-2 bg-blue-500/20 rounded-xl group-hover:bg-blue-500/30 transition-colors animate-float">
+                  <Coins className="h-6 w-6" />
+                </div>
+                Start Staking
+              </CardTitle>
+              <CardDescription className="text-blue-700 text-base">
+                Stake your XNRT tokens and earn rewards with our flexible staking tiers featuring up to 35% ROI
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="relative z-10">
+              <Link to="/stake">
+                <Button className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-3 shadow-lg hover:shadow-xl transition-all duration-300">
+                  Explore Staking Options
+                  <ArrowUpRight className="ml-2 h-4 w-4" />
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+
+          <Card className="border-0 shadow-xl bg-gradient-to-br from-green-50 via-green-100 to-emerald-50 hover:shadow-2xl transition-all duration-500 hover:scale-[1.02] group overflow-hidden relative">
+            <div className="absolute inset-0 bg-gradient-to-br from-green-500/10 to-emerald-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <CardHeader className="relative z-10">
+              <CardTitle className="flex items-center gap-3 text-green-900 text-xl">
+                <div className="p-2 bg-green-500/20 rounded-xl group-hover:bg-green-500/30 transition-colors animate-float">
+                  <TrendingUp className="h-6 w-6" />
+                </div>
+                Portfolio Analytics
+              </CardTitle>
+              <CardDescription className="text-green-700 text-base">
+                Track your performance and view detailed analytics of your investments with real-time data
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="relative z-10">
+              <Link to="/analytics">
+                <Button className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold py-3 shadow-lg hover:shadow-xl transition-all duration-300">
+                  View Analytics
+                  <ArrowUpRight className="ml-2 h-4 w-4" />
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+
+          <Card className="border-0 shadow-xl bg-gradient-to-br from-purple-50 via-purple-100 to-pink-50 hover:shadow-2xl transition-all duration-500 hover:scale-[1.02] group overflow-hidden relative">
+            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-pink-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <CardHeader className="relative z-10">
+              <CardTitle className="flex items-center gap-3 text-purple-900 text-xl">
+                <div className="p-2 bg-purple-500/20 rounded-xl group-hover:bg-purple-500/30 transition-colors animate-float">
+                  <Award className="h-6 w-6" />
+                </div>
+                Earn Rewards
+              </CardTitle>
+              <CardDescription className="text-purple-700 text-base">
+                Complete tasks and refer friends to earn additional XNRT rewards through our loyalty program
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="relative z-10 space-y-3">
+              <Link to="/tasks">
+                <Button className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold py-3 shadow-lg hover:shadow-xl transition-all duration-300">
+                  View Tasks & Rewards
+                  <ArrowUpRight className="ml-2 h-4 w-4" />
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
     </div>
   );
 }
+
+export default Dashboard;
