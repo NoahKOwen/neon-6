@@ -14,13 +14,17 @@ import { relations } from "drizzle-orm";
 
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
+  username: text("username").unique(),
   email: text("email").notNull().unique(),
   password: text("password").notNull(),
+  walletAddress: text("wallet_address").unique(),
   role: text("role").default("user"),
   referredBy: integer("referred_by"),
   isActive: text("is_active").default("true").notNull(),
   isSuspicious: text("is_suspicious").default("false").notNull(),
   kycStatus: text("kyc_status").default("pending"),
+  balance: decimal("balance", { precision: 10, scale: 2 }).default("0"),
+  referralCode: text("referral_code").unique(),
   updatedAt: timestamp("updated_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });

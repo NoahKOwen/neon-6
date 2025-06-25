@@ -7,6 +7,7 @@ import { generalLimiter } from "./middleware/rateLimiter";
 import walletRoutes from "./routes/wallet";
 import checkinRoutes from "./routes/checkin";
 import roleManagementRoutes from "./routes/roleManagement";
+import userRoutes from "./routes/user.routes";
 import * as stakingController from "./controllers/staking.controller";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -14,6 +15,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/wallet", generalLimiter, walletRoutes);
   app.use("/api/checkin", generalLimiter, checkinRoutes);
   app.use("/api/rbac", generalLimiter, roleManagementRoutes);
+  app.use("/api/user", generalLimiter, userRoutes);
 
   // Staking routes
   app.get("/api/staking/tiers", stakingController.getStakingTiers);
