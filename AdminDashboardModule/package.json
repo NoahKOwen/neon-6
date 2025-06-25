@@ -1,0 +1,44 @@
+{
+  "name": "admin-dashboard-module",
+  "version": "1.0.0",
+  "description": "Complete reusable admin dashboard module with analytics and charts",
+  "main": "AdminDashboardModule.export.ts",
+  "keywords": [
+    "admin",
+    "dashboard", 
+    "analytics",
+    "charts",
+    "rbac",
+    "express",
+    "react",
+    "reusable"
+  ],
+  "author": "XNRT Platform",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.0",
+    "drizzle-orm": "^0.29.0",
+    "jsonwebtoken": "^9.0.0",
+    "react": "^18.2.0",
+    "recharts": "^2.8.0",
+    "@tanstack/react-query": "^5.0.0",
+    "lucide-react": "^0.263.0"
+  },
+  "files": [
+    "server/",
+    "client/",
+    "AdminDashboardModule.export.ts",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "jest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xnrt-platform/admin-dashboard-module"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
