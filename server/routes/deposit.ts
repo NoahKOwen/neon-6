@@ -6,48 +6,64 @@ import { DepositController } from "../controllers/deposit.controller";
 
 const router = Router();
 
-// User routes
+/**
+ * ============================
+ * ✅ User Deposit Routes
+ * ============================
+ */
+
+// Submit a new deposit
 router.post(
   "/deposit",
   authenticateToken,
   requirePermission(PERMISSIONS.FINANCE_DEPOSIT),
-  DepositController.createDeposit
+  DepositController.createDeposit,
 );
 
+// Get deposit history for logged-in user
 router.get(
   "/deposits",
   authenticateToken,
   requirePermission(PERMISSIONS.BASIC_READ),
-  DepositController.getUserDeposits
+  DepositController.getUserDeposits,
 );
 
-// Admin routes
+/**
+ * ============================
+ * ✅ Admin Deposit Management
+ * ============================
+ */
+
+// View all pending deposits
 router.get(
   "/admin/deposits/pending",
   authenticateToken,
   adminOnly,
-  DepositController.getPendingDeposits
+  DepositController.getPendingDeposits,
 );
 
+// View all deposits
 router.get(
   "/admin/deposits",
   authenticateToken,
   adminOnly,
-  DepositController.getAllDeposits
+  DepositController.getAllDeposits,
 );
 
+// Approve a deposit
 router.post(
   "/admin/deposits/approve",
   authenticateToken,
   adminOnly,
-  DepositController.approveDeposit
+  DepositController.approveDeposit,
 );
 
+// Reject a deposit
 router.post(
   "/admin/deposits/reject",
   authenticateToken,
   adminOnly,
-  DepositController.rejectDeposit
+  DepositController.rejectDeposit,
 );
 
 export default router;
