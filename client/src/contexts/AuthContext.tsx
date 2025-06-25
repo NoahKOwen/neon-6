@@ -20,6 +20,7 @@ interface AuthContextType {
   userInfo: UserInfo | null;
   token: string | null;
   logout: () => void;
+  login: (email: string, password: string) => Promise<boolean>;
   isLoading: boolean;
 }
 
@@ -93,6 +94,33 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return () => clearInterval(interval);
   }, []);
 
+  const login = async (email: string, password: string): Promise<boolean> => {
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        const { token: newToken } = data;
+        
+        localStorage.setItem('token', newToken);
+        setToken(newToken);
+        await fetchUserInfo(newToken);
+        return true;
+      } else {
+        return false;
+      }
+    } catch (error) {
+      console.error('Login error:', error);
+      return false;
+    }
+  };
+
   const logout = () => {
     localStorage.clear();
     setUserInfo(null);
@@ -102,7 +130,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ userInfo, token, logout, isLoading }}>
+    <AuthContext.Provider value={{ userInfo, token, logout, login, isLoading }}>
       {children}
     </AuthContext.Provider>
   );

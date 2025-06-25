@@ -42,12 +42,11 @@ export default function Wallet() {
       const res = await fetch("/api/wallet", {
         headers: { Authorization: `Bearer ${token}` },
       });
-
       if (res.ok) {
         const data = await res.json();
         setWallet(data);
       }
-    } catch (error) {
+    } catch {
       setMessage("Failed to fetch wallet data");
     } finally {
       setLoading(false);
@@ -57,15 +56,14 @@ export default function Wallet() {
   const fetchDeposits = async () => {
     try {
       const token = localStorage.getItem("token");
-      const res = await fetch("/api/deposits", {
+      const res = await fetch("/api/deposit/my", {
         headers: { Authorization: `Bearer ${token}` },
       });
-
       if (res.ok) {
         const data = await res.json();
         setDeposits(data);
       }
-    } catch (error) {
+    } catch {
       console.error("Failed to fetch deposits");
     }
   };
@@ -73,11 +71,11 @@ export default function Wallet() {
   const makeDeposit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!depositAmount || !walletAddress || !txHash) return;
-
     setActionLoading(true);
+
     try {
       const token = localStorage.getItem("token");
-      const res = await fetch("/api/deposit/deposit", {
+      const res = await fetch("/api/deposit", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -92,7 +90,7 @@ export default function Wallet() {
 
       const data = await res.json();
       if (res.ok) {
-        setMessage("Deposit submitted successfully! Awaiting admin approval.");
+        setMessage("Deposit submitted! Awaiting admin approval.");
         setDepositAmount("");
         setWalletAddress("");
         setTxHash("");
@@ -100,7 +98,7 @@ export default function Wallet() {
       } else {
         setMessage(data.message || "Deposit failed");
       }
-    } catch (error) {
+    } catch {
       setMessage("Network error occurred");
     } finally {
       setActionLoading(false);
@@ -163,7 +161,7 @@ export default function Wallet() {
                   required
                   value={walletAddress}
                   onChange={(e) => setWalletAddress(e.target.value)}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  className="input-style"
                   placeholder="Enter your wallet address"
                 />
               </div>
@@ -176,7 +174,7 @@ export default function Wallet() {
                   required
                   value={txHash}
                   onChange={(e) => setTxHash(e.target.value)}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  className="input-style"
                   placeholder="Enter transaction hash"
                 />
               </div>
@@ -191,19 +189,19 @@ export default function Wallet() {
                   required
                   value={depositAmount}
                   onChange={(e) => setDepositAmount(e.target.value)}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  className="input-style"
                   placeholder="Enter USDT amount"
                 />
                 {depositAmount && (
                   <p className="text-sm text-gray-600 mt-1">
                     You will receive:{" "}
-                    {(parseFloat(depositAmount) * 100).toFixed(0)} XNRT (pending approval)
+                    {(parseFloat(depositAmount) * 100).toFixed(0)} XNRT
                   </p>
                 )}
               </div>
               <button
                 type="submit"
-                disabled={actionLoading || !depositAmount}
+                disabled={actionLoading}
                 className="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700 disabled:opacity-50"
               >
                 {actionLoading ? "Processing..." : "Make Deposit"}
@@ -226,7 +224,8 @@ export default function Wallet() {
                     <div>
                       <p className="font-medium text-gray-900">
                         {deposit.amountUSDT} USDT
-                        {deposit.status === "approved" && ` → ${deposit.xnrtCredited} XNRT`}
+                        {deposit.status === "approved" &&
+                          ` → ${deposit.xnrtCredited} XNRT`}
                       </p>
                       <p className="text-sm text-gray-500">
                         {new Date(deposit.createdAt).toLocaleString()}
@@ -236,13 +235,15 @@ export default function Wallet() {
                       </p>
                     </div>
                     <div className="text-right">
-                      <div className={`text-sm font-medium px-2 py-1 rounded ${
-                        deposit.status === "approved" 
-                          ? "bg-green-100 text-green-800" 
-                          : deposit.status === "rejected"
-                          ? "bg-red-100 text-red-800"
-                          : "bg-yellow-100 text-yellow-800"
-                      }`}>
+                      <div
+                        className={`text-sm font-medium px-2 py-1 rounded ${
+                          deposit.status === "approved"
+                            ? "bg-green-100 text-green-800"
+                            : deposit.status === "rejected"
+                              ? "bg-red-100 text-red-800"
+                              : "bg-yellow-100 text-yellow-800"
+                        }`}
+                      >
                         {deposit.status.toUpperCase()}
                       </div>
                       {deposit.status === "approved" && (

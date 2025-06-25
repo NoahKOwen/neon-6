@@ -1,69 +1,33 @@
-import { Router } from "express";
+import express from "express";
+import * as depositController from "../controllers/deposit.controller";
 import { authenticateToken } from "../middleware/auth";
-import { requirePermission, PERMISSIONS } from "../middleware/rbac";
 import { adminOnly } from "../middleware/adminOnly";
-import { DepositController } from "../controllers/deposit.controller";
 
-const router = Router();
+const router = express.Router();
 
-/**
- * ============================
- * ✅ User Deposit Routes
- * ============================
- */
+// User routes
+router.post("/", authenticateToken, depositController.createDeposit);
+router.get("/my", authenticateToken, depositController.getMyDeposits);
 
-// Submit a new deposit
-router.post(
-  "/deposit",
-  authenticateToken,
-  requirePermission(PERMISSIONS.FINANCE_DEPOSIT),
-  DepositController.createDeposit,
-);
-
-// Get deposit history for logged-in user
+// Admin routes
+router.get("/", authenticateToken, adminOnly, depositController.getAllDeposits);
 router.get(
-  "/deposits",
-  authenticateToken,
-  requirePermission(PERMISSIONS.BASIC_READ),
-  DepositController.getUserDeposits,
-);
-
-/**
- * ============================
- * ✅ Admin Deposit Management
- * ============================
- */
-
-// View all pending deposits
-router.get(
-  "/admin/deposits/pending",
+  "/pending",
   authenticateToken,
   adminOnly,
-  DepositController.getPendingDeposits,
+  depositController.getPendingDeposits,
 );
-
-// View all deposits
-router.get(
-  "/admin/deposits",
-  authenticateToken,
-  adminOnly,
-  DepositController.getAllDeposits,
-);
-
-// Approve a deposit
 router.post(
-  "/admin/deposits/approve",
+  "/approve",
   authenticateToken,
   adminOnly,
-  DepositController.approveDeposit,
+  depositController.approveDeposit,
 );
-
-// Reject a deposit
 router.post(
-  "/admin/deposits/reject",
+  "/reject",
   authenticateToken,
   adminOnly,
-  DepositController.rejectDeposit,
+  depositController.rejectDeposit,
 );
 
 export default router;

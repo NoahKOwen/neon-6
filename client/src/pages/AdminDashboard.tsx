@@ -4,7 +4,7 @@ import AdminNavigation from "../components/AdminNavigation";
 
 interface AdminSummary {
   totalUsers: number;
-  totalDeposits: number;
+  totalDeposits: number; // USDT
   totalStakes: number;
   totalWithdrawals: number;
   pendingKyc: number;
@@ -50,20 +50,26 @@ export default function AdminDashboard() {
         fetch("/api/admin/summary", {
           headers: { Authorization: `Bearer ${token}` },
         }),
-        fetch("/api/leaderboard"),
+        fetch("/api/leaderboard", {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
       ]);
 
       if (summaryRes.ok) {
         const summaryData = await summaryRes.json();
         setSummary(summaryData);
+      } else {
+        setMessage("Failed to fetch summary data");
       }
 
       if (leaderboardRes.ok) {
         const leaderboardData = await leaderboardRes.json();
         setLeaderboard(leaderboardData);
+      } else {
+        setMessage("Failed to fetch leaderboard data");
       }
     } catch (error) {
-      setMessage("Failed to fetch admin data");
+      setMessage("Server error while loading admin dashboard.");
     } finally {
       setLoading(false);
     }
@@ -84,157 +90,175 @@ export default function AdminDashboard() {
         <div className="bg-white shadow">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between items-center py-4">
-            <h1 className="text-2xl font-bold text-gray-900">
-              Admin Dashboard
-            </h1>
-            <Link to="/dashboard" className="text-blue-600 hover:text-blue-500">
-              ← Back to Dashboard
-            </Link>
+              <h1 className="text-2xl font-bold text-gray-900">
+                Admin Dashboard
+              </h1>
+              <Link
+                to="/dashboard"
+                className="text-blue-600 hover:text-blue-500"
+              >
+                ← Back to Dashboard
+              </Link>
             </div>
           </div>
         </div>
 
         <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
           <div className="px-4 py-6 sm:px-0">
-          {message && (
-            <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
-              {message}
-            </div>
-          )}
+            {message && (
+              <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+                {message}
+              </div>
+            )}
 
-          {/* Platform Statistics */}
-          <div className="bg-white shadow rounded-lg p-6 mb-6">
-            <h2 className="text-xl font-semibold mb-4">Platform Statistics</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-blue-100 p-4 rounded">
-                <h3 className="font-medium text-blue-800">Total Users</h3>
-                <p className="text-2xl font-bold text-blue-900">
-                  {summary?.totalUsers || 0}
-                </p>
-              </div>
-              <div className="bg-green-100 p-4 rounded">
-                <h3 className="font-medium text-green-800">Total Deposits</h3>
-                <p className="text-2xl font-bold text-green-900">
-                  {summary?.totalDeposits || 0}
-                </p>
-              </div>
-              <div className="bg-purple-100 p-4 rounded">
-                <h3 className="font-medium text-purple-800">Active Stakes</h3>
-                <p className="text-2xl font-bold text-purple-900">
-                  {summary?.totalStakes || 0}
-                </p>
-              </div>
-              <div className="bg-yellow-100 p-4 rounded">
-                <h3 className="font-medium text-yellow-800">Withdrawals</h3>
-                <p className="text-2xl font-bold text-yellow-900">
-                  {summary?.totalWithdrawals || 0}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Pending Actions */}
-          <div className="bg-white shadow rounded-lg p-6 mb-6">
-            <h2 className="text-xl font-semibold mb-4">Pending Actions</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="bg-red-100 p-4 rounded">
-                <h3 className="font-medium text-red-800">Pending KYC</h3>
-                <p className="text-2xl font-bold text-red-900">
-                  {summary?.pendingKyc || 0}
-                </p>
-              </div>
-              <div className="bg-orange-100 p-4 rounded">
-                <h3 className="font-medium text-orange-800">Pending Tasks</h3>
-                <p className="text-2xl font-bold text-orange-900">
-                  {summary?.pendingTasks || 0}
-                </p>
-              </div>
-              <div className="bg-indigo-100 p-4 rounded">
-                <h3 className="font-medium text-indigo-800">Pending Loans</h3>
-                <p className="text-2xl font-bold text-indigo-900">
-                  {summary?.pendingLoans || 0}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Leaderboards */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="bg-white shadow rounded-lg p-6">
-              <h2 className="text-lg font-semibold mb-4">Top Investors</h2>
-              <div className="space-y-2">
-                {leaderboard?.investors?.slice(0, 5).map((investor, index) => (
-                  <div
-                    key={index}
-                    className="flex justify-between items-center"
-                  >
-                    <span className="text-sm text-gray-600">
-                      {investor.email}
-                    </span>
-                    <span className="font-medium">
-                      ${investor.totalInvested}
-                    </span>
-                  </div>
-                )) || <p className="text-gray-500">No data available</p>}
+            {/* Platform Stats */}
+            <div className="bg-white shadow rounded-lg p-6 mb-6">
+              <h2 className="text-xl font-semibold mb-4">
+                Platform Statistics
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <StatCard
+                  label="Total Users"
+                  value={summary?.totalUsers}
+                  color="blue"
+                />
+                <StatCard
+                  label="Total Deposits"
+                  value={`$${summary?.totalDeposits || 0}`}
+                  color="green"
+                />
+                <StatCard
+                  label="Active Stakes"
+                  value={summary?.totalStakes}
+                  color="purple"
+                />
+                <StatCard
+                  label="Withdrawals"
+                  value={summary?.totalWithdrawals}
+                  color="yellow"
+                />
               </div>
             </div>
 
-            <div className="bg-white shadow rounded-lg p-6">
-              <h2 className="text-lg font-semibold mb-4">Top Referrers</h2>
-              <div className="space-y-2">
-                {leaderboard?.referrers?.slice(0, 5).map((referrer, index) => (
-                  <div
-                    key={index}
-                    className="flex justify-between items-center"
-                  >
-                    <span className="text-sm text-gray-600">
-                      {referrer.email}
-                    </span>
-                    <span className="font-medium">
-                      {referrer.totalReferrals}
-                    </span>
-                  </div>
-                )) || <p className="text-gray-500">No data available</p>}
+            {/* Pending Items */}
+            <div className="bg-white shadow rounded-lg p-6 mb-6">
+              <h2 className="text-xl font-semibold mb-4">Pending Actions</h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <StatCard
+                  label="Pending KYC"
+                  value={summary?.pendingKyc}
+                  color="red"
+                />
+                <StatCard
+                  label="Pending Tasks"
+                  value={summary?.pendingTasks}
+                  color="orange"
+                />
+                <StatCard
+                  label="Pending Loans"
+                  value={summary?.pendingLoans}
+                  color="indigo"
+                />
               </div>
             </div>
 
-            <div className="bg-white shadow rounded-lg p-6">
-              <h2 className="text-lg font-semibold mb-4">Top Miners</h2>
-              <div className="space-y-2">
-                {leaderboard?.miners?.slice(0, 5).map((miner, index) => (
-                  <div
-                    key={index}
-                    className="flex justify-between items-center"
-                  >
-                    <span className="text-sm text-gray-600">{miner.email}</span>
-                    <span className="font-medium">{miner.totalMined} XNRT</span>
-                  </div>
-                )) || <p className="text-gray-500">No data available</p>}
-              </div>
+            {/* Leaderboards */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <LeaderboardSection
+                title="Top Investors"
+                data={leaderboard?.investors}
+                valueKey="totalInvested"
+                suffix="$"
+              />
+              <LeaderboardSection
+                title="Top Referrers"
+                data={leaderboard?.referrers}
+                valueKey="totalReferrals"
+              />
+              <LeaderboardSection
+                title="Top Miners"
+                data={leaderboard?.miners}
+                valueKey="totalMined"
+                suffix=" XNRT"
+              />
             </div>
-          </div>
 
-          {/* Quick Actions */}
-          <div className="bg-white shadow rounded-lg p-6 mt-6">
-            <h2 className="text-xl font-semibold mb-4">Quick Actions</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <button className="bg-blue-600 text-white p-3 rounded hover:bg-blue-700">
-                Manage Users
-              </button>
-              <button className="bg-green-600 text-white p-3 rounded hover:bg-green-700">
-                Review KYC
-              </button>
-              <button className="bg-purple-600 text-white p-3 rounded hover:bg-purple-700">
-                Approve Tasks
-              </button>
-              <button className="bg-orange-600 text-white p-3 rounded hover:bg-orange-700">
-                Process Loans
-              </button>
+            {/* Quick Actions */}
+            <div className="bg-white shadow rounded-lg p-6 mt-6">
+              <h2 className="text-xl font-semibold mb-4">Quick Actions</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <QuickAction label="Manage Users" color="blue" />
+                <QuickAction label="Review KYC" color="green" />
+                <QuickAction label="Approve Tasks" color="purple" />
+                <QuickAction label="Process Loans" color="orange" />
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
     </>
+  );
+}
+
+// Components
+function StatCard({
+  label,
+  value,
+  color,
+}: {
+  label: string;
+  value: number | string | undefined;
+  color: string;
+}) {
+  return (
+    <div className={`bg-${color}-100 p-4 rounded`}>
+      <h3 className={`font-medium text-${color}-800`}>{label}</h3>
+      <p className={`text-2xl font-bold text-${color}-900`}>
+        {value !== undefined ? value : 0}
+      </p>
+    </div>
+  );
+}
+
+function LeaderboardSection({
+  title,
+  data,
+  valueKey,
+  suffix = "",
+}: {
+  title: string;
+  data?: Array<any>;
+  valueKey: string;
+  suffix?: string;
+}) {
+  return (
+    <div className="bg-white shadow rounded-lg p-6">
+      <h2 className="text-lg font-semibold mb-4">{title}</h2>
+      {data && data.length > 0 ? (
+        <div className="space-y-2">
+          {data.slice(0, 5).map((item, index) => (
+            <div key={index} className="flex justify-between items-center">
+              <span className="text-sm text-gray-600">{item.email}</span>
+              <span className="font-medium">
+                {item[valueKey]}
+                {suffix}
+              </span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="text-gray-500">No data available</p>
+      )}
+    </div>
+  );
+}
+
+function QuickAction({ label, color }: { label: string; color: string }) {
+  return (
+    <button
+      className={`bg-${color}-600 text-white p-3 rounded hover:bg-${color}-700 transition`}
+    >
+      {label}
+    </button>
   );
 }

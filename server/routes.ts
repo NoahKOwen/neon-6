@@ -2,111 +2,122 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { authenticateToken, AuthenticatedRequest } from "./middleware/auth";
-import {
-  generalLimiter,
-  authLimiter,
-  financialLimiter,
-  miningLimiter,
-  adminLimiter,
-  taskLimiter,
-} from "./middleware/rateLimiter";
-import authRoutes from "./routes/auth";
-import depositRoutes from "./routes/deposit";
+import { generalLimiter } from "./middleware/rateLimiter";
+// Import available route modules
 import walletRoutes from "./routes/wallet";
-import stakingTierRoutes from "./routes/staking-tiers";
-import stakeRoutes from "./routes/stake";
-import stakingRoutes from "./routes/staking.routes";
-import withdrawalRoutes from "./routes/withdrawal";
-import miningRoutes from "./routes/mining";
-import kycRoutes from "./routes/kyc";
-import loyaltyRoutes from "./routes/loyalty";
-import loanRoutes from "./routes/loan";
-import leaderboardRoutes from "./routes/leaderboard";
-import taskRoutes from "./routes/task";
 import checkinRoutes from "./routes/checkin";
-import adminRoutes from "./routes/admin";
-import rateLimitMonitorRoutes from "./routes/rateLimitMonitor";
 import roleManagementRoutes from "./routes/roleManagement";
-import analyticsRoutes from "./routes/analytics";
-import adminUserRoutes from "./routes/adminUser.routes";
-import adminStatsRoutes from "./routes/adminStats.routes";
+import * as stakingController from "./controllers/staking.controller";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Apply general rate limiting to all API routes
-  app.use("/api", generalLimiter);
-
-  // Main routes
-  app.use("/api/auth", authLimiter, authRoutes);
-  app.use("/api/staking", stakingRoutes);
-  app.use("/api/wallet", financialLimiter, walletRoutes);
-  app.use("/api/deposits", financialLimiter, depositRoutes);
-  app.use("/api/withdrawals", financialLimiter, withdrawalRoutes);
-  app.use("/api/mining", miningLimiter, miningRoutes);
+  // Core API routes
+  app.use("/api/wallet", generalLimiter, walletRoutes);
   app.use("/api/checkin", generalLimiter, checkinRoutes);
+  app.use("/api/rbac", generalLimiter, roleManagementRoutes);
 
-  // Task routes with submission rate limiting
-  app.use("/api/tasks", taskLimiter, taskRoutes);
+  // Staking routes
+  app.get("/api/staking/tiers", stakingController.getStakingTiers);
+  app.post("/api/staking/tiers", authenticateToken, stakingController.createStakingTier);
+  app.delete("/api/staking/tiers/:id", authenticateToken, stakingController.deleteStakingTier);
+  app.post("/api/staking", authenticateToken, stakingController.createStake);
+  app.get("/api/staking", authenticateToken, stakingController.getUserStakes);
 
-  // Admin routes with elevated rate limiting
-  app.use("/api/admin", adminLimiter, adminRoutes);
+  // Auth routes
+  app.post("/api/auth/register", async (req, res) => {
+    try {
+      const { email, password, referredBy } = req.body;
+      
+      if (!email || !password) {
+        return res.status(400).json({ message: "Email and password are required" });
+      }
 
-  // Rate limit monitoring routes (admin only)
-  app.use("/api/admin/rate-limits", adminLimiter, rateLimitMonitorRoutes);
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(email);
+      if (existingUser) {
+        return res.status(400).json({ message: "User already exists" });
+      }
 
-  // Role management routes (admin only)
-  app.use("/api/rbac", adminLimiter, roleManagementRoutes);
+      // Create new user
+      const newUser = await storage.createUser({
+        email,
+        password,
+        referredBy: referredBy || null,
+      });
 
-  // Analytics routes (admin only)
-  app.use("/api/admin", adminLimiter, analyticsRoutes);
+      const { password: _, ...userWithoutPassword } = newUser;
+      res.status(201).json({
+        message: "User created successfully",
+        user: userWithoutPassword,
+      });
+    } catch (error) {
+      console.error("Registration error:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
 
-  // Admin user management routes (admin only)
-  app.use("/api/admin", adminLimiter, adminUserRoutes);
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      
+      if (!email || !password) {
+        return res.status(400).json({ message: "Email and password are required" });
+      }
 
-  // Admin statistics routes (admin only)
-  app.use("/api/admin", adminLimiter, adminStatsRoutes);
+      // Get user by email
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
 
-  // Standard XNRT Platform routes
-  app.use("/api", stakingTierRoutes);
-  app.use("/api", stakeRoutes);
-  app.use("/api", kycRoutes);
-  app.use("/api", loyaltyRoutes);
-  app.use("/api/loan", loanRoutes);
-  app.use("/api/leaderboard", leaderboardRoutes);
+      // Verify password using bcrypt
+      const bcrypt = await import("bcrypt");
+      const isValidPassword = await bcrypt.compare(password, user.password);
+      
+      if (!isValidPassword) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      // Generate JWT token
+      const { generateToken } = await import("./utils/jwt");
+      const token = generateToken({
+        userId: user.id,
+        email: user.email,
+        role: user.role || "user",
+      });
+
+      const { password: _, ...userWithoutPassword } = user;
+      res.json({
+        message: "Login successful",
+        token,
+        user: userWithoutPassword,
+      });
+    } catch (error) {
+      console.error("Login error:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
 
   // Protected route example
-  app.get(
-    "/api/protected",
-    authenticateToken,
-    async (req: AuthenticatedRequest, res) => {
-      try {
-        if (!req.user) {
-          return res.status(401).json({ message: "User not authenticated" });
-        }
-
-        const user = await storage.getUser(req.user.userId);
-        if (!user) {
-          return res.status(404).json({ message: "User not found" });
-        }
-
-        const { password, ...userWithoutPassword } = user;
-        res.json({
-          message: "Access granted to protected resource",
-          user: userWithoutPassword,
-        });
-      } catch (error) {
-        console.error("Protected route error:", error);
-        res.status(500).json({ message: "Internal server error" });
+  app.get("/api/protected", authenticateToken, async (req: AuthenticatedRequest, res) => {
+    try {
+      if (!req.user) {
+        return res.status(401).json({ message: "User not authenticated" });
       }
-    },
-  );
 
-  // Health check endpoint
-  app.get("/api/health", (req, res) => {
-    res.json({
-      status: "OK",
-      timestamp: new Date().toISOString(),
-      environment: process.env.NODE_ENV || "development",
-    });
+      const user = await storage.getUser(req.user.userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const { password, ...userWithoutPassword } = user;
+      res.json({
+        message: "Access granted to protected route",
+        user: userWithoutPassword,
+      });
+    } catch (error) {
+      console.error("Protected route error:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
   });
 
   const httpServer = createServer(app);
