@@ -28,6 +28,8 @@ import adminRoutes from "./routes/admin";
 import rateLimitMonitorRoutes from "./routes/rateLimitMonitor";
 import roleManagementRoutes from "./routes/roleManagement";
 import analyticsRoutes from "./routes/analytics";
+import adminUserRoutes from "./routes/adminUser.routes";
+import adminStatsRoutes from "./routes/adminStats.routes";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Apply general rate limiting to all API routes
@@ -57,6 +59,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Analytics routes (admin only)
   app.use("/api/admin", adminLimiter, analyticsRoutes);
+  
+  // Admin user management routes (admin only)
+  app.use("/api/admin", adminLimiter, adminUserRoutes);
+  
+  // Admin statistics routes (admin only)
+  app.use("/api/admin", adminLimiter, adminStatsRoutes);
 
   // Standard XNRT Platform routes
   app.use("/api", walletRoutes);

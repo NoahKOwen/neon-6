@@ -1,0 +1,126 @@
+1. Generate Backend Route: /api/admin/stats
+📄 server/controllers/adminStats.controller.ts
+ts
+Copy
+Edit
+// server/controllers/adminStats.controller.ts
+import { Request, Response } from "express";
+import { db } from "@/lib/db";
+import { users, stakes, stakingTiers } from "@/db/schema";
+import { count, eq, sum } from "drizzle-orm";
+
+export const getAdminStats = async (req: Request, res: Response) => {
+  try {
+    const totalUsers = await db.select({ count: count() }).from(users);
+    const totalAdmins = await db
+      .select({ count: count() })
+      .from(users)
+      .where(eq(users.role, "admin"));
+
+    const verifiedUsers = await db
+      .select({ count: count() })
+      .from(users)
+      .where(eq(users.kycStatus, "verified"));
+
+    const totalStaked = await db
+      .select({ total: sum(stakes.amount) })
+      .from(stakes);
+
+    const tierStats = await db
+      .select({
+        name: stakingTiers.name,
+        roiPercent: stakingTiers.roiPercent,
+      })
+      .from(stakingTiers);
+
+    return res.json({
+      totalUsers: totalUsers[0].count,
+      totalAdmins: totalAdmins[0].count,
+      verifiedUsers: verifiedUsers[0].count,
+      totalStaked: totalStaked[0].total || 0,
+      tierStats,
+    });
+  } catch (error) {
+    console.error("Admin stats error:", error);
+    return res.status(500).json({ error: "Failed to load stats" });
+  }
+};
+📄 server/routes/adminStats.routes.ts
+ts
+Copy
+Edit
+// server/routes/adminStats.routes.ts
+import express from "express";
+import { authenticateToken } from "@/middleware/auth";
+import { adminOnly } from "@/middleware/adminOnly";
+import { getAdminStats } from "@/controllers/adminStats.controller";
+
+const router = express.Router();
+
+// Protected admin-only stats endpoint
+router.get("/admin/stats", authenticateToken, adminOnly, getAdminStats);
+
+export default router;
+📥 Register Route in server/index.ts
+ts
+Copy
+Edit
+// server/index.ts
+import adminStatsRoutes from "./routes/adminStats.routes";
+app.use("/api", adminStatsRoutes);
+✅ 2. Add Dashboard to Sidebar / Navigation
+In your client/src/components/AdminNavigation.tsx or wherever your nav/sidebar lives:
+
+tsx
+Copy
+Edit
+{user?.role === "admin" && (
+  <>
+    <NavLink to="/admin-dashboard" className="text-blue-600">
+      📊 Admin Dashboard
+    </NavLink>
+    <NavLink to="/admin-tiers" className="text-blue-600">
+      ⚙️ Manage Tiers
+    </NavLink>
+    <NavLink to="/admin-users" className="text-blue-600">
+      👤 Manage Users
+    </NavLink>
+  </>
+)}
+✅ 3. Create AdminDashboardModule (for Replit Agent)
+ts
+Copy
+Edit
+// AdminDashboard.module.ts
+
+/**
+ * 📦 AdminDashboardModule
+ * Provides visual analytics for admins:
+ * - User stats
+ * - Tier ROI metrics
+ * - Total staked amounts
+ *
+ * ✅ Secured via adminOnly middleware
+ * ✅ Used in client at: /admin-dashboard
+ */
+
+export const AdminDashboardModule = {
+  route: "/admin-dashboard",
+  protected: true,
+  requiredRole: "admin",
+  frontendFile: "client/src/pages/AdminDashboard.tsx",
+  backendRoute: "server/routes/adminStats.routes.ts",
+  controllerFile: "server/controllers/adminStats.controller.ts",
+  permissionsUsed: ["adminOnly", "authenticateToken"],
+};
+✅ Done!
+You now have:
+
+🔒 Secure API route /api/admin/stats protected by adminOnly
+
+📊 Full React Admin Dashboard page
+
+📦 Module exported for Replit Agent or modular imports
+
+🎯 Sidebar navigation integrated (admin-only)
+
