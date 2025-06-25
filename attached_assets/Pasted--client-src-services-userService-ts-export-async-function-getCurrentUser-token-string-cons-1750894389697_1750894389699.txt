@@ -1,0 +1,160 @@
+// client/src/services/userService.ts
+export async function getCurrentUser(token: string) {
+  const res = await fetch("/api/user/me", {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!res.ok) {
+    throw new Error("Failed to fetch user info");
+  }
+
+  return res.json();
+}
+
+export async function updateUser(data: { username?: string; walletAddress?: string }, token: string) {
+  const res = await fetch("/api/user/update", {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(data),
+  });
+
+  if (!res.ok) {
+    throw new Error("Failed to update user info");
+  }
+
+  return res.json();
+}
+
+// client/src/components/UserBalanceWidget.tsx
+import { useEffect, useState } from "react";
+import { getCurrentUser } from "../services/userService";
+
+export default function UserBalanceWidget() {
+  const [balance, setBalance] = useState<number>(0);
+  const [username, setUsername] = useState<string>("");
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) return;
+
+    getCurrentUser(token)
+      .then((user) => {
+        setBalance(user.balance);
+        setUsername(user.username);
+      })
+      .catch(console.error);
+  }, []);
+
+  return (
+    <div className="p-4 bg-white shadow rounded">
+      <h3 className="text-lg font-semibold">Welcome, {username}</h3>
+      <p className="text-green-700">Balance: {balance} XNRT</p>
+    </div>
+  );
+}
+
+// client/src/components/UserProfile.tsx
+import { useEffect, useState } from "react";
+import { getCurrentUser, updateUser } from "../services/userService";
+
+export default function UserProfile() {
+  const [user, setUser] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [username, setUsername] = useState("");
+  const [walletAddress, setWalletAddress] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) return;
+
+    getCurrentUser(token)
+      .then((data) => {
+        setUser(data);
+        setUsername(data.username);
+        setWalletAddress(data.walletAddress);
+      })
+      .catch(console.error)
+      .finally(() => setLoading(false));
+  }, []);
+
+  const handleUpdate = async () => {
+    const token = localStorage.getItem("token");
+    if (!token) return;
+
+    setSaving(true);
+    try {
+      await updateUser({ username, walletAddress }, token);
+      alert("Updated successfully");
+    } catch (err) {
+      alert("Update failed");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) return <div>Loading...</div>;
+
+  return (
+    <div className="p-6 bg-white shadow rounded">
+      <h2 className="text-xl font-semibold mb-4">Profile</h2>
+      <p>Email: {user.email}</p>
+      <p>Role: {user.role}</p>
+      <p>KYC: {user.kycStatus}</p>
+      <p>Referral Code: {user.referralCode}</p>
+      <p>Referred By: {user.referredBy}</p>
+
+      <label className="block mt-4">Username</label>
+      <input
+        className="border p-2 w-full"
+        value={username}
+        onChange={(e) => setUsername(e.target.value)}
+      />
+
+      <label className="block mt-4">Wallet Address</label>
+      <input
+        className="border p-2 w-full"
+        value={walletAddress}
+        onChange={(e) => setWalletAddress(e.target.value)}
+      />
+
+      <button
+        onClick={handleUpdate}
+        disabled={saving}
+        className="mt-4 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+      >
+        {saving ? "Saving..." : "Save Changes"}
+      </button>
+    </div>
+  );
+}
+
+// client/src/pages/Profile.tsx
+import UserProfile from "../components/UserProfile";
+
+export default function ProfilePage() {
+  return (
+    <div className="p-6">
+      <UserProfile />
+    </div>
+  );
+}
+
+// client/src/pages/Dashboard.tsx (Excerpt Only)
+import UserBalanceWidget from "../components/UserBalanceWidget";
+
+export default function Dashboard() {
+  return (
+    <div className="p-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <UserBalanceWidget />
+        {/* other widgets */}
+      </div>
+    </div>
+  );
+}
