@@ -20,7 +20,12 @@ const AdminNavigation = () => {
     },
     {
       href: "/admin/panel",
-      label: "Staking Tiers",
+      label: "Admin Panel",
+      icon: Settings,
+    },
+    {
+      href: "/admin/tiers",
+      label: "Tier Management",
       icon: TrendingUp,
     },
     {

@@ -17,6 +17,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import AdminPanel from "./pages/AdminPanel";
 import RoleManagement from "./pages/RoleManagement";
 import Analytics from "./pages/Analytics";
+import AdminTiers from "./pages/AdminTiers";
 import NotFound from "./pages/not-found";
 
 function App() {
@@ -60,6 +61,11 @@ function App() {
               <Route path="/admin/analytics" element={
                 <RoleGuard requiredPermission="VIEW_ANALYTICS">
                   <Analytics />
+                </RoleGuard>
+              } />
+              <Route path="/admin/tiers" element={
+                <RoleGuard requiredPermission="MANAGE_STAKING_TIERS">
+                  <AdminTiers />
                 </RoleGuard>
               } />
 
