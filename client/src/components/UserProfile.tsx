@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 import { getCurrentUser, updateUser, UserProfile } from '../services/userService';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -185,7 +184,7 @@ export default function UserProfileComponent() {
               className="bg-gray-50"
             />
           </div>
-          
+
           <div className="space-y-2">
             <Label htmlFor="username">Username</Label>
             {isEditing ? (
@@ -226,7 +225,7 @@ export default function UserProfileComponent() {
               />
             )}
           </div>
-          
+
           <div className="space-y-2">
             <Label className="flex items-center gap-2">
               <Wallet className="h-4 w-4" />
@@ -249,7 +248,7 @@ export default function UserProfileComponent() {
               {user.role.toUpperCase()}
             </Badge>
           </div>
-          
+
           <div className="space-y-2">
             <Label>KYC Status</Label>
             <Badge className={`w-fit ${getKycStatusColor(user.kycStatus)}`}>
@@ -268,7 +267,7 @@ export default function UserProfileComponent() {
               className="bg-gray-50 font-mono"
             />
           </div>
-          
+
           <div className="space-y-2">
             <Label>Referred By</Label>
             <Input

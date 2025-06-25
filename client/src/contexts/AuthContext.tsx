@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { getCurrentUser, UserProfile } from '../services/userService';
 
 interface JwtPayload {
   userId: number;
@@ -18,6 +19,7 @@ interface UserInfo {
 
 interface AuthContextType {
   userInfo: UserInfo | null;
+  userProfile: UserProfile | null;
   token: string | null;
   logout: () => void;
   login: (email: string, password: string) => Promise<boolean>;
@@ -28,6 +30,7 @@ const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
   const [isLoading, setIsLoading] = useState(true);
   const navigate = useNavigate();
@@ -50,6 +53,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const fetchUserInfo = async (authToken: string) => {
     try {
+      // Fetch RBAC user info
       const response = await fetch('/api/rbac/me', {
         headers: {
           'Authorization': `Bearer ${authToken}`,
@@ -60,6 +64,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       if (response.ok) {
         const data = await response.json();
         setUserInfo(data);
+        
+        // Also fetch detailed user profile
+        try {
+          const userProfileData = await getCurrentUser(authToken);
+          setUserProfile(userProfileData);
+        } catch (profileError) {
+          console.error('Error fetching user profile:', profileError);
+          // Don't logout if profile fetch fails, as RBAC info is more critical
+        }
       } else {
         logout();
       }
@@ -124,13 +137,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const logout = () => {
     localStorage.clear();
     setUserInfo(null);
+    setUserProfile(null);
     setToken(null);
     setIsLoading(false);
     navigate('/login');
   };
 
   return (
-    <AuthContext.Provider value={{ userInfo, token, logout, login, isLoading }}>
+    <AuthContext.Provider value={{ userInfo, userProfile, token, logout, login, isLoading }}>
       {children}
     </AuthContext.Provider>
   );

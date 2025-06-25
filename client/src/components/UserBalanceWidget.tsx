@@ -1,32 +1,11 @@
 
-import React, { useEffect, useState } from 'react';
-import { getCurrentUser } from '../services/userService';
+import React from 'react';
+import { useAuth } from '../contexts/AuthContext';
 import { Card, CardContent } from '@/components/ui/card';
 import { Wallet, User } from 'lucide-react';
 
 export default function UserBalanceWidget() {
-  const [user, setUser] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      setError("No authentication token");
-      setLoading(false);
-      return;
-    }
-
-    getCurrentUser(token)
-      .then((userData) => {
-        setUser(userData);
-      })
-      .catch((err) => {
-        setError("Failed to load user data");
-        console.error(err);
-      })
-      .finally(() => setLoading(false));
-  }, []);
+  const { userProfile, isLoading } = useAuth();
 
   const formatBalance = (balance: string) => {
     const num = parseFloat(balance);
@@ -36,7 +15,7 @@ export default function UserBalanceWidget() {
     }).format(num);
   };
 
-  if (loading) {
+  if (isLoading) {
     return (
       <Card className="w-full">
         <CardContent className="p-4">
@@ -49,7 +28,7 @@ export default function UserBalanceWidget() {
     );
   }
 
-  if (error || !user) {
+  if (!userProfile) {
     return (
       <Card className="w-full">
         <CardContent className="p-4">
@@ -71,7 +50,7 @@ export default function UserBalanceWidget() {
             <div>
               <p className="text-sm text-gray-500">Username</p>
               <p className="font-medium">
-                {user.username || 'Not set'}
+                {userProfile.username || 'Not set'}
               </p>
             </div>
           </div>
@@ -82,7 +61,7 @@ export default function UserBalanceWidget() {
             <div>
               <p className="text-sm text-gray-500">Balance</p>
               <p className="text-lg font-bold text-green-600">
-                {formatBalance(user.balance)} XNRT
+                {formatBalance(userProfile.balance)} XNRT
               </p>
             </div>
           </div>
