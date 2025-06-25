@@ -1,12 +1,25 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
 
 export default function Login() {
   const navigate = useNavigate();
+  const { userInfo } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  // Redirect if already logged in
+  useEffect(() => {
+    if (userInfo) {
+      navigate("/dashboard");
+    }
+  }, [userInfo, navigate]);
 
   const handleLogin = async () => {
+    if (isLoading) return;
+    
+    setIsLoading(true);
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
@@ -15,14 +28,19 @@ export default function Login() {
       });
 
       const data = await res.json();
-      if (data.token) {
+      
+      if (res.ok && data.token) {
         localStorage.setItem("token", data.token);
-        navigate("/dashboard");
+        localStorage.setItem("user", JSON.stringify(data.user));
+        window.location.href = "/dashboard"; // Force page reload to trigger auth context
       } else {
-        alert("Login failed");
+        alert(data.message || "Login failed");
       }
     } catch (err) {
+      console.error("Login error:", err);
       alert("Server error");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -45,10 +63,11 @@ export default function Login() {
           onChange={(e) => setPassword(e.target.value)}
         />
         <button
-          className="bg-blue-700 text-white w-full py-2 rounded hover:bg-blue-800"
+          className="bg-blue-700 text-white w-full py-2 rounded hover:bg-blue-800 disabled:opacity-50"
           onClick={handleLogin}
+          disabled={isLoading}
         >
-          Login
+          {isLoading ? "Logging in..." : "Login"}
         </button>
         <p className="text-sm text-center mt-4">
           Don’t have an account?{" "}
