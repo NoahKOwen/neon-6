@@ -31,6 +31,11 @@ const AdminNavigation = () => {
     {
       href: "/admin/roles",
       label: "Role Management", 
+      icon: Shield,
+    },
+    {
+      href: "/admin/users",
+      label: "User Management",
       icon: Users,
     },
     {
