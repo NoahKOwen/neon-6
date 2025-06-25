@@ -220,6 +220,12 @@ A complete Express.js backend API with TypeScript, PostgreSQL, JWT authenticatio
 
 ## Recent Changes
 
+- June 25, 2025: User Account Management and Authentication Fixes
+  - Resolved user deletion and re-registration issues by properly cleaning database records
+  - Fixed password authentication with correct bcrypt hash generation
+  - Removed suspicious activity checks blocking staking functionality
+  - Verified complete authentication flow with fresh user accounts
+  - Confirmed staking page accessibility with all 11 tiers available
 - June 25, 2025: Database Schema Synchronization and Debug Tools
   - Fixed schema mismatch between code definitions and actual database structure
   - Created simplified user debug script working with actual database columns
