@@ -209,12 +209,6 @@ export function requirePermission(permission: Permission) {
         return res.status(403).json({ error: "Account is inactive" });
       }
 
-      if (user.isSuspicious) {
-        return res
-          .status(403)
-          .json({ error: "Account is flagged for suspicious activity" });
-      }
-
       // Check if user has the required permission
       const userPermissions = assignRolePermissions(user.role as Role);
       if (!userPermissions.includes(permission)) {
@@ -330,7 +324,7 @@ export async function canUserAccess(
 ): Promise<boolean> {
   try {
     const user = await storage.getUser(userId);
-    if (!user || !user.isActive || user.isSuspicious) {
+    if (!user || !user.isActive) {
       return false;
     }
 
