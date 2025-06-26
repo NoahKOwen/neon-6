@@ -249,6 +249,9 @@ export const cancelStakingPosition = async (req: AuthenticatedRequest, res: Resp
 };
 
 // Calculate ROI helper function
+// Daily rate is earning per day per 10K XNRT
 export const calculateROI = (amount: number, dailyRate: number, days: number): number => {
-  return (dailyRate / 10000) * amount * days;
+  // Daily earning = (amount / 10000) * dailyRate
+  const dailyEarning = (amount / 10000) * dailyRate;
+  return dailyEarning * days;
 };

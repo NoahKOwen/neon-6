@@ -220,6 +220,19 @@ A complete Express.js backend API with TypeScript, PostgreSQL, JWT authenticatio
 
 ## Recent Changes
 
+- June 26, 2025: Complete Staking Plans Update and ROI Calculation Fix
+  - Updated all 11 staking plans with correct specifications based on user-provided table
+  - Fixed ROI calculation formula to match expected earnings (daily rate per 10K XNRT)
+  - Updated database with accurate daily rates: Elite (1.10), Master (0.24), Legend (0.65), etc.
+  - Applied correct USDT to XNRT conversion ratio (100 USDT = 10,000 XNRT)
+  - Set proper minimum/maximum ranges for each tier according to specifications
+  - Synchronized frontend and backend ROI calculations for consistency
+  - Verified all calculations match expected values from earnings table
+- June 26, 2025: Database Schema Completion and Missing Tables Fix
+  - Created missing staking_plans and staking_positions tables to resolve application errors
+  - Added comprehensive staking plan structure with proper tier management
+  - Fixed relationship between staking plans and positions for enhanced staking system
+  - Resolved "relation does not exist" errors that were preventing app startup
 - June 26, 2025: Staking Maturity Checker Cron Job Implementation
   - Created comprehensive `stakingMaturityChecker` cron job in `server/jobs/stakingMaturityChecker.ts`
   - Implemented automatic ROI calculation and payout system for matured stakes
