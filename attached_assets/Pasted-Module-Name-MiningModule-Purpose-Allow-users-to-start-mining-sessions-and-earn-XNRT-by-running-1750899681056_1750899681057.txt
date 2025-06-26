@@ -1,0 +1,71 @@
+Module Name: MiningModule
+
+Purpose:
+Allow users to start mining sessions and earn XNRT by running 3-hour timed sessions. Users can boost rewards by watching ads (each ad = +10% hash rate). Maximum of 5 XNRT per session. Admin can view stats but cannot interfere.
+
+Required Roles:
+- user: can start, boost, and claim mining rewards
+- admin: can view mining logs, abuse attempts (optional)
+
+API Endpoints:
+- POST   /mining/start               # starts new mining session (1 active at a time)
+- PATCH  /mining/ad/:sessionId       # logs ad view, boosts hash rate (+10% per ad)
+- POST   /mining/claim/:sessionId    # claim reward after session ends
+- GET    /mining/history             # view mining session logs for user
+- GET    /admin/mining/sessions      # (optional) admin panel view
+
+Database Schema:
+
+Table: mining_sessions
+- id: UUID (PK)
+- userId: UUID (FK)
+- startedAt: TIMESTAMP
+- endsAt: TIMESTAMP
+- adsWatched: INTEGER (default 0, max 5)
+- boostPercent: INTEGER (calculated: adsWatched * 10)
+- baseReward: FLOAT (default 5.0)
+- finalReward: FLOAT (base + boost)
+- status: ENUM('active', 'claimed', 'expired')
+- claimedAt: TIMESTAMP (nullable)
+
+Business Logic:
+- Only 1 session active per user at a time
+- Base reward = 5 XNRT
+- Each ad adds +10% to base (e.g., 2 ads = 5 + 10% = 5.5)
+- Max ads: 5 (i.e., 50% boost = 7.5 XNRT)
+- Session expires in 3 hours
+- Claim can only happen after `endsAt`
+- Admin can see active/abusive sessions (optional)
+
+Frontend UI:
+
+User Side:
+- MiningStartScreen.tsx:
+  - Start Mining button
+  - Disable if session active
+- MiningProgressScreen.tsx:
+  - Countdown timer (time left)
+  - Boost Ad button (up to 5 times)
+  - Boost progress bar or % label
+- ClaimRewardScreen.tsx:
+  - Show final reward
+  - Claim button (enabled only after session ends)
+
+Admin Side:
+- MiningSessionList.tsx (optional):
+  - List of sessions, filters by status
+  - Abuse flagging for >N sessions per day
+
+Optional Enhancements:
+- Cron job to auto-expire unclaimed sessions after 3 hours
+- Email or toast notification when session ends
+- Leaderboard: top daily miners
+- Flag if user creates >3 sessions per day
+
+Please generate:
+- Backend (Express + TypeScript) with proper controllers, services, and routes
+- Use Drizzle ORM for schema
+- Use JWT Auth middleware and role guard
+- Frontend (React + TS) with glass-card UI
+- Split code into clean folders: `routes`, `controllers`, `components`, `pages`, `services`
+- Add comments for business logic
