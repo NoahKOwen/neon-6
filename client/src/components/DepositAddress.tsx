@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Copy, Wallet, AlertCircle } from "lucide-react";
-import QRCode from "qrcode.react";
+import { QRCode } from "qrcode.react";
 
 interface DepositInstructions {
   network: string;
