@@ -305,7 +305,7 @@ const Stake: React.FC = () => {
                   ) : (
                     <div className="space-y-4">
                       {stakes.map((stake) => {
-                        const roi = (stake.amount * Number(stake.tier.roiPercent)) / 100;
+                        const roi = (stake.amount * Number(stake.roiPercent || 0)) / 100;
                         return (
                           <Card key={stake.id} className="card-hover">
                             <CardContent className="pt-6">
