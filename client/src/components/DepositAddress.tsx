@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Copy, Wallet, AlertCircle } from "lucide-react";
-import { QRCode } from "qrcode.react";
+import { QRCodeSVG } from "qrcode.react";
 
 interface DepositInstructions {
   network: string;
@@ -106,7 +106,7 @@ export default function DepositAddress() {
         {/* QR Code */}
         <div className="flex justify-center">
           <div className="bg-white p-4 rounded-lg border">
-            <QRCode
+            <QRCodeSVG
               value={instructions.address}
               size={200}
               level="M"
