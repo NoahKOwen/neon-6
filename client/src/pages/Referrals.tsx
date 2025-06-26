@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { useAuth } from '../hooks/useAuth';
+import { useAuth } from '../contexts/AuthContext';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
@@ -12,7 +12,7 @@ import { referralService, ReferralData, ReferralCodeData } from '../services/ref
 import { Copy, Share2, Users, DollarSign, Trophy, Gift } from 'lucide-react';
 
 export default function Referrals() {
-  const { user } = useAuth();
+  const { userInfo } = useAuth();
   const [referralData, setReferralData] = useState<ReferralData | null>(null);
   const [referralCode, setReferralCode] = useState<ReferralCodeData | null>(null);
   const [loading, setLoading] = useState(true);
