@@ -1,12 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { LogOut } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Coins, TrendingUp, Users, Award, ArrowUpRight, Eye, EyeOff, Sparkles, Zap, Shield } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import api from '../api';
 
 interface UserStats {
@@ -17,8 +16,9 @@ interface UserStats {
 }
 
 function Dashboard() {
-  const { userInfo, logout } = useAuth();
-  const [showBalance, setShowBalance] = useState(true);
+  const { userInfo, userProfile, isLoading } = useAuth();
+  const [dashboardData, setDashboardData] = useState<any>(null);
+  const navigate = useNavigate();
 
   const { data: stats } = useQuery<UserStats>({
     queryKey: ['userStats'],
@@ -38,9 +38,25 @@ function Dashboard() {
     enabled: !!userInfo
   });
 
-  if (!userInfo) {
-    return <div>Please log in to view your dashboard.</div>;
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p>Loading...</p>
+        </div>
+      </div>
+    );
   }
+
+  if (!userInfo) {
+    return <Navigate to="/login" replace />;
+  }
+
+  // Dashboard data fetching can be added here if needed
+  useEffect(() => {
+    // Any dashboard-specific data fetching
+  }, []);
 
   return (
     <div className="min-h-screen gradient-bg p-6">
