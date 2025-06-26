@@ -10,10 +10,10 @@ import { AuthenticatedRequest } from "../middleware/auth";
 export const getStakingTiers = async (_: Request, res: Response) => {
   try {
     const tiers = await db.select().from(stakingTiers);
-    return res.json(tiers);
+    res.json(tiers);
   } catch (err) {
     console.error("Error fetching staking tiers:", err);
-    return res.status(500).json({ error: "Error fetching staking tiers" });
+    res.status(500).json({ error: "Error fetching staking tiers" });
   }
 };
 
@@ -24,31 +24,34 @@ export const createStake = async (req: Request, res: Response) => {
     const { tierId, amount } = req.body;
 
     if (!userId || !tierId || !amount) {
-      return res.status(400).json({ error: "Missing required fields" });
+      res.status(400).json({ error: "Missing required fields" });
+      return;
     }
 
     // Validate tier exists
     const tier = await db.select().from(stakingTiers).where(eq(stakingTiers.id, tierId)).limit(1);
     if (tier.length === 0) {
-      return res.status(400).json({ error: "Invalid staking tier" });
+      res.status(400).json({ error: "Invalid staking tier" });
+      return;
     }
 
     // Validate amount is within tier limits
     const selectedTier = tier[0];
     if (amount < selectedTier.minAmount || amount > selectedTier.maxAmount) {
-      return res.status(400).json({ 
+      res.status(400).json({ 
         error: `Amount must be between ${selectedTier.minAmount.toLocaleString()} and ${selectedTier.maxAmount.toLocaleString()} XNRT` 
       });
+      return;
     }
 
     const stake = await StakingService.createStake(userId, tierId, amount);
-    return res.status(201).json({
+    res.status(201).json({
       message: "✅ Stake created successfully",
       stake,
     });
   } catch (err: any) {
     console.error("Create stake error:", err);
-    return res.status(500).json({ error: err.message || "Failed to create stake" });
+    res.status(500).json({ error: err.message || "Failed to create stake" });
   }
 };
 
@@ -58,14 +61,15 @@ export const getUserStakes = async (req: Request, res: Response) => {
     const userId = (req as any).user?.userId;
 
     if (!userId) {
-      return res.status(401).json({ error: "Unauthorized" });
+      res.status(401).json({ error: "Unauthorized" });
+      return;
     }
 
     const userStakes = await StakingService.getUserStakes(userId);
-    return res.json(userStakes);
+    res.json(userStakes);
   } catch (err) {
     console.error("Get user stakes error:", err);
-    return res.status(500).json({ error: "Failed to fetch user stakes" });
+    res.status(500).json({ error: "Failed to fetch user stakes" });
   }
 };
 
@@ -76,21 +80,23 @@ export const claimStake = async (req: Request, res: Response) => {
     const stakeId = parseInt(req.params.id);
 
     if (!userId) {
-      return res.status(401).json({ error: "Unauthorized" });
+      res.status(401).json({ error: "Unauthorized" });
+      return;
     }
 
     if (!stakeId || isNaN(stakeId)) {
-      return res.status(400).json({ error: "Invalid stake ID" });
+      res.status(400).json({ error: "Invalid stake ID" });
+      return;
     }
 
     const result = await StakingService.claimStakeReward(stakeId, userId);
-    return res.json({
+    res.json({
       message: "✅ Reward claimed successfully",
       ...result,
     });
   } catch (err: any) {
     console.error("Claim stake error:", err);
-    return res.status(500).json({ error: err.message || "Failed to claim stake" });
+    res.status(500).json({ error: err.message || "Failed to claim stake" });
   }
 };
 
@@ -100,7 +106,8 @@ export const createStakingTier = async (req: AuthenticatedRequest, res: Response
     const { name, durationDays, roiPercent, minAmount, maxAmount } = req.body;
 
     if (!name || !durationDays || !roiPercent || !minAmount || !maxAmount) {
-      return res.status(400).json({ error: "All fields are required" });
+      res.status(400).json({ error: "All fields are required" });
+      return;
     }
 
     const newTier = await db.insert(stakingTiers).values({
@@ -111,13 +118,13 @@ export const createStakingTier = async (req: AuthenticatedRequest, res: Response
       maxAmount,
     }).returning();
 
-    return res.status(201).json({
+    res.status(201).json({
       message: "✅ Staking tier created successfully",
       tier: newTier[0],
     });
   } catch (err: any) {
     console.error("Create staking tier error:", err);
-    return res.status(500).json({ error: "Failed to create staking tier" });
+    res.status(500).json({ error: "Failed to create staking tier" });
   }
 };
 
@@ -127,25 +134,27 @@ export const deleteStakingTier = async (req: AuthenticatedRequest, res: Response
     const tierId = parseInt(req.params.id);
 
     if (!tierId || isNaN(tierId)) {
-      return res.status(400).json({ error: "Invalid tier ID" });
+      res.status(400).json({ error: "Invalid tier ID" });
+      return;
     }
 
     // Check if tier has active stakes
     const activeStakes = await db.select().from(stakes).where(eq(stakes.tierId, tierId));
     
     if (activeStakes.length > 0) {
-      return res.status(400).json({ 
+      res.status(400).json({ 
         error: "Cannot delete tier with active stakes" 
       });
+      return;
     }
 
     await db.delete(stakingTiers).where(eq(stakingTiers.id, tierId));
 
-    return res.json({
+    res.json({
       message: "✅ Staking tier deleted successfully",
     });
   } catch (err: any) {
     console.error("Delete staking tier error:", err);
-    return res.status(500).json({ error: "Failed to delete staking tier" });
+    res.status(500).json({ error: "Failed to delete staking tier" });
   }
 };

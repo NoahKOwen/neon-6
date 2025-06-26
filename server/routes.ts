@@ -134,6 +134,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/withdrawal", (await import("./routes/withdrawal.routes")).default);
   
   app.use("/api/achievements", achievementsRoutes);
+  app.use("/api/staking", stakingRoutes);
+  app.use("/api", stakingRoutes); // For direct API endpoints like /api/stakes, /api/stake
   app.use("/api", stakingTiersRoutes);
 
   const httpServer = createServer(app);

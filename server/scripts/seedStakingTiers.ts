@@ -92,6 +92,7 @@ export async function seedStakingTiers() {
     // Insert new tiers
     for (const tier of tierData) {
       await db.insert(stakingTiers).values(tier);
+
       console.log(`✅ Created tier: ${tier.name}`);
     }
     
