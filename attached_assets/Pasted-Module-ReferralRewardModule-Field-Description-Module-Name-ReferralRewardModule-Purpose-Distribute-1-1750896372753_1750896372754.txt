@@ -1,0 +1,94 @@
+Module: ReferralRewardModule
+Field	Description
+Module Name	ReferralRewardModule
+Purpose	Distribute 10% referral bonus (as XNRT) when a user makes their first deposit. Bonus is split across 3 levels. Missing uplines → reward goes to company.
+
+🧑‍⚖️ Required Roles
+user: Can refer, view rewards
+
+admin: Manage config, view reward logs
+
+🔗 API Endpoints
+http
+Copy
+Edit
+GET    /referral/rewards/me              # My earned rewards
+GET    /admin/referral/rewards           # Admin view
+POST   /referral/process/:depositId      # Trigger reward calculation (internal or cron)
+🗃️ Database Schema
+referral_rewards
+ts
+Copy
+Edit
+{
+  id: UUID,
+  refereeId: UUID,        // the depositor
+  level1Id: UUID | null,
+  level2Id: UUID | null,
+  level3Id: UUID | null,
+  depositId: UUID,
+  level1Reward: FLOAT,    // 6% of deposit
+  level2Reward: FLOAT,    // 3%
+  level3Reward: FLOAT,    // 1%
+  companyCatch: FLOAT,    // if any level missing
+  rewardInXnrt: FLOAT,    // total credited
+  createdAt: TIMESTAMP
+}
+🔧 Business Logic Rules
+Rule	Description
+🧮 Total Bonus Pool	10% of first deposit amount
+🔁 Split	Level 1 = 6%, Level 2 = 3%, Level 3 = 1%
+🎯 Condition	First deposit only (check deposits.isFirstDeposit)
+💱 Conversion	Bonus in XNRT → 1 USDT = 100 XNRT
+🏢 Company Catch	Missing uplines → that % sent to company wallet
+🪙 Balance Update	Each upline's wallet balance credited automatically
+
+⚛️ Frontend UI
+👤 User Side
+Referral Dashboard:
+
+Referral code + share
+
+Total rewards by level
+
+List of referred users + earnings
+
+Invite Link Modal
+
+🧑‍💻 Admin Side
+Table of all reward distributions
+
+Filter by date, deposit, or level
+
+🧪 Optional Enhancements
+Feature	Benefit
+📤 Email or Toast	Notify referrers on earnings
+🧮 Leaderboard	Show top 10 referrers
+⚙️ Admin Config	In future, allow admin to edit reward %s
+
+🔐 RBAC
+Endpoint	Guard
+/referral/rewards/me	authenticateToken, role: user
+/admin/referral/rewards	authenticateToken, role: admin
+/referral/process/:depositId	requirePermission('system') or called internally
+
+📦 Module Export Metadata
+ts
+Copy
+Edit
+export const ReferralRewardModule = {
+  routes: [
+    '/referral/rewards/me',
+    '/admin/referral/rewards',
+    '/referral/process/:depositId'
+  ],
+  permissions: ['user', 'admin'],
+  dbTables: ['referral_rewards'],
+  frontendScreens: ['ReferralDashboard', 'ReferralHistory', 'AdminReferralView'],
+  triggers: ['onFirstDepositApproval'],
+  config: {
+    bonusPercent: 10,
+    levelSplit: [6, 3, 1],
+    conversionRate: '1 USDT = 100 XNRT',
+  },
+}
