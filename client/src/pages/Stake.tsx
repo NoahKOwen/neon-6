@@ -14,13 +14,17 @@ import {
   Sparkles,
 } from "lucide-react";
 
-interface StakingTier {
-  id: number;
+interface StakingPlan {
+  id: string;
+  tier: string;
   name: string;
-  minAmount: number;
-  maxAmount: number;
   durationDays: number;
-  roiPercent: number;
+  dailyRate: number;
+  minXNRT: number;
+  maxXNRT: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 interface Stake {
@@ -34,8 +38,10 @@ interface Stake {
   claimStatus: string;
 }
 
-const calculateROI = (amount: number, roiPercent: number) => {
-  const earnings = (amount * roiPercent) / 100;
+// Calculate ROI using daily rate and duration
+const calculateROI = (amount: number, dailyRate: number, days: number) => {
+  const dailyEarning = (amount / 10000) * dailyRate;
+  const earnings = dailyEarning * days;
   return {
     earnings,
     total: amount + earnings,
@@ -43,16 +49,16 @@ const calculateROI = (amount: number, roiPercent: number) => {
 };
 
 const StakePage: React.FC = () => {
-  const [tiers, setTiers] = useState<StakingTier[]>([]);
+  const [plans, setPlans] = useState<StakingPlan[]>([]);
   const [stakes, setStakes] = useState<Stake[]>([]);
-  const [tierId, setTierId] = useState<number | null>(null);
+  const [planId, setPlanId] = useState<string | null>(null);
   const [amount, setAmount] = useState<number>(0);
   const [message, setMessage] = useState<string>("");
 
   const fetchData = async () => {
-    const tiersRes = await API.get("/staking/plans");
+    const plansRes = await API.get("/staking/plans");
     const stakeRes = await API.get("/staking");
-    setTiers(tiersRes.data);
+    setPlans(plansRes.data);
     setStakes(stakeRes.data);
   };
 
@@ -60,19 +66,19 @@ const StakePage: React.FC = () => {
     fetchData();
   }, []);
 
-  const selectedTier = tiers.find((t) => t.id === tierId);
-  const roi = selectedTier
-    ? calculateROI(amount, selectedTier.roiPercent)
+  const selectedPlan = plans.find((p) => p.id === planId);
+  const roi = selectedPlan
+    ? calculateROI(amount, selectedPlan.dailyRate, selectedPlan.durationDays)
     : null;
 
   const handleStake = async () => {
-    if (!tierId || !amount) return;
+    if (!planId || !amount) return;
     try {
-      const res = await API.post("/staking", { tierId, amount });
+      const res = await API.post("/staking/positions", { planId, amount });
       setMessage(res.data.message);
       fetchData();
       setAmount(0);
-      setTierId(null);
+      setPlanId(null);
     } catch (err: any) {
       setMessage(err.response?.data?.message || "❌ Error staking");
     }
@@ -98,31 +104,36 @@ const StakePage: React.FC = () => {
 
         <TabsContent value="stake">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {tiers.map((tier) => (
-              <Card
-                key={tier.id}
-                onClick={() => setTierId(tier.id)}
-                className={`cursor-pointer ${tierId === tier.id ? "ring-2 ring-blue-500" : ""}`}
-              >
-                <CardHeader>
-                  <CardTitle>{tier.name}</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2 text-sm text-gray-600">
-                  <p>
-                    <DollarSign className="inline w-4 h-4" /> {tier.minAmount} -{" "}
-                    {tier.maxAmount} XNRT
-                  </p>
-                  <p>
-                    <Clock className="inline w-4 h-4" /> {tier.durationDays}{" "}
-                    days
-                  </p>
-                  <p>
-                    <TrendingUp className="inline w-4 h-4" /> {tier.roiPercent}%
-                    ROI
-                  </p>
-                </CardContent>
-              </Card>
-            ))}
+            {plans.map((plan) => {
+              // Calculate ROI percentage for display
+              const roiPercent = ((plan.dailyRate * plan.durationDays) / 100).toFixed(2);
+              
+              return (
+                <Card
+                  key={plan.id}
+                  onClick={() => setPlanId(plan.id)}
+                  className={`cursor-pointer ${planId === plan.id ? "ring-2 ring-blue-500" : ""}`}
+                >
+                  <CardHeader>
+                    <CardTitle>{plan.name}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-2 text-sm text-gray-600">
+                    <p>
+                      <DollarSign className="inline w-4 h-4" /> {plan.minXNRT.toLocaleString()} -{" "}
+                      {plan.maxXNRT.toLocaleString()} XNRT
+                    </p>
+                    <p>
+                      <Clock className="inline w-4 h-4" /> {plan.durationDays}{" "}
+                      days
+                    </p>
+                    <p>
+                      <TrendingUp className="inline w-4 h-4" /> {roiPercent}%
+                      ROI
+                    </p>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
 
           <div className="mt-6">
@@ -145,7 +156,7 @@ const StakePage: React.FC = () => {
                     {roi.total.toFixed(2)} XNRT
                   </div>
                 )}
-                <Button onClick={handleStake} disabled={!tierId || !amount}>
+                <Button onClick={handleStake} disabled={!planId || !amount}>
                   <Sparkles className="inline w-4 h-4 mr-1" />
                   Stake
                 </Button>
@@ -158,7 +169,6 @@ const StakePage: React.FC = () => {
         <TabsContent value="active">
           <div className="space-y-4">
             {stakes.map((stake) => {
-              const stakeROI = calculateROI(stake.amount, stake.roiPercent);
               const isMature =
                 new Date(stake.endDate) <= new Date() &&
                 stake.status === "active" &&
@@ -167,15 +177,11 @@ const StakePage: React.FC = () => {
               return (
                 <Card key={stake.id}>
                   <CardContent className="py-4 space-y-1 text-sm text-gray-700">
-                    <p>{stake.tierName}</p>
-                    <p>Amount: {stake.amount} XNRT</p>
-                    <p>
-                      ROI: {stake.roiPercent}% = {stakeROI.earnings.toFixed(2)}{" "}
-                      XNRT
-                    </p>
+                    <p>{stake.tierName || 'Unknown Tier'}</p>
+                    <p>Amount: {stake.amount.toLocaleString()} XNRT</p>
                     <p>Ends: {new Date(stake.endDate).toLocaleDateString()}</p>
                     <p>
-                      Status: {stake.status} | Claim: {stake.claimStatus}
+                      Status: <Badge>{stake.status}</Badge> | Claim: <Badge>{stake.claimStatus}</Badge>
                     </p>
                     {isMature && (
                       <Button
