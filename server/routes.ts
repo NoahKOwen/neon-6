@@ -10,6 +10,8 @@ import roleManagementRoutes from "./routes/roleManagement";
 import userRoutes from "./routes/user.routes";
 import * as stakingController from "./controllers/staking.controller";
 import referralRoutes from "./routes/referral.routes";
+import adminUserRoutes from "./routes/adminUser.routes";
+import adminStatsRoutes from "./routes/adminStats.routes";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Core API routes
