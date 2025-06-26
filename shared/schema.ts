@@ -83,7 +83,7 @@ export const referralConfig = pgTable("referral_config", {
   id: serial("id").primaryKey(),
   bonusPercent: decimal("bonus_percent", { precision: 5, scale: 2 }).default("10.00"),
   level1Percent: decimal("level1_percent", { precision: 5, scale: 2 }).default("6.00"),
-  level2Percent: decimal("level2_percent", { precision: 5, scale, 2 }).default("3.00"),
+  level2Percent: decimal("level2_percent", { precision: 5, scale: 2 }).default("3.00"),
   level3Percent: decimal("level3_percent", { precision: 5, scale: 2 }).default("1.00"),
   conversionRate: integer("conversion_rate").default(100), // 1 USDT = 100 XNRT
   updatedAt: timestamp("updated_at").defaultNow(),
