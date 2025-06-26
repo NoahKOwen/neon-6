@@ -36,6 +36,7 @@ export const deposits = pgTable("deposits", {
   txHash: text("tx_hash").notNull(),
   amountUSDT: integer("amount_usdt").notNull(),
   xnrtCredited: integer("xnrt_credited").default(0),
+  isFirstDeposit: boolean("is_first_deposit").default(false),
   status: text("status").notNull().default("pending"), // pending | approved | rejected
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -71,9 +72,21 @@ export const referralRewards = pgTable("referral_rewards", {
   id: serial("id").primaryKey(),
   refereeId: integer("referee_id").references(() => users.id),
   referrerId: integer("referrer_id").references(() => users.id),
+  depositId: integer("deposit_id").references(() => deposits.id),
   level: integer("level"),
   rewardAmount: integer("reward_amount"),
+  rewardInXnrt: integer("reward_in_xnrt"),
   createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const referralConfig = pgTable("referral_config", {
+  id: serial("id").primaryKey(),
+  bonusPercent: decimal("bonus_percent", { precision: 5, scale: 2 }).default("10.00"),
+  level1Percent: decimal("level1_percent", { precision: 5, scale: 2 }).default("6.00"),
+  level2Percent: decimal("level2_percent", { precision: 5, scale, 2 }).default("3.00"),
+  level3Percent: decimal("level3_percent", { precision: 5, scale: 2 }).default("1.00"),
+  conversionRate: integer("conversion_rate").default(100), // 1 USDT = 100 XNRT
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const withdrawals = pgTable("withdrawals", {
@@ -208,8 +221,16 @@ export const referralRewardsRelations = relations(
       references: [users.id],
       relationName: "referrer",
     }),
+    deposit: one(deposits, {
+      fields: [referralRewards.depositId],
+      references: [deposits.id],
+    }),
   }),
 );
+
+export const referralConfigRelations = relations(referralConfig, ({ many }) => ({
+  // No direct relations needed for config table
+}));
 
 export const withdrawalsRelations = relations(withdrawals, ({ one }) => ({
   user: one(users, { fields: [withdrawals.userId], references: [users.id] }),
@@ -310,6 +331,7 @@ export type XnrtWallet = typeof xnrtWallets.$inferSelect;
 export type StakingTier = typeof stakingTiers.$inferSelect;
 export type Stake = typeof stakes.$inferSelect;
 export type ReferralReward = typeof referralRewards.$inferSelect;
+export type ReferralConfig = typeof referralConfig.$inferSelect;
 export type Withdrawal = typeof withdrawals.$inferSelect;
 export type MiningSession = typeof miningSessions.$inferSelect;
 export type KycSubmission = typeof kycSubmissions.$inferSelect;

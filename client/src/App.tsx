@@ -21,6 +21,9 @@ import Analytics from "./pages/Analytics";
 import AdminTiers from "./pages/AdminTiers";
 import AdminUsers from "./pages/AdminUsers";
 import NotFound from "./pages/not-found";
+import Referrals from "./pages/Referrals";
+import AdminReferrals from "./pages/AdminReferrals";
+import AdminDeposits from "./pages/AdminDeposits";
 
 function App() {
   return (
@@ -76,6 +79,17 @@ function App() {
                   <AdminUsers />
                 </RoleGuard>
               } />
+              <Route path="/admin/deposits" element={
+                <RoleGuard requiredPermission="MANAGE_DEPOSITS">
+                  <AdminDeposits />
+                </RoleGuard>
+              } />
+              <Route path="/admin/referrals" element={
+                <RoleGuard requiredPermission="MANAGE_REFERRALS">
+                  <AdminReferrals />
+                </RoleGuard>
+              } />
+              <Route path="/referrals" element={<Referrals />} />
 
               {/* 404 Page */}
               <Route path="*" element={<NotFound />} />

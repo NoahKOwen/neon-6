@@ -58,12 +58,12 @@ const AdminNavigation = () => {
             <Shield className="h-6 w-6 text-blue-600" />
             <span className="text-xl font-bold text-gray-900">Admin Portal</span>
           </div>
-          
+
           <div className="flex space-x-1">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = location.pathname === item.href;
-              
+
               return (
                 <Link
                   key={item.href}
@@ -88,3 +88,4 @@ const AdminNavigation = () => {
 };
 
 export default AdminNavigation;
+```

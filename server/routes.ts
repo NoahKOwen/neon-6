@@ -9,6 +9,7 @@ import checkinRoutes from "./routes/checkin";
 import roleManagementRoutes from "./routes/roleManagement";
 import userRoutes from "./routes/user.routes";
 import * as stakingController from "./controllers/staking.controller";
+import referralRoutes from "./routes/referral.routes";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Core API routes
@@ -121,6 +122,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Internal server error" });
     }
   });
+  app.use("/api/user", userRoutes);
+  app.use("/api/admin", adminUserRoutes);
+  app.use("/api/admin", adminStatsRoutes);
+  app.use("/api/referral", referralRoutes);
 
   const httpServer = createServer(app);
   return httpServer;
