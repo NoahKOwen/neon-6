@@ -1,66 +1,67 @@
 import { db } from "../db";
-import { stakes, stakingTiers, users, xnrtWallets } from "../../shared/schema";
-import { eq, and, lte, sql } from "drizzle-orm";
+import { stakes, stakingTiers, xnrtWallets } from "../../shared/schema";
+import { eq, and, lte } from "drizzle-orm";
 
-export async function stakingMaturityChecker() {
-  console.log("Running staking maturity checker...");
-  
+const stakingMaturityChecker = async () => {
+  console.log("🔍 Checking for matured stakes...");
+
   try {
-    // Get all mature stakes (endDate <= now) that are not yet processed
-    const matureStakes = await db
+    const now = new Date();
+
+    // Find all active stakes that have reached maturity
+    const maturedStakes = await db
       .select({
-        stakeId: stakes.id,
+        id: stakes.id,
         userId: stakes.userId,
         amount: stakes.amount,
-        startDate: stakes.startDate,
-        endDate: stakes.endDate,
         tierId: stakes.tierId,
+        endDate: stakes.endDate,
         roiPercent: stakingTiers.roiPercent,
-        tierName: stakingTiers.name,
       })
       .from(stakes)
       .innerJoin(stakingTiers, eq(stakes.tierId, stakingTiers.id))
       .where(
         and(
-          lte(stakes.endDate, new Date()),
-          // Only process active stakes
-          eq(stakes.status, 'active')
+          eq(stakes.status, "active"),
+          lte(stakes.endDate, now)
         )
       );
 
-    console.log(`Found ${matureStakes.length} mature stakes to process`);
+    console.log(`📊 Found ${maturedStakes.length} matured stakes`);
 
-    if (matureStakes.length === 0) {
-      console.log("No mature stakes found");
+    if (maturedStakes.length === 0) {
+      console.log("✅ No matured stakes to process");
       return;
     }
 
-    let processedCount = 0;
-    
-    for (const stake of matureStakes) {
+    // Process each matured stake
+    for (const stake of maturedStakes) {
       try {
-        // Only mark stake as matured, don't credit ROI yet
-        await db
-          .update(stakes)
-          .set({
-            status: 'matured',
-            claimStatus: 'pending',
-          })
-          .where(eq(stakes.id, stake.stakeId));
+        console.log(`💰 Processing stake ${stake.id}: ${stake.amount} XNRT matured`);
 
-        console.log(`✓ Stake ${stake.stakeId} marked as matured and ready for claim`);
-        processedCount++;
-      } catch (error) {
-        console.error(`Error processing stake ${stake.stakeId}:`, error);
+        await db.transaction(async (tx) => {
+          // Update stake status to matured and set claim status to available
+          await tx
+            .update(stakes)
+            .set({ 
+              status: "matured",
+              claimStatus: "available"
+            })
+            .where(eq(stakes.id, stake.id));
+
+          console.log(`✅ Updated stake ${stake.id} status to matured`);
+        });
+
+      } catch (stakeError) {
+        console.error(`❌ Error processing stake ${stake.id}:`, stakeError);
       }
     }
 
-    console.log(`Staking maturity checker completed: ${processedCount}/${matureStakes.length} stakes processed`);
-    
-  } catch (error) {
-    console.error("Error in staking maturity checker:", error);
-  }
-}
+    console.log("🎉 Stake maturity check completed successfully");
 
-// Export for cron scheduler
+  } catch (error) {
+    console.error("❌ Error in staking maturity checker:", error);
+  }
+};
+
 export default stakingMaturityChecker;

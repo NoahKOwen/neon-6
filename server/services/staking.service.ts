@@ -38,6 +38,45 @@ export const createStake = async (
   return result;
 };
 
+export const getUserStakes = async (userId: number) => {
+  const userStakes = await db
+    .select({
+      id: stakes.id,
+      amount: stakes.amount,
+      startDate: stakes.startDate,
+      endDate: stakes.endDate,
+      status: stakes.status,
+      claimStatus: stakes.claimStatus,
+      tierId: stakes.tierId,
+      tierName: stakingTiers.name,
+      roiPercent: stakingTiers.roiPercent,
+      durationDays: stakingTiers.durationDays,
+    })
+    .from(stakes)
+    .innerJoin(stakingTiers, eq(stakes.tierId, stakingTiers.id))
+    .where(eq(stakes.userId, userId))
+    .orderBy(stakes.startDate);
+
+  // Update status based on current date
+  const now = new Date();
+  const updatedStakes = userStakes.map(stake => {
+    const endDate = new Date(stake.endDate);
+    let currentStatus = stake.status;
+    
+    if (now >= endDate && stake.status === "active") {
+      currentStatus = "matured";
+    }
+    
+    return {
+      ...stake,
+      status: currentStatus,
+      claimStatus: currentStatus === "matured" && stake.claimStatus !== "claimed" ? "available" : stake.claimStatus
+    };
+  });
+
+  return updatedStakes;
+};
+
 export const claimStakeReward = async (stakeId: number, userId: number) => {
   const stakeData = await db
     .select({
@@ -58,7 +97,11 @@ export const claimStakeReward = async (stakeId: number, userId: number) => {
 
   const stake = stakeData[0];
   if (stake.userId !== userId) throw new Error("Unauthorized");
-  if (stake.status !== "matured") throw new Error("Not matured yet");
+  
+  const now = new Date();
+  const endDate = new Date(stake.endDate);
+  
+  if (now < endDate) throw new Error("Stake not matured yet");
   if (stake.claimStatus === "claimed") throw new Error("Already claimed");
 
   const roi = Math.floor((stake.amount * stake.roiPercent) / 100);
@@ -67,7 +110,10 @@ export const claimStakeReward = async (stakeId: number, userId: number) => {
   await db.transaction(async (tx) => {
     await tx
       .update(stakes)
-      .set({ claimStatus: "claimed" })
+      .set({ 
+        claimStatus: "claimed",
+        status: "completed"
+      })
       .where(eq(stakes.id, stakeId));
 
     const wallet = await tx

@@ -60,7 +60,7 @@ const StakePage: React.FC = () => {
     queryKey: ["/api/stakes"],
     queryFn: async () => {
       const response = await api.get("/api/stakes");
-      return response.data;
+      return Array.isArray(response.data) ? response.data : [];
     },
   });
 
@@ -304,25 +304,27 @@ const StakePage: React.FC = () => {
               </Card>
             ) : (
               <div className="grid gap-6">
-                {stakes.map((stake: Stake) => (
+                {stakes.map((stake: any) => (
                   <Card key={stake.id} className="border-0 shadow-lg">
                     <CardHeader>
                       <div className="flex justify-between items-start">
                         <div>
                           <CardTitle className="text-xl text-gray-900">
-                            {stake.tierName}
+                            {stake.tierName || "Staking Position"}
                           </CardTitle>
                           <p className="text-gray-600 mt-1">
-                            {stake.amount.toLocaleString()} XNRT • {stake.roiPercent}% ROI
+                            {stake.amount?.toLocaleString() || 0} XNRT • {stake.roiPercent || 0}% ROI
                           </p>
                         </div>
                         <div className="text-right">
                           <Badge
                             variant={
                               stake.status === "active" ? "default" :
+                              stake.status === "matured" ? "secondary" :
                               stake.status === "completed" ? "outline" : "secondary"
                             }
                             className={
+                              stake.status === "matured" ? "bg-yellow-100 text-yellow-700" :
                               stake.status === "completed" ? "bg-green-100 text-green-700" : ""
                             }
                           >
@@ -339,7 +341,7 @@ const StakePage: React.FC = () => {
                         <div>
                           <p className="text-sm text-gray-600">Expected Profit</p>
                           <p className="text-lg font-semibold text-green-600">
-                            +{((stake.amount * stake.roiPercent) / 100).toLocaleString()} XNRT
+                            +{((stake.amount * (stake.roiPercent || 0)) / 100).toLocaleString()} XNRT
                           </p>
                         </div>
                         {stake.claimStatus === "available" && (

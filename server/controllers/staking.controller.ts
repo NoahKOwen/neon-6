@@ -40,19 +40,7 @@ export const getUserStakes = async (req: Request, res: Response) => {
   try {
     const userId = (req as any).user?.userId;
 
-    const userStakes = await db
-      .select({
-        id: stakes.id,
-        amount: stakes.amount,
-        startDate: stakes.startDate,
-        endDate: stakes.endDate,
-        status: stakes.status,
-        claimStatus: stakes.claimStatus,
-        tierId: stakes.tierId,
-      })
-      .from(stakes)
-      .where(eq(stakes.userId, userId));
-
+    const userStakes = await StakingService.getUserStakes(userId);
     return res.json(userStakes);
   } catch (err) {
     return res.status(500).json({ error: "Failed to fetch user stakes" });

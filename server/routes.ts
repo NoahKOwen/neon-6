@@ -15,6 +15,8 @@ import adminStatsRoutes from "./routes/adminStats.routes";
 import adminMiningRoutes from "./routes/adminMining";
 import depositRoutesNew from "./routes/deposit.routes"; // Corrected import
 import achievementsRoutes from "./routes/achievements.routes";
+import stakingRoutes from "./routes/staking.routes";
+import stakingTiersRoutes from "./routes/staking-tiers";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Core API routes
@@ -136,7 +138,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/admin", adminMiningRoutes);
   app.use("/api/deposit", depositRoutesNew); // Corrected usage
   app.use("/api/withdrawal", (await import("./routes/withdrawal.routes")).default);
-  app.use("/api/staking", (await import("./routes/stakingPlan.routes")).default);
+  app.use("/api/staking", stakingRoutes);
+  app.use("/api", stakingRoutes); // For direct API endpoints like /api/stakes, /api/stake
   app.use("/api/achievements", achievementsRoutes);
 
   const httpServer = createServer(app);
