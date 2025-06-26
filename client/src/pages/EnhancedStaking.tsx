@@ -1,93 +1,381 @@
+import React, { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
+import StakingTierCard from "@/components/StakingTierCard";
+import {
+  DollarSign,
+  Clock,
+  Zap,
+  TrendingUp,
+  Target,
+  Sparkles,
+  Star,
+  Crown,
+  Gem,
+} from "lucide-react";
+import api from "../api";
 
-import React, { useState } from 'react';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { Sparkles, Target, TrendingUp } from 'lucide-react';
-import { useStakingPlans } from '../hooks/useStakingPlans';
-import { useQuery } from '@tanstack/react-query';
-import { walletService } from '../services/walletService';
-import { StakingPlan } from '../services/stakingPlanService';
-import PlanCard from '../components/PlanCard';
-import StakingForm from '../components/StakingForm';
-import MyStakes from '../components/MyStakes';
+interface StakingTier {
+  id: number;
+  name: string;
+  durationDays: number;
+  roiPercent: number;
+  minAmount: number;
+  maxAmount: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
+interface Stake {
+  id: number;
+  amount: number;
+  startDate: string;
+  endDate: string;
+  tierName: string;
+  roiPercent: number;
+  status: string;
+  claimStatus: string;
+}
 
 const EnhancedStaking: React.FC = () => {
-  const [selectedPlan, setSelectedPlan] = useState<StakingPlan | null>(null);
-  
-  const { data: plans = [], isLoading: plansLoading } = useStakingPlans();
-  const { data: walletData } = useQuery({
-    queryKey: ['wallet'],
-    queryFn: walletService.getWallet,
+  const [selectedTier, setSelectedTier] = useState<StakingTier | null>(null);
+  const [amount, setAmount] = useState<string>("");
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Fetch staking tiers
+  const { data: tiers = [], isLoading: tiersLoading } = useQuery({
+    queryKey: ["/api/staking-tiers"],
+    queryFn: async () => {
+      const response = await api.get("/api/staking-tiers");
+      return Array.isArray(response.data) ? response.data : [];
+    },
   });
 
-  const userBalance = walletData?.balance || 0;
+  // Fetch user stakes
+  const { data: stakes = [], isLoading: stakesLoading } = useQuery({
+    queryKey: ["/api/stakes"],
+    queryFn: async () => {
+      const response = await api.get("/api/stakes");
+      return Array.isArray(response.data) ? response.data : [];
+    },
+  });
 
-  const handlePlanSelect = (plan: StakingPlan) => {
-    setSelectedPlan(plan);
+  // Create stake mutation
+  const createStakeMutation = useMutation({
+    mutationFn: async (data: { tierId: number; amount: number }) => {
+      const response = await api.post("/api/stake", data);
+      return response.data;
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Stake created successfully!",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/stakes"] });
+      setAmount("");
+      setSelectedTier(null);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.response?.data?.error || "Failed to create stake",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Claim stake mutation
+  const claimStakeMutation = useMutation({
+    mutationFn: async (stakeId: number) => {
+      const response = await api.post(`/api/stake/claim/${stakeId}`);
+      return response.data;
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Stake claimed successfully!",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/stakes"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.response?.data?.error || "Failed to claim stake",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleStake = () => {
+    if (!selectedTier || !amount) {
+      toast({
+        title: "Error",
+        description: "Please select a tier and enter an amount",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const stakeAmount = parseFloat(amount);
+    if (stakeAmount < selectedTier.minAmount || stakeAmount > selectedTier.maxAmount) {
+      toast({
+        title: "Error",
+        description: `Amount must be between ${selectedTier.minAmount.toLocaleString()} and ${selectedTier.maxAmount.toLocaleString()} XNRT`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    createStakeMutation.mutate({
+      tierId: selectedTier.id,
+      amount: stakeAmount,
+    });
   };
 
-  const handleStakingSuccess = () => {
-    setSelectedPlan(null);
+  const handleClaim = (stakeId: number) => {
+    claimStakeMutation.mutate(stakeId);
   };
 
-  if (plansLoading) {
-    return (
-      <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-      </div>
-    );
-  }
+  const calculatePreview = () => {
+    if (!selectedTier || !amount) return null;
+    
+    const stakeAmount = parseFloat(amount);
+    if (isNaN(stakeAmount)) return null;
+
+    const profit = (stakeAmount * Number(selectedTier.roiPercent)) / 100;
+    const total = stakeAmount + profit;
+
+    return {
+      profit,
+      total,
+    };
+  };
+
+  const preview = calculatePreview();
 
   return (
-    <div className="page-container py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="page-header">
-          <h1 className="page-title">
-            <Sparkles className="inline-block w-10 h-10 mr-3" />
-            Enhanced Staking Platform
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 relative overflow-hidden">
+      {/* Background Effects */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-blue-900/20 via-transparent to-transparent" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-900/20 via-transparent to-transparent" />
+      
+      {/* Animated grid background */}
+      <div className="absolute inset-0 opacity-10">
+        <div 
+          className="absolute inset-0"
+          style={{
+            backgroundImage: `
+              linear-gradient(rgba(59, 130, 246, 0.1) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(59, 130, 246, 0.1) 1px, transparent 1px)
+            `,
+            backgroundSize: '60px 60px'
+          }}
+        />
+      </div>
+
+      <div className="relative z-10 container mx-auto px-6 py-8">
+        {/* Header Section */}
+        <div className="text-center mb-12">
+          <div className="flex items-center justify-center gap-2 mb-4">
+            <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse" />
+            <div className="h-px w-8 bg-gradient-to-r from-transparent via-blue-400 to-transparent" />
+            <Sparkles className="h-5 w-5 text-purple-400 animate-pulse" />
+            <div className="h-px w-8 bg-gradient-to-r from-transparent via-purple-400 to-transparent" />
+            <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse" />
+          </div>
+          
+          <h1 className="text-5xl font-bold mb-6 bg-gradient-to-r from-blue-400 via-purple-500 to-pink-500 bg-clip-text text-transparent">
+            Decentralized Staking
           </h1>
-          <p className="page-subtitle">
-            Lock your XNRT tokens in flexible plans and earn daily rewards. Choose from our tier-based plans with competitive rates.
+          
+          <p className="text-xl text-slate-300 max-w-4xl mx-auto leading-relaxed">
+            Enter the future of{" "}
+            <span className="text-blue-400 font-semibold">decentralized staking</span>. 
+            Lock your XNRT tokens (100 USDT = 10,000 XNRT) in our{" "}
+            <span className="text-purple-400 font-semibold">quantum-secured vaults</span>{" "}
+            and earn rewards through our advanced yield optimization protocols.
           </p>
         </div>
 
-        <Tabs defaultValue="stake" className="space-y-8">
-          <TabsList className="grid w-full max-w-md mx-auto grid-cols-2">
-            <TabsTrigger value="stake" className="flex items-center gap-2">
-              <Target className="w-4 h-4" />
+        {/* Main Content */}
+        <Tabs defaultValue="stake" className="w-full">
+          <TabsList className="grid w-full grid-cols-2 mb-8 bg-slate-800/50 border-slate-700">
+            <TabsTrigger 
+              value="stake" 
+              className="flex items-center gap-2 data-[state=active]:bg-blue-600/20 data-[state=active]:text-blue-300"
+            >
+              <DollarSign className="h-4 w-4" />
               Stake Tokens
             </TabsTrigger>
-            <TabsTrigger value="positions" className="flex items-center gap-2">
-              <TrendingUp className="w-4 h-4" />
-              My Positions
+            <TabsTrigger 
+              value="active" 
+              className="flex items-center gap-2 data-[state=active]:bg-blue-600/20 data-[state=active]:text-blue-300"
+            >
+              <TrendingUp className="h-4 w-4" />
+              Active Stakes
             </TabsTrigger>
           </TabsList>
 
+          {/* Stake Tokens Tab */}
           <TabsContent value="stake" className="space-y-8">
-            {/* Staking Plans Grid */}
-            <div className="space-y-6">
-              <h2 className="text-2xl font-bold text-center">Choose Your Staking Plan</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {plans.map((plan) => (
-                  <PlanCard
-                    key={plan.id}
-                    plan={plan}
-                    isSelected={selectedPlan?.id === plan.id}
-                    onSelect={handlePlanSelect}
-                  />
-                ))}
-              </div>
+            {/* Staking Tiers Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {tiers.map((tier: StakingTier) => (
+                <StakingTierCard
+                  key={tier.id}
+                  tier={tier}
+                  isSelected={selectedTier?.id === tier.id}
+                  onSelect={setSelectedTier}
+                />
+              ))}
             </div>
 
             {/* Staking Form */}
-            <StakingForm
-              selectedPlan={selectedPlan}
-              userBalance={userBalance}
-              onSuccess={handleStakingSuccess}
-            />
+            {selectedTier && (
+              <Card className="bg-slate-900/50 backdrop-blur-xl border-slate-700/50">
+                <CardHeader>
+                  <CardTitle className="text-2xl text-white flex items-center gap-3">
+                    <div className="p-2 rounded-lg bg-blue-600/20 border border-blue-400/30">
+                      <Target className="h-5 w-5 text-blue-400" />
+                    </div>
+                    Stake in {selectedTier.name}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Amount Input */}
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-slate-300">
+                        Amount (XNRT)
+                      </label>
+                      <Input
+                        type="number"
+                        value={amount}
+                        onChange={(e) => setAmount(e.target.value)}
+                        placeholder={`Min: ${selectedTier.minAmount.toLocaleString()}`}
+                        className="bg-slate-800/50 border-slate-600 text-white"
+                      />
+                      <p className="text-xs text-slate-400">
+                        Range: {selectedTier.minAmount.toLocaleString()} - {selectedTier.maxAmount.toLocaleString()} XNRT
+                      </p>
+                    </div>
+
+                    {/* Preview */}
+                    {preview && (
+                      <div className="space-y-4">
+                        <h4 className="text-sm font-medium text-slate-300">Preview</h4>
+                        <div className="space-y-2 p-4 rounded-lg bg-slate-800/30 border border-slate-700">
+                          <div className="flex justify-between text-sm">
+                            <span className="text-slate-400">Stake Amount:</span>
+                            <span className="text-white">{parseFloat(amount).toLocaleString()} XNRT</span>
+                          </div>
+                          <div className="flex justify-between text-sm">
+                            <span className="text-slate-400">Profit:</span>
+                            <span className="text-green-400">+{preview.profit.toLocaleString()} XNRT</span>
+                          </div>
+                          <div className="flex justify-between text-sm font-semibold pt-2 border-t border-slate-700">
+                            <span className="text-slate-300">Total Return:</span>
+                            <span className="text-blue-400">{preview.total.toLocaleString()} XNRT</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <Button 
+                    onClick={handleStake}
+                    disabled={createStakeMutation.isPending || !amount}
+                    className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white"
+                  >
+                    {createStakeMutation.isPending ? (
+                      <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
+                        Creating Stake...
+                      </>
+                    ) : (
+                      <>
+                        <Zap className="h-4 w-4 mr-2" />
+                        Create Stake
+                      </>
+                    )}
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
           </TabsContent>
 
-          <TabsContent value="positions" className="space-y-6">
-            <MyStakes />
+          {/* Active Stakes Tab */}
+          <TabsContent value="active" className="space-y-6">
+            {stakes.length === 0 ? (
+              <Card className="bg-slate-900/50 backdrop-blur-xl border-slate-700/50">
+                <CardContent className="text-center py-12">
+                  <div className="w-16 h-16 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <TrendingUp className="h-8 w-8 text-slate-400" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-white mb-2">No Active Stakes</h3>
+                  <p className="text-slate-400">Start staking to see your positions here</p>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {stakes.map((stake: Stake) => (
+                  <Card key={stake.id} className="bg-slate-900/50 backdrop-blur-xl border-slate-700/50">
+                    <CardContent className="p-6">
+                      <div className="flex justify-between items-start mb-4">
+                        <div>
+                          <h3 className="text-lg font-semibold text-white">{stake.tierName}</h3>
+                          <p className="text-sm text-slate-400">
+                            {stake.amount.toLocaleString()} XNRT
+                          </p>
+                        </div>
+                        <Badge variant={stake.status === 'active' ? 'default' : 'secondary'}>
+                          {stake.status}
+                        </Badge>
+                      </div>
+                      
+                      <div className="space-y-2 mb-4">
+                        <div className="flex justify-between text-sm">
+                          <span className="text-slate-400">ROI:</span>
+                          <span className="text-green-400">{stake.roiPercent}%</span>
+                        </div>
+                        <div className="flex justify-between text-sm">
+                          <span className="text-slate-400">End Date:</span>
+                          <span className="text-white">
+                            {new Date(stake.endDate).toLocaleDateString()}
+                          </span>
+                        </div>
+                      </div>
+
+                      {stake.claimStatus === 'claimable' && (
+                        <Button 
+                          onClick={() => handleClaim(stake.id)}
+                          disabled={claimStakeMutation.isPending}
+                          className="w-full bg-green-600 hover:bg-green-700 text-white"
+                        >
+                          {claimStakeMutation.isPending ? (
+                            <>
+                              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
+                              Claiming...
+                            </>
+                          ) : (
+                            <>
+                              <Zap className="h-4 w-4 mr-2" />
+                              Claim Stake
+                            </>
+                          )}
+                        </Button>
+                      )}
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
           </TabsContent>
         </Tabs>
       </div>

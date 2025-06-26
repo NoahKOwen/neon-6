@@ -47,6 +47,7 @@ function App() {
               <Route path="/mining" element={<Mining />} />
               <Route path="/tasks" element={<Tasks />} />
               <Route path="/stake" element={<Stake />} />
+              <Route path="/enhanced-stake" element={<EnhancedStaking />} />
               <Route path="/wallet" element={<Wallet />} />
               <Route path="/deposit" element={<Deposit />} />
               <Route path="/rewards" element={<Rewards />} />
