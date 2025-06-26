@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -13,16 +14,19 @@ import {
   TrendingUp,
   Target,
   Sparkles,
+  Star,
+  Crown,
+  Gem,
 } from "lucide-react";
 import api from "../api";
 
 interface StakingTier {
   id: number;
   name: string;
-  duration_days: number;
-  roi_percent: number;
-  min_amount: number;
-  max_amount: number;
+  durationDays: number;
+  roiPercent: number;
+  minAmount: number;
+  maxAmount: number;
   created_at?: string;
   updated_at?: string;
 }
@@ -38,6 +42,60 @@ interface Stake {
   claimStatus: string;
 }
 
+const getTierIcon = (tierName: string) => {
+  const name = tierName.toLowerCase();
+  switch (name) {
+    case 'elite': return <Star className="h-5 w-5" />;
+    case 'master': return <Crown className="h-5 w-5" />;
+    case 'legend': return <Zap className="h-5 w-5" />;
+    case 'silver': return <Star className="h-5 w-5" />;
+    case 'gold': return <Crown className="h-5 w-5" />;
+    case 'platinum': return <Gem className="h-5 w-5" />;
+    case 'diamond': return <Gem className="h-5 w-5" />;
+    case 'emerald': return <Gem className="h-5 w-5" />;
+    case 'ruby': return <Gem className="h-5 w-5" />;
+    case 'sapphire': return <Gem className="h-5 w-5" />;
+    case 'mythic': return <Sparkles className="h-5 w-5" />;
+    default: return <Star className="h-5 w-5" />;
+  }
+};
+
+const getTierGradient = (index: number, tierName: string) => {
+  const name = tierName.toLowerCase();
+  switch (name) {
+    case 'elite': return "from-slate-900/90 via-blue-900/50 to-slate-900/90";
+    case 'master': return "from-slate-900/90 via-purple-900/50 to-slate-900/90";
+    case 'legend': return "from-slate-900/90 via-amber-900/50 to-slate-900/90";
+    case 'silver': return "from-slate-900/90 via-gray-700/50 to-slate-900/90";
+    case 'gold': return "from-slate-900/90 via-yellow-700/50 to-slate-900/90";
+    case 'platinum': return "from-slate-900/90 via-cyan-900/50 to-slate-900/90";
+    case 'diamond': return "from-slate-900/90 via-blue-900/50 to-slate-900/90";
+    case 'emerald': return "from-slate-900/90 via-emerald-900/50 to-slate-900/90";
+    case 'ruby': return "from-slate-900/90 via-red-900/50 to-slate-900/90";
+    case 'sapphire': return "from-slate-900/90 via-indigo-900/50 to-slate-900/90";
+    case 'mythic': return "from-slate-900/90 via-purple-900/30 via-pink-900/30 to-slate-900/90";
+    default: return "from-slate-900/90 via-gray-900/50 to-slate-900/90";
+  }
+};
+
+const getTierBorderColor = (tierName: string) => {
+  const name = tierName.toLowerCase();
+  switch (name) {
+    case 'elite': return "border-blue-400/50 bg-blue-500/20 text-blue-300";
+    case 'master': return "border-purple-400/50 bg-purple-500/20 text-purple-300";
+    case 'legend': return "border-amber-400/50 bg-amber-500/20 text-amber-300";
+    case 'silver': return "border-gray-400/50 bg-gray-500/20 text-gray-300";
+    case 'gold': return "border-yellow-400/50 bg-yellow-500/20 text-yellow-300";
+    case 'platinum': return "border-cyan-400/50 bg-cyan-500/20 text-cyan-300";
+    case 'diamond': return "border-blue-400/50 bg-blue-500/20 text-blue-300";
+    case 'emerald': return "border-emerald-400/50 bg-emerald-500/20 text-emerald-300";
+    case 'ruby': return "border-red-400/50 bg-red-500/20 text-red-300";
+    case 'sapphire': return "border-indigo-400/50 bg-indigo-500/20 text-indigo-300";
+    case 'mythic': return "border-pink-400/50 bg-pink-500/20 text-pink-300";
+    default: return "border-gray-400/50 bg-gray-500/20 text-gray-300";
+  }
+};
+
 const StakePage: React.FC = () => {
   const [selectedTier, setSelectedTier] = useState<StakingTier | null>(null);
   const [amount, setAmount] = useState<string>("");
@@ -50,7 +108,6 @@ const StakePage: React.FC = () => {
     queryFn: async () => {
       const response = await api.get("/api/staking-tiers");
       console.log("Staking tiers response:", response.data);
-      // Ensure we return an array
       return Array.isArray(response.data) ? response.data : [];
     },
   });
@@ -121,10 +178,10 @@ const StakePage: React.FC = () => {
     }
 
     const stakeAmount = parseFloat(amount);
-    if (stakeAmount < selectedTier.min_amount || stakeAmount > selectedTier.max_amount) {
+    if (stakeAmount < selectedTier.minAmount || stakeAmount > selectedTier.maxAmount) {
       toast({
         title: "Error",
-        description: `Amount must be between ${selectedTier.min_amount.toLocaleString()} and ${selectedTier.max_amount.toLocaleString()} XNRT`,
+        description: `Amount must be between ${selectedTier.minAmount.toLocaleString()} and ${selectedTier.maxAmount.toLocaleString()} XNRT`,
         variant: "destructive",
       });
       return;
@@ -146,7 +203,7 @@ const StakePage: React.FC = () => {
     const stakeAmount = parseFloat(amount);
     if (isNaN(stakeAmount)) return null;
 
-    const profit = (stakeAmount * selectedTier.roi_percent) / 100;
+    const profit = (stakeAmount * Number(selectedTier.roiPercent)) / 100;
     const total = stakeAmount + profit;
 
     return {
@@ -188,10 +245,10 @@ const StakePage: React.FC = () => {
           ></div>
         ))}
       </div>
+      
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="text-center mb-12 relative">
-          {/* Background Effects */}
           <div className="absolute inset-0 -z-10">
             <div className="absolute top-0 left-1/4 w-72 h-72 bg-purple-500/10 rounded-full blur-3xl animate-pulse"></div>
             <div className="absolute top-10 right-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl animate-pulse animation-delay-700"></div>
@@ -216,7 +273,7 @@ const StakePage: React.FC = () => {
             <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
               Enter the future of{" "}
               <span className="text-cyan-400 font-semibold">decentralized staking</span>. 
-              Lock your XNRT tokens in our{" "}
+              Lock your XNRT tokens (100 USDT = 10,000 XNRT) in our{" "}
               <span className="text-purple-400 font-semibold">quantum-secured vaults</span>{" "}
               and earn rewards through our advanced yield optimization protocols.
             </p>
@@ -238,7 +295,7 @@ const StakePage: React.FC = () => {
           {/* Stake Tokens Tab */}
           <TabsContent value="stake" className="space-y-8">
             {/* Staking Tiers Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {tiers.map((tier: StakingTier, index: number) => (
                 <div
                   key={tier.id}
@@ -252,13 +309,7 @@ const StakePage: React.FC = () => {
                   
                   {/* Main Card */}
                   <div
-                    className={`relative bg-gradient-to-br ${
-                      index % 3 === 0 
-                        ? "from-slate-900/90 via-purple-900/50 to-slate-900/90" 
-                        : index % 3 === 1 
-                        ? "from-slate-900/90 via-blue-900/50 to-slate-900/90"
-                        : "from-slate-900/90 via-emerald-900/50 to-slate-900/90"
-                    } backdrop-blur-xl border border-white/20 rounded-2xl p-6 h-full shadow-2xl hover:shadow-cyan-500/25 transition-all duration-500 ${
+                    className={`relative bg-gradient-to-br ${getTierGradient(index, tier.name)} backdrop-blur-xl border border-white/20 rounded-2xl p-6 h-full shadow-2xl hover:shadow-cyan-500/25 transition-all duration-500 ${
                       selectedTier?.id === tier.id 
                         ? "ring-2 ring-cyan-400/50 shadow-cyan-400/50" 
                         : ""
@@ -271,54 +322,21 @@ const StakePage: React.FC = () => {
                     <div className="relative z-10 mb-6">
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-3">
-                          <div className={`w-3 h-3 rounded-full animate-pulse ${
-                            index % 3 === 0 
-                              ? "bg-purple-400 shadow-lg shadow-purple-400/50" 
-                              : index % 3 === 1 
-                              ? "bg-cyan-400 shadow-lg shadow-cyan-400/50"
-                              : "bg-emerald-400 shadow-lg shadow-emerald-400/50"
-                          }`}></div>
-                          <h3 className="text-xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
+                          <div className={`p-2 rounded-lg ${getTierBorderColor(tier.name)}`}>
+                            {getTierIcon(tier.name)}
+                          </div>
+                          <h3 className="text-lg font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
                             {tier.name}
                           </h3>
                         </div>
                         
                         {/* ROI Badge with Neon Effect */}
-                        <div className={`relative px-3 py-1 rounded-full border ${
-                          index % 3 === 0 
-                            ? "border-purple-400/50 bg-purple-500/20 text-purple-300" 
-                            : index % 3 === 1 
-                            ? "border-cyan-400/50 bg-cyan-500/20 text-cyan-300"
-                            : "border-emerald-400/50 bg-emerald-500/20 text-emerald-300"
-                        } font-semibold text-sm backdrop-blur-sm`}>
+                        <div className={`relative px-3 py-1 rounded-full border ${getTierBorderColor(tier.name)} font-semibold text-xs backdrop-blur-sm`}>
                           <div className={`absolute inset-0 rounded-full blur-sm ${
-                            index % 3 === 0 
-                              ? "bg-purple-400/30" 
-                              : index % 3 === 1 
-                              ? "bg-cyan-400/30"
-                              : "bg-emerald-400/30"
+                            tier.name.toLowerCase() === 'mythic' ? 'bg-pink-400/30' : 'bg-cyan-400/30'
                           }`}></div>
-                          <span className="relative z-10">{tier.roi_percent.toFixed(2)}% ROI</span>
+                          <span className="relative z-10">{Number(tier.roiPercent).toFixed(2)}%</span>
                         </div>
-                      </div>
-
-                      {/* Tier Level Indicator */}
-                      <div className="flex items-center gap-2 mb-4">
-                        {[...Array(index + 1)].map((_, i) => (
-                          <div
-                            key={i}
-                            className={`w-2 h-8 rounded-full ${
-                              index % 3 === 0 
-                                ? "bg-gradient-to-t from-purple-600 to-purple-400" 
-                                : index % 3 === 1 
-                                ? "bg-gradient-to-t from-cyan-600 to-cyan-400"
-                                : "bg-gradient-to-t from-emerald-600 to-emerald-400"
-                            } shadow-lg`}
-                          ></div>
-                        ))}
-                        <span className="text-xs text-gray-400 ml-2 font-medium">
-                          TIER {index + 1}
-                        </span>
                       </div>
                     </div>
 
@@ -326,19 +344,13 @@ const StakePage: React.FC = () => {
                     <div className="relative z-10 space-y-4 mb-6">
                       {/* Amount Range */}
                       <div className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm">
-                        <div className={`p-2 rounded-lg ${
-                          index % 3 === 0 
-                            ? "bg-purple-500/20 text-purple-300" 
-                            : index % 3 === 1 
-                            ? "bg-cyan-500/20 text-cyan-300"
-                            : "bg-emerald-500/20 text-emerald-300"
-                        }`}>
+                        <div className={`p-2 rounded-lg ${getTierBorderColor(tier.name)}`}>
                           <DollarSign className="h-4 w-4" />
                         </div>
                         <div className="flex-1">
                           <div className="text-xs text-gray-400 font-medium">STAKE RANGE</div>
-                          <div className="text-white font-semibold">
-                            {tier.min_amount.toLocaleString()} - {tier.max_amount.toLocaleString()}
+                          <div className="text-white font-semibold text-sm">
+                            {tier.minAmount.toLocaleString()} - {tier.maxAmount.toLocaleString()}
                           </div>
                           <div className="text-xs text-gray-500">XNRT</div>
                         </div>
@@ -346,18 +358,12 @@ const StakePage: React.FC = () => {
 
                       {/* Duration */}
                       <div className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm">
-                        <div className={`p-2 rounded-lg ${
-                          index % 3 === 0 
-                            ? "bg-purple-500/20 text-purple-300" 
-                            : index % 3 === 1 
-                            ? "bg-cyan-500/20 text-cyan-300"
-                            : "bg-emerald-500/20 text-emerald-300"
-                        }`}>
+                        <div className={`p-2 rounded-lg ${getTierBorderColor(tier.name)}`}>
                           <Clock className="h-4 w-4" />
                         </div>
                         <div className="flex-1">
                           <div className="text-xs text-gray-400 font-medium">LOCK PERIOD</div>
-                          <div className="text-white font-semibold">{tier.duration_days} Days</div>
+                          <div className="text-white font-semibold text-sm">{tier.durationDays} Days</div>
                           <div className="text-xs text-gray-500">Duration</div>
                         </div>
                       </div>
@@ -367,19 +373,17 @@ const StakePage: React.FC = () => {
                     <div className="relative z-10 mb-4">
                       <div className="h-2 bg-gray-800 rounded-full overflow-hidden">
                         <div 
-                          className={`h-full rounded-full transition-all duration-1000 ${
-                            index % 3 === 0 
-                              ? "bg-gradient-to-r from-purple-600 to-purple-400" 
-                              : index % 3 === 1 
-                              ? "bg-gradient-to-r from-cyan-600 to-cyan-400"
-                              : "bg-gradient-to-r from-emerald-600 to-emerald-400"
+                          className={`h-full rounded-full transition-all duration-1000 bg-gradient-to-r ${
+                            tier.name.toLowerCase() === 'mythic' 
+                              ? 'from-pink-600 to-purple-400' 
+                              : 'from-cyan-600 to-cyan-400'
                           }`}
-                          style={{ width: `${30 + (index * 25)}%` }}
+                          style={{ width: `${Math.min(95, 20 + (Number(tier.roiPercent) / 10))}%` }}
                         ></div>
                       </div>
                       <div className="flex justify-between text-xs text-gray-500 mt-1">
-                        <span>Minimum Risk</span>
-                        <span>Maximum Yield</span>
+                        <span>Low Risk</span>
+                        <span>High Yield</span>
                       </div>
                     </div>
 
@@ -392,13 +396,6 @@ const StakePage: React.FC = () => {
                         </div>
                       </div>
                     )}
-
-                    {/* Hover Effect Particles */}
-                    <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none">
-                      <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-white rounded-full animate-ping"></div>
-                      <div className="absolute top-3/4 right-1/3 w-1 h-1 bg-cyan-400 rounded-full animate-ping animation-delay-300"></div>
-                      <div className="absolute bottom-1/4 left-1/2 w-1 h-1 bg-purple-400 rounded-full animate-ping animation-delay-700"></div>
-                    </div>
                   </div>
                 </div>
               ))}
@@ -406,11 +403,11 @@ const StakePage: React.FC = () => {
 
             {/* Create New Stake Section */}
             {selectedTier && (
-              <Card className="border-0 shadow-xl bg-white">
+              <Card className="border-0 shadow-xl bg-white/95 backdrop-blur-lg">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-2xl">
-                    <Zap className="h-6 w-6 text-blue-600" />
-                    Create New Stake
+                  <CardTitle className="flex items-center gap-2 text-2xl text-gray-900">
+                    {getTierIcon(selectedTier.name)}
+                    Stake in {selectedTier.name} Tier
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-6">
@@ -426,16 +423,16 @@ const StakePage: React.FC = () => {
                       className="text-lg h-12"
                     />
                     <p className="text-sm text-gray-500 mt-1">
-                      Min: {selectedTier.min_amount.toLocaleString()} XNRT | Max: {selectedTier.max_amount.toLocaleString()} XNRT
+                      Min: {selectedTier.minAmount.toLocaleString()} XNRT | Max: {selectedTier.maxAmount.toLocaleString()} XNRT
                     </p>
                   </div>
 
                   {preview && (
-                    <Card className="bg-blue-50 border-blue-200">
+                    <Card className="bg-gradient-to-br from-blue-50 to-cyan-50 border-blue-200">
                       <CardHeader className="pb-3">
                         <CardTitle className="flex items-center gap-2 text-blue-900">
                           <TrendingUp className="h-5 w-5" />
-                          ROI Preview
+                          ROI Preview ({selectedTier.durationDays} days)
                         </CardTitle>
                       </CardHeader>
                       <CardContent className="space-y-2">
@@ -446,7 +443,7 @@ const StakePage: React.FC = () => {
                           </span>
                         </div>
                         <div className="flex justify-between items-center">
-                          <span className="text-green-700">Profit</span>
+                          <span className="text-green-700">Profit ({Number(selectedTier.roiPercent).toFixed(2)}%)</span>
                           <span className="text-xl font-semibold text-green-600">
                             +{preview.profit.toLocaleString()} XNRT
                           </span>
@@ -471,31 +468,34 @@ const StakePage: React.FC = () => {
           {/* Active Stakes Tab */}
           <TabsContent value="active" className="space-y-6">
             <div className="flex items-center gap-2 mb-6">
-              <TrendingUp className="h-6 w-6 text-green-600" />
-              <h2 className="text-2xl font-bold text-gray-900">Your Active Stakes</h2>
+              <TrendingUp className="h-6 w-6 text-green-400" />
+              <h2 className="text-2xl font-bold text-white">Your Active Stakes</h2>
             </div>
 
             {stakes.length === 0 ? (
-              <Card className="text-center py-12">
+              <Card className="text-center py-12 bg-white/10 backdrop-blur-lg border-white/20">
                 <CardContent>
                   <Target className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-                  <h3 className="text-xl font-semibold text-gray-900 mb-2">No Active Stakes</h3>
-                  <p className="text-gray-600">Start staking to see your positions here</p>
+                  <h3 className="text-xl font-semibold text-white mb-2">No Active Stakes</h3>
+                  <p className="text-gray-300">Start staking to see your positions here</p>
                 </CardContent>
               </Card>
             ) : (
               <div className="grid gap-6">
                 {stakes.map((stake: any) => (
-                  <Card key={stake.id} className="border-0 shadow-lg">
+                  <Card key={stake.id} className="border-0 shadow-lg bg-white/95 backdrop-blur-lg">
                     <CardHeader>
                       <div className="flex justify-between items-start">
-                        <div>
-                          <CardTitle className="text-xl text-gray-900">
-                            {stake.tierName || "Staking Position"}
-                          </CardTitle>
-                          <p className="text-gray-600 mt-1">
-                            {stake.amount?.toLocaleString() || 0} XNRT • {stake.roiPercent || 0}% ROI
-                          </p>
+                        <div className="flex items-center gap-3">
+                          {getTierIcon(stake.tierName)}
+                          <div>
+                            <CardTitle className="text-xl text-gray-900">
+                              {stake.tierName} Tier
+                            </CardTitle>
+                            <p className="text-gray-600 mt-1">
+                              {stake.amount?.toLocaleString() || 0} XNRT • {Number(stake.roiPercent).toFixed(2)}% ROI
+                            </p>
+                          </div>
                         </div>
                         <div className="text-right">
                           <Badge
@@ -522,7 +522,7 @@ const StakePage: React.FC = () => {
                         <div>
                           <p className="text-sm text-gray-600">Expected Profit</p>
                           <p className="text-lg font-semibold text-green-600">
-                            +{((stake.amount * (stake.roiPercent || 0)) / 100).toLocaleString()} XNRT
+                            +{((stake.amount * Number(stake.roiPercent || 0)) / 100).toLocaleString()} XNRT
                           </p>
                         </div>
                         {stake.claimStatus === "available" && (

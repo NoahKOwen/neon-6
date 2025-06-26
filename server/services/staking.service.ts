@@ -1,4 +1,4 @@
-// server/services/staking.service.ts
+
 import { db } from "../db";
 import { eq, sql } from "drizzle-orm";
 import { stakes, stakingTiers, xnrtWallets } from "../../shared/schema";
@@ -18,9 +18,16 @@ export const createStake = async (
     throw new Error("Invalid staking tier");
   }
 
+  const selectedTier = tier[0];
+  
+  // Validate amount is within tier limits
+  if (amount < selectedTier.minAmount || amount > selectedTier.maxAmount) {
+    throw new Error(`Amount must be between ${selectedTier.minAmount.toLocaleString()} and ${selectedTier.maxAmount.toLocaleString()} XNRT`);
+  }
+
   const startDate = new Date();
   const endDate = new Date(
-    startDate.getTime() + tier[0].durationDays * 24 * 60 * 60 * 1000,
+    startDate.getTime() + selectedTier.durationDays * 24 * 60 * 60 * 1000,
   );
 
   const [result] = await db
@@ -104,8 +111,9 @@ export const claimStakeReward = async (stakeId: number, userId: number) => {
   if (now < endDate) throw new Error("Stake not matured yet");
   if (stake.claimStatus === "claimed") throw new Error("Already claimed");
 
-  const roi = Math.floor((stake.amount * stake.roiPercent) / 100);
-  const total = stake.amount + roi;
+  // Calculate ROI based on the tier's ROI percentage
+  const roiAmount = Math.floor((stake.amount * Number(stake.roiPercent)) / 100);
+  const totalPayout = stake.amount + roiAmount;
 
   await db.transaction(async (tx) => {
     await tx
@@ -125,16 +133,16 @@ export const claimStakeReward = async (stakeId: number, userId: number) => {
     if (wallet.length) {
       await tx
         .update(xnrtWallets)
-        .set({ balance: wallet[0].balance! + total })
+        .set({ balance: wallet[0].balance! + totalPayout })
         .where(eq(xnrtWallets.userId, userId));
     } else {
-      await tx.insert(xnrtWallets).values({ userId, balance: total });
+      await tx.insert(xnrtWallets).values({ userId, balance: totalPayout });
     }
   });
 
   return {
     principal: stake.amount,
-    roi,
-    totalPayout: total,
+    roi: roiAmount,
+    totalPayout,
   };
 };

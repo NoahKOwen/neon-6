@@ -1,3 +1,4 @@
+
 import { Request, Response } from "express";
 import { eq } from "drizzle-orm";
 import { db } from "../db";
@@ -11,6 +12,7 @@ export const getStakingTiers = async (_: Request, res: Response) => {
     const tiers = await db.select().from(stakingTiers);
     return res.json(tiers);
   } catch (err) {
+    console.error("Error fetching staking tiers:", err);
     return res.status(500).json({ error: "Error fetching staking tiers" });
   }
 };
@@ -22,7 +24,21 @@ export const createStake = async (req: Request, res: Response) => {
     const { tierId, amount } = req.body;
 
     if (!userId || !tierId || !amount) {
-      return res.status(400).json({ error: "Missing fields" });
+      return res.status(400).json({ error: "Missing required fields" });
+    }
+
+    // Validate tier exists
+    const tier = await db.select().from(stakingTiers).where(eq(stakingTiers.id, tierId)).limit(1);
+    if (tier.length === 0) {
+      return res.status(400).json({ error: "Invalid staking tier" });
+    }
+
+    // Validate amount is within tier limits
+    const selectedTier = tier[0];
+    if (amount < selectedTier.minAmount || amount > selectedTier.maxAmount) {
+      return res.status(400).json({ 
+        error: `Amount must be between ${selectedTier.minAmount.toLocaleString()} and ${selectedTier.maxAmount.toLocaleString()} XNRT` 
+      });
     }
 
     const stake = await StakingService.createStake(userId, tierId, amount);
@@ -31,7 +47,8 @@ export const createStake = async (req: Request, res: Response) => {
       stake,
     });
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    console.error("Create stake error:", err);
+    return res.status(500).json({ error: err.message || "Failed to create stake" });
   }
 };
 
@@ -40,9 +57,14 @@ export const getUserStakes = async (req: Request, res: Response) => {
   try {
     const userId = (req as any).user?.userId;
 
+    if (!userId) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
     const userStakes = await StakingService.getUserStakes(userId);
     return res.json(userStakes);
   } catch (err) {
+    console.error("Get user stakes error:", err);
     return res.status(500).json({ error: "Failed to fetch user stakes" });
   }
 };
@@ -52,6 +74,10 @@ export const claimStake = async (req: Request, res: Response) => {
   try {
     const userId = (req as any).user?.userId;
     const stakeId = parseInt(req.params.id);
+
+    if (!userId) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
 
     if (!stakeId || isNaN(stakeId)) {
       return res.status(400).json({ error: "Invalid stake ID" });
@@ -63,7 +89,8 @@ export const claimStake = async (req: Request, res: Response) => {
       ...result,
     });
   } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+    console.error("Claim stake error:", err);
+    return res.status(500).json({ error: err.message || "Failed to claim stake" });
   }
 };
 
