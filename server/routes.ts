@@ -132,6 +132,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/referral", referralRoutes);
   app.use("/api/admin", adminMiningRoutes);
   app.use("/api/deposit", depositRoutesNew); // Corrected usage
+  app.use("/api/withdrawal", require("./routes/withdrawal.routes").default);
 
   const httpServer = createServer(app);
   return httpServer;
