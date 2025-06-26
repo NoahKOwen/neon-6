@@ -44,11 +44,6 @@ app.use((req, res, next) => {
 // Initialize cron jobs
 initializeCronJobs();
 
-// Register staking routes
-import("./routes/staking.routes").then(module => {
-  app.use("/api/staking", module.default);
-});
-
 (async () => {
   const server = await registerRoutes(app);
 
