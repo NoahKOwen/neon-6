@@ -25,11 +25,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/rbac", generalLimiter, roleManagementRoutes);
   app.use("/api/user", generalLimiter, userRoutes);
 
-  // Staking routes (temporarily disabled due to TypeScript issues)
-  // app.get("/api/staking-tiers", stakingController.getStakingTiers);
-  // app.get("/api/stakes", authenticateToken, stakingController.getUserStakes);
-  // app.post("/api/stake", authenticateToken, stakingController.createStake);
-  // app.post("/api/stake/claim/:id", authenticateToken, stakingController.claimStake);
+  // Staking routes
+  app.use("/api", stakingRoutes);
 
   // Auth routes
   app.post("/api/auth/register", async (req, res) => {
@@ -135,9 +132,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/admin", adminMiningRoutes);
   app.use("/api/deposit", depositRoutesNew); // Corrected usage
   app.use("/api/withdrawal", (await import("./routes/withdrawal.routes")).default);
-  app.use("/api", stakingRoutes); // Temporarily disabled
-  // app.use("/api", stakingRoutes); // Temporarily disabled
+  
   app.use("/api/achievements", achievementsRoutes);
+  app.use("/api", stakingTiersRoutes);
 
   const httpServer = createServer(app);
   return httpServer;
