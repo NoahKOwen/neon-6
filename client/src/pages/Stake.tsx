@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
-import API from "../api";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
 import {
   DollarSign,
   Clock,
@@ -13,18 +14,15 @@ import {
   Target,
   Sparkles,
 } from "lucide-react";
+import api from "../api";
 
-interface StakingPlan {
-  id: string;
-  tier: string;
+interface StakingTier {
+  id: number;
   name: string;
   durationDays: number;
-  dailyRate: number;
-  minXNRT: number;
-  maxXNRT: number;
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
+  roiPercent: number;
+  minAmount: number;
+  maxAmount: number;
 }
 
 interface Stake {
@@ -38,166 +36,326 @@ interface Stake {
   claimStatus: string;
 }
 
-// Calculate ROI using daily rate and duration
-const calculateROI = (amount: number, dailyRate: number, days: number) => {
-  const dailyEarning = (amount / 10000) * dailyRate;
-  const earnings = dailyEarning * days;
-  return {
-    earnings,
-    total: amount + earnings,
-  };
-};
-
 const StakePage: React.FC = () => {
-  const [plans, setPlans] = useState<StakingPlan[]>([]);
-  const [stakes, setStakes] = useState<Stake[]>([]);
-  const [planId, setPlanId] = useState<string | null>(null);
-  const [amount, setAmount] = useState<number>(0);
-  const [message, setMessage] = useState<string>("");
+  const [selectedTier, setSelectedTier] = useState<StakingTier | null>(null);
+  const [amount, setAmount] = useState<string>("");
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
-  const fetchData = async () => {
-    const plansRes = await API.get("/staking/plans");
-    const stakeRes = await API.get("/staking");
-    setPlans(plansRes.data);
-    setStakes(stakeRes.data);
-  };
+  // Fetch staking tiers
+  const { data: tiers = [], isLoading: tiersLoading } = useQuery({
+    queryKey: ["/api/staking-tiers"],
+    queryFn: async () => {
+      const response = await api.get("/api/staking-tiers");
+      return response.data;
+    },
+  });
 
-  useEffect(() => {
-    fetchData();
-  }, []);
+  // Fetch user stakes
+  const { data: stakes = [], isLoading: stakesLoading } = useQuery({
+    queryKey: ["/api/stakes"],
+    queryFn: async () => {
+      const response = await api.get("/api/stakes");
+      return response.data;
+    },
+  });
 
-  const selectedPlan = plans.find((p) => p.id === planId);
-  const roi = selectedPlan
-    ? calculateROI(amount, selectedPlan.dailyRate, selectedPlan.durationDays)
-    : null;
+  // Create stake mutation
+  const createStakeMutation = useMutation({
+    mutationFn: async (data: { tierId: number; amount: number }) => {
+      const response = await api.post("/api/stake", data);
+      return response.data;
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Stake created successfully!",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/stakes"] });
+      setAmount("");
+      setSelectedTier(null);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.response?.data?.error || "Failed to create stake",
+        variant: "destructive",
+      });
+    },
+  });
 
-  const handleStake = async () => {
-    if (!planId || !amount) return;
-    try {
-      const res = await API.post("/staking/positions", { planId, amount });
-      setMessage(res.data.message);
-      fetchData();
-      setAmount(0);
-      setPlanId(null);
-    } catch (err: any) {
-      setMessage(err.response?.data?.message || "❌ Error staking");
+  // Claim stake mutation
+  const claimStakeMutation = useMutation({
+    mutationFn: async (stakeId: number) => {
+      const response = await api.post(`/api/stake/claim/${stakeId}`);
+      return response.data;
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Stake claimed successfully!",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/stakes"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.response?.data?.error || "Failed to claim stake",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleStake = () => {
+    if (!selectedTier || !amount) {
+      toast({
+        title: "Error",
+        description: "Please select a tier and enter an amount",
+        variant: "destructive",
+      });
+      return;
     }
+
+    const stakeAmount = parseFloat(amount);
+    if (stakeAmount < selectedTier.minAmount || stakeAmount > selectedTier.maxAmount) {
+      toast({
+        title: "Error",
+        description: `Amount must be between ${selectedTier.minAmount.toLocaleString()} and ${selectedTier.maxAmount.toLocaleString()} XNRT`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    createStakeMutation.mutate({
+      tierId: selectedTier.id,
+      amount: stakeAmount,
+    });
   };
 
-  const handleClaim = async (id: number) => {
-    try {
-      const res = await API.post(`/staking/claim/${id}`);
-      alert(res.data.message);
-      fetchData();
-    } catch (err: any) {
-      alert(err.response?.data?.error || "❌ Error claiming");
-    }
+  const handleClaim = (stakeId: number) => {
+    claimStakeMutation.mutate(stakeId);
   };
+
+  const calculatePreview = () => {
+    if (!selectedTier || !amount) return null;
+    
+    const stakeAmount = parseFloat(amount);
+    if (isNaN(stakeAmount)) return null;
+
+    const profit = (stakeAmount * selectedTier.roiPercent) / 100;
+    const total = stakeAmount + profit;
+
+    return {
+      profit,
+      total,
+    };
+  };
+
+  const preview = calculatePreview();
 
   return (
-    <div className="p-6">
-      <Tabs defaultValue="stake">
-        <TabsList className="mb-4">
-          <TabsTrigger value="stake">Stake</TabsTrigger>
-          <TabsTrigger value="active">Active Stakes</TabsTrigger>
-        </TabsList>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 p-6">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="text-center mb-12">
+          <h1 className="text-5xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent mb-4">
+            Staking Platform
+          </h1>
+          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+            Maximize your XNRT rewards with our flexible staking tiers. Choose the perfect plan for
+            your investment strategy.
+          </p>
+        </div>
 
-        <TabsContent value="stake">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {plans.map((plan) => {
-              // Calculate ROI percentage for display
-              const roiPercent = ((plan.dailyRate * plan.durationDays) / 100).toFixed(2);
-              
-              return (
+        <Tabs defaultValue="stake" className="w-full">
+          <TabsList className="grid w-full grid-cols-2 mb-8">
+            <TabsTrigger value="stake" className="flex items-center gap-2">
+              <DollarSign className="h-4 w-4" />
+              Stake Tokens
+            </TabsTrigger>
+            <TabsTrigger value="active" className="flex items-center gap-2">
+              <TrendingUp className="h-4 w-4" />
+              Active Stakes
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Stake Tokens Tab */}
+          <TabsContent value="stake" className="space-y-8">
+            {/* Staking Tiers Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {tiers.map((tier: StakingTier) => (
                 <Card
-                  key={plan.id}
-                  onClick={() => setPlanId(plan.id)}
-                  className={`cursor-pointer ${planId === plan.id ? "ring-2 ring-blue-500" : ""}`}
+                  key={tier.id}
+                  className={`cursor-pointer transition-all duration-300 hover:shadow-xl border-2 ${
+                    selectedTier?.id === tier.id
+                      ? "border-blue-500 bg-blue-50"
+                      : "border-gray-200 hover:border-blue-300"
+                  }`}
+                  onClick={() => setSelectedTier(tier)}
                 >
-                  <CardHeader>
-                    <CardTitle>{plan.name}</CardTitle>
+                  <CardHeader className="pb-3">
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-xl font-bold text-gray-900">
+                        {tier.name}
+                      </CardTitle>
+                      <Badge className="bg-green-100 text-green-700 hover:bg-green-100">
+                        {tier.roiPercent.toFixed(2)}% ROI
+                      </Badge>
+                    </div>
                   </CardHeader>
-                  <CardContent className="space-y-2 text-sm text-gray-600">
-                    <p>
-                      <DollarSign className="inline w-4 h-4" /> {plan.minXNRT.toLocaleString()} -{" "}
-                      {plan.maxXNRT.toLocaleString()} XNRT
-                    </p>
-                    <p>
-                      <Clock className="inline w-4 h-4" /> {plan.durationDays}{" "}
-                      days
-                    </p>
-                    <p>
-                      <TrendingUp className="inline w-4 h-4" /> {roiPercent}%
-                      ROI
-                    </p>
+                  <CardContent className="space-y-3">
+                    <div className="flex items-center gap-2 text-gray-600">
+                      <DollarSign className="h-4 w-4" />
+                      <span className="text-sm">
+                        {tier.minAmount.toLocaleString()} - {tier.maxAmount.toLocaleString()} XNRT
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2 text-gray-600">
+                      <Clock className="h-4 w-4" />
+                      <span className="text-sm">{tier.durationDays} days duration</span>
+                    </div>
                   </CardContent>
                 </Card>
-              );
-            })}
-          </div>
+              ))}
+            </div>
 
-          <div className="mt-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>
-                  <Zap className="inline w-5 h-5 mr-2" /> Create Stake
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <Input
-                  type="number"
-                  placeholder="Amount"
-                  value={amount}
-                  onChange={(e) => setAmount(Number(e.target.value))}
-                />
-                {roi && (
-                  <div className="text-green-700 text-sm">
-                    ROI: {roi.earnings.toFixed(2)} XNRT | Total:{" "}
-                    {roi.total.toFixed(2)} XNRT
+            {/* Create New Stake Section */}
+            {selectedTier && (
+              <Card className="border-0 shadow-xl bg-white">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-2xl">
+                    <Zap className="h-6 w-6 text-blue-600" />
+                    Create New Stake
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-900 mb-2">
+                      Amount (XNRT)
+                    </label>
+                    <Input
+                      type="number"
+                      placeholder="Enter amount to stake"
+                      value={amount}
+                      onChange={(e) => setAmount(e.target.value)}
+                      className="text-lg h-12"
+                    />
+                    <p className="text-sm text-gray-500 mt-1">
+                      Min: {selectedTier.minAmount.toLocaleString()} XNRT | Max: {selectedTier.maxAmount.toLocaleString()} XNRT
+                    </p>
                   </div>
-                )}
-                <Button onClick={handleStake} disabled={!planId || !amount}>
-                  <Sparkles className="inline w-4 h-4 mr-1" />
-                  Stake
-                </Button>
-                {message && <p className="text-sm text-blue-600">{message}</p>}
-              </CardContent>
-            </Card>
-          </div>
-        </TabsContent>
 
-        <TabsContent value="active">
-          <div className="space-y-4">
-            {stakes.map((stake) => {
-              const isMature =
-                new Date(stake.endDate) <= new Date() &&
-                stake.status === "active" &&
-                stake.claimStatus !== "claimed";
+                  {preview && (
+                    <Card className="bg-blue-50 border-blue-200">
+                      <CardHeader className="pb-3">
+                        <CardTitle className="flex items-center gap-2 text-blue-900">
+                          <TrendingUp className="h-5 w-5" />
+                          ROI Preview
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-2">
+                        <div className="flex justify-between items-center">
+                          <span className="text-blue-700">Total Return</span>
+                          <span className="text-2xl font-bold text-blue-900">
+                            {preview.total.toLocaleString()} XNRT
+                          </span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-green-700">Profit</span>
+                          <span className="text-xl font-semibold text-green-600">
+                            +{preview.profit.toLocaleString()} XNRT
+                          </span>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
 
-              return (
-                <Card key={stake.id}>
-                  <CardContent className="py-4 space-y-1 text-sm text-gray-700">
-                    <p>{stake.tierName || 'Unknown Tier'}</p>
-                    <p>Amount: {stake.amount.toLocaleString()} XNRT</p>
-                    <p>Ends: {new Date(stake.endDate).toLocaleDateString()}</p>
-                    <p>
-                      Status: <Badge>{stake.status}</Badge> | Claim: <Badge>{stake.claimStatus}</Badge>
-                    </p>
-                    {isMature && (
-                      <Button
-                        onClick={() => handleClaim(stake.id)}
-                        className="mt-2 bg-green-600 text-white"
-                      >
-                        Claim Reward
-                      </Button>
-                    )}
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-        </TabsContent>
-      </Tabs>
+                  <Button
+                    onClick={handleStake}
+                    disabled={createStakeMutation.isPending || !amount}
+                    className="w-full h-12 text-lg bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                  >
+                    <Sparkles className="h-5 w-5 mr-2" />
+                    {createStakeMutation.isPending ? "Creating Stake..." : "Stake Tokens"}
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
+
+          {/* Active Stakes Tab */}
+          <TabsContent value="active" className="space-y-6">
+            <div className="flex items-center gap-2 mb-6">
+              <TrendingUp className="h-6 w-6 text-green-600" />
+              <h2 className="text-2xl font-bold text-gray-900">Your Active Stakes</h2>
+            </div>
+
+            {stakes.length === 0 ? (
+              <Card className="text-center py-12">
+                <CardContent>
+                  <Target className="h-16 w-16 text-gray-400 mx-auto mb-4" />
+                  <h3 className="text-xl font-semibold text-gray-900 mb-2">No Active Stakes</h3>
+                  <p className="text-gray-600">Start staking to see your positions here</p>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid gap-6">
+                {stakes.map((stake: Stake) => (
+                  <Card key={stake.id} className="border-0 shadow-lg">
+                    <CardHeader>
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <CardTitle className="text-xl text-gray-900">
+                            {stake.tierName}
+                          </CardTitle>
+                          <p className="text-gray-600 mt-1">
+                            {stake.amount.toLocaleString()} XNRT • {stake.roiPercent}% ROI
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <Badge
+                            variant={
+                              stake.status === "active" ? "default" :
+                              stake.status === "completed" ? "outline" : "secondary"
+                            }
+                            className={
+                              stake.status === "completed" ? "bg-green-100 text-green-700" : ""
+                            }
+                          >
+                            {stake.status}
+                          </Badge>
+                          <p className="text-sm text-gray-500 mt-1">
+                            Ends: {new Date(stake.endDate).toLocaleDateString()}
+                          </p>
+                        </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="flex justify-between items-center">
+                        <div>
+                          <p className="text-sm text-gray-600">Expected Profit</p>
+                          <p className="text-lg font-semibold text-green-600">
+                            +{((stake.amount * stake.roiPercent) / 100).toLocaleString()} XNRT
+                          </p>
+                        </div>
+                        {stake.claimStatus === "available" && (
+                          <Button
+                            onClick={() => handleClaim(stake.id)}
+                            disabled={claimStakeMutation.isPending}
+                            className="bg-green-600 hover:bg-green-700"
+                          >
+                            {claimStakeMutation.isPending ? "Claiming..." : "Claim Rewards"}
+                          </Button>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+        </Tabs>
+      </div>
     </div>
   );
 };
