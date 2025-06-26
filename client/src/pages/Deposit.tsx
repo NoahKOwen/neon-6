@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { ArrowLeft, DollarSign, Wallet, Hash } from "lucide-react";
+import DepositAddress from "../components/DepositAddress";
 
 export default function Deposit() {
   const [walletAddress, setWalletAddress] = useState("");
@@ -117,6 +118,11 @@ export default function Deposit() {
           </Button>
           <h1 className="text-3xl font-bold text-gray-900">Make Deposit</h1>
           <p className="text-gray-600">Convert USDT to XNRT tokens (1 USDT = 100 XNRT)</p>
+        </div>
+
+        {/* Deposit Instructions */}
+        <div className="mb-6">
+          <DepositAddress />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

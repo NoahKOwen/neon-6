@@ -13,6 +13,7 @@ import referralRoutes from "./routes/referral.routes";
 import adminUserRoutes from "./routes/adminUser.routes";
 import adminStatsRoutes from "./routes/adminStats.routes";
 import adminMiningRoutes from "./routes/adminMining";
+import depositRoutesNew from "./routes/deposit.routes"; // Corrected import
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Core API routes
@@ -130,6 +131,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/admin", adminStatsRoutes);
   app.use("/api/referral", referralRoutes);
   app.use("/api/admin", adminMiningRoutes);
+  app.use("/api/deposit", depositRoutesNew); // Corrected usage
 
   const httpServer = createServer(app);
   return httpServer;
