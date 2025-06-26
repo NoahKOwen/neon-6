@@ -1,12 +1,25 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
+import { Clock, DollarSign, Target, TrendingUp, Zap } from "lucide-react";
+
+interface MiningSession {
+  id: number;
+  startTime: string;
+  endTime: string;
+  baseReward: number;
+  adBoostPercent: number;
+  totalReward: number;
+  status: string;
+  timeRemaining: number;
+  isCompleted: boolean;
+  canClaim: boolean;
+}
 
 interface MiningStatus {
-  canStart: boolean;
-  sessionActive: boolean;
-  timeRemaining?: number;
-  earnedAmount?: number;
-  adWatched?: boolean;
+  hasActiveMining: boolean;
+  session?: MiningSession;
+  message?: string;
 }
 
 export default function Mining() {
@@ -35,6 +48,8 @@ export default function Mining() {
       if (res.ok) {
         const data = await res.json();
         setStatus(data);
+      } else {
+        setMessage("Failed to fetch mining status");
       }
     } catch (error) {
       setMessage("Failed to fetch mining status");
@@ -100,7 +115,7 @@ export default function Mining() {
 
       const data = await res.json();
       if (res.ok) {
-        setMessage(`Claimed ${data.amount} XNRT!`);
+        setMessage(`Claimed ${data.reward.totalReward} XNRT!`);
         fetchMiningStatus();
       } else {
         setMessage(data.error || "Failed to claim rewards");
@@ -151,23 +166,26 @@ export default function Mining() {
               </div>
             )}
 
-            {status?.sessionActive ? (
+            {status?.hasActiveMining && status.session ? (
               <div className="space-y-4">
                 <div className="bg-green-100 p-4 rounded-lg">
                   <h3 className="font-medium text-green-800">Mining Active</h3>
                   <p className="text-green-600">
                     Time remaining:{" "}
-                    {status.timeRemaining
-                      ? formatTime(status.timeRemaining)
-                      : "Calculating..."}
+                    {status.session.timeRemaining > 0
+                      ? formatTime(status.session.timeRemaining)
+                      : "Completed!"}
                   </p>
                   <p className="text-green-600">
-                    Current earnings: {status.earnedAmount || 0} XNRT
+                    Current earnings: {status.session.totalReward} XNRT
+                  </p>
+                  <p className="text-green-600">
+                    Ad boost: {status.session.adBoostPercent}%
                   </p>
                 </div>
 
                 <div className="flex space-x-4">
-                  {!status.adWatched && (
+                  {status.session.adBoostPercent < 50 && !status.session.isCompleted && (
                     <button
                       onClick={watchAd}
                       disabled={actionLoading}
@@ -175,11 +193,11 @@ export default function Mining() {
                     >
                       {actionLoading
                         ? "Processing..."
-                        : "Watch Ad (+10% Boost)"}
+                        : `Watch Ad (+10% Boost) - ${Math.floor(status.session.adBoostPercent / 10)}/5`}
                     </button>
                   )}
 
-                  {status.timeRemaining === 0 && (
+                  {status.session.canClaim && (
                     <button
                       onClick={claimRewards}
                       disabled={actionLoading}
@@ -201,17 +219,11 @@ export default function Mining() {
 
                 <button
                   onClick={startMining}
-                  disabled={actionLoading || !status?.canStart}
+                  disabled={actionLoading}
                   className="bg-blue-600 text-white px-6 py-3 rounded hover:bg-blue-700 disabled:opacity-50"
                 >
                   {actionLoading ? "Starting..." : "Start Mining Session"}
                 </button>
-
-                {!status?.canStart && (
-                  <p className="text-red-600 text-sm">
-                    You can only start one mining session per day
-                  </p>
-                )}
               </div>
             )}
           </div>

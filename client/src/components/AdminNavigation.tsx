@@ -48,6 +48,11 @@ const AdminNavigation = () => {
       label: "Settings",
       icon: Settings,
     },
+    {
+      href: "/admin/mining",
+      label: "Mining Management",
+      icon: TrendingUp, // Choose an appropriate icon
+    },
   ];
 
   return (

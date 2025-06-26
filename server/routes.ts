@@ -12,6 +12,7 @@ import * as stakingController from "./controllers/staking.controller";
 import referralRoutes from "./routes/referral.routes";
 import adminUserRoutes from "./routes/adminUser.routes";
 import adminStatsRoutes from "./routes/adminStats.routes";
+import adminMiningRoutes from "./routes/adminMining";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Core API routes
@@ -128,6 +129,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/admin", adminUserRoutes);
   app.use("/api/admin", adminStatsRoutes);
   app.use("/api/referral", referralRoutes);
+  app.use("/api/admin", adminMiningRoutes);
 
   const httpServer = createServer(app);
   return httpServer;

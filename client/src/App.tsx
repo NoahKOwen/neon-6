@@ -24,6 +24,7 @@ import NotFound from "./pages/not-found";
 import Referrals from "./pages/Referrals";
 import AdminReferrals from "./pages/AdminReferrals";
 import AdminDeposits from "./pages/AdminDeposits";
+import AdminMining from "./pages/AdminMining";
 
 function App() {
   return (
@@ -87,6 +88,11 @@ function App() {
               <Route path="/admin/referrals" element={
                 <RoleGuard requiredPermission="MANAGE_REFERRALS">
                   <AdminReferrals />
+                </RoleGuard>
+              } />
+              <Route path="/admin/mining" element={
+                <RoleGuard requiredPermission="MANAGE_MINING">
+                  <AdminMining />
                 </RoleGuard>
               } />
               <Route path="/referrals" element={<Referrals />} />
