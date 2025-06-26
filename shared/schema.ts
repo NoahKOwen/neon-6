@@ -14,30 +14,32 @@ import { relations } from "drizzle-orm";
 
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
-  username: text("username").unique(),
+  username: text("username"), // temporarily removed .unique()
   email: text("email").notNull().unique(),
   password: text("password").notNull(),
-  walletAddress: text("wallet_address").unique(),
+  walletAddress: text("wallet_address"), // temporarily removed .unique()
   role: text("role").default("user"),
   referredBy: integer("referred_by"),
   isActive: text("is_active").default("true").notNull(),
   isSuspicious: text("is_suspicious").default("false").notNull(),
   kycStatus: text("kyc_status").default("pending"),
   balance: decimal("balance", { precision: 10, scale: 2 }).default("0"),
-  referralCode: text("referral_code").unique(),
+  referralCode: text("referral_code"), // temporarily removed .unique()
   updatedAt: timestamp("updated_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export const deposits = pgTable("deposits", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull().references(() => users.id),
-  walletAddress: text("wallet_address").notNull(),
-  txHash: text("tx_hash").notNull(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id),
+  walletAddress: text("wallet_address"), // removed .notNull()
+  txHash: text("tx_hash"), // removed .notNull()
   amountUSDT: integer("amount_usdt").notNull(),
-  xnrtCredited: integer("xnrt_credited").default(0),
-  isFirstDeposit: boolean("is_first_deposit").default(false),
-  status: text("status").notNull().default("pending"), // pending | approved | rejected
+  xnrtIssued: integer("xnrt_issued").default(0), // KEEP OLD NAME FOR NOW
+  isFirstDeposit: boolean("is_first_deposit"),
+  status: text("status").notNull().default("pending"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -61,8 +63,12 @@ export const stakingTiers = pgTable("staking_tiers", {
 
 export const stakes = pgTable("stakes", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull().references(() => users.id),
-  tierId: integer("tier_id").notNull().references(() => stakingTiers.id),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id),
+  tierId: integer("tier_id")
+    .notNull()
+    .references(() => stakingTiers.id),
   amount: integer("amount").notNull(),
   startDate: timestamp("start_date").defaultNow().notNull(),
   endDate: timestamp("end_date").notNull(),
@@ -81,11 +87,19 @@ export const referralRewards = pgTable("referral_rewards", {
 
 export const referralConfig = pgTable("referral_config", {
   id: serial("id").primaryKey(),
-  bonusPercent: decimal("bonus_percent", { precision: 5, scale: 2 }).default("10.00"),
-  level1Percent: decimal("level1_percent", { precision: 5, scale: 2 }).default("6.00"),
-  level2Percent: decimal("level2_percent", { precision: 5, scale: 2 }).default("3.00"),
-  level3Percent: decimal("level3_percent", { precision: 5, scale: 2 }).default("1.00"),
-  conversionRate: integer("conversion_rate").default(100), // 1 USDT = 100 XNRT
+  bonusPercent: decimal("bonus_percent", { precision: 5, scale: 2 }).default(
+    "10.00",
+  ),
+  level1Percent: decimal("level1_percent", { precision: 5, scale: 2 }).default(
+    "6.00",
+  ),
+  level2Percent: decimal("level2_percent", { precision: 5, scale: 2 }).default(
+    "3.00",
+  ),
+  level3Percent: decimal("level3_percent", { precision: 5, scale: 2 }).default(
+    "1.00",
+  ),
+  conversionRate: integer("conversion_rate").default(100),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
@@ -175,6 +189,7 @@ export const dailyCheckins = pgTable("daily_checkins", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// RELATIONS (unchanged)
 export const usersRelations = relations(users, ({ one, many }) => ({
   wallet: one(xnrtWallets),
   deposits: many(deposits),
@@ -228,9 +243,10 @@ export const referralRewardsRelations = relations(
   }),
 );
 
-export const referralConfigRelations = relations(referralConfig, ({ many }) => ({
-  // No direct relations needed for config table
-}));
+export const referralConfigRelations = relations(
+  referralConfig,
+  ({ many }) => ({}),
+);
 
 export const withdrawalsRelations = relations(withdrawals, ({ one }) => ({
   user: one(users, { fields: [withdrawals.userId], references: [users.id] }),
@@ -260,6 +276,7 @@ export const dailyCheckinsRelations = relations(dailyCheckins, ({ one }) => ({
   user: one(users, { fields: [dailyCheckins.userId], references: [users.id] }),
 }));
 
+// Zod schemas (unchanged)
 export const insertUserSchema = createInsertSchema(users).pick({
   email: true,
   password: true,
@@ -324,6 +341,7 @@ export const insertDailyCheckinSchema = createInsertSchema(dailyCheckins).omit({
   createdAt: true,
 });
 
+// Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Deposit = typeof deposits.$inferSelect;
