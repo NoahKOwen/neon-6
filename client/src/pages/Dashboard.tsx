@@ -1,13 +1,30 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate, Link, Navigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
-import { useQuery } from '@tanstack/react-query';
-import { LogOut } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { Button } from '../components/ui/button';
-import { Badge } from '../components/ui/badge';
-import { Coins, TrendingUp, Users, Award, ArrowUpRight, Eye, EyeOff, Sparkles, Zap, Shield } from 'lucide-react';
-import api from '../api';
+import React, { useState } from "react";
+import { useNavigate, Link, Navigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
+import { useQuery } from "@tanstack/react-query";
+import { LogOut } from "lucide-react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../components/ui/card";
+import { Button } from "../components/ui/button";
+import { Badge } from "../components/ui/badge";
+import {
+  Coins,
+  TrendingUp,
+  Users,
+  Award,
+  ArrowUpRight,
+  Eye,
+  EyeOff,
+  Sparkles,
+  Zap,
+  Shield,
+} from "lucide-react";
+import api from "../api";
 
 interface UserStats {
   totalBalance: number;
@@ -18,26 +35,28 @@ interface UserStats {
 
 function Dashboard() {
   const { userInfo, userProfile, isLoading } = useAuth();
-  const [dashboardData, setDashboardData] = useState<any>(null);
   const [showBalance, setShowBalance] = useState(true);
   const navigate = useNavigate();
 
   const { data: stats } = useQuery<UserStats>({
-    queryKey: ['userStats'],
+    queryKey: ["userStats"],
     queryFn: async () => {
       const [walletRes, stakingRes] = await Promise.all([
-        api.get('/api/wallet'),
-        api.get('/api/staking')
+        api.get("/api/wallet"),
+        api.get("/api/staking"),
       ]);
 
       return {
         totalBalance: walletRes.data.xnrtBalance || 0,
         activeStakes: stakingRes.data.length || 0,
-        totalEarnings: stakingRes.data.reduce((sum: number, stake: any) => sum + (stake.currentValue || 0), 0),
-        referralCount: 0
+        totalEarnings: stakingRes.data.reduce(
+          (sum: number, stake: any) => sum + (stake.currentValue || 0),
+          0,
+        ),
+        referralCount: 0,
       };
     },
-    enabled: !!userInfo
+    enabled: !!userInfo,
   });
 
   if (isLoading) {
@@ -55,11 +74,6 @@ function Dashboard() {
     return <Navigate to="/login" replace />;
   }
 
-  // Dashboard data fetching can be added here if needed
-  useEffect(() => {
-    // Any dashboard-specific data fetching
-  }, []);
-
   return (
     <div className="min-h-screen gradient-bg p-6">
       <div className="max-w-7xl mx-auto space-y-8">
@@ -67,18 +81,22 @@ function Dashboard() {
         <div className="text-center space-y-6">
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-full border border-primary/20">
             <Sparkles className="h-4 w-4 text-primary" />
-            <span className="text-sm font-medium text-primary">XNRT Platform</span>
+            <span className="text-sm font-medium text-primary">
+              XNRT Platform
+            </span>
           </div>
           <h1 className="text-5xl font-bold text-gradient">
-            Welcome back, {userInfo?.email?.split('@')[0]}!
+            Welcome back, {userInfo?.email?.split("@")[0]}!
           </h1>
           <p className="text-muted-foreground text-xl max-w-2xl mx-auto">
-            Track your XNRT portfolio and explore staking opportunities with our advanced platform
+            Track your XNRT portfolio and explore staking opportunities with our
+            advanced platform
           </p>
         </div>
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {/* Total Balance */}
           <Card className="border-0 shadow-xl glass-effect hover:shadow-2xl transition-all duration-300 group">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -91,7 +109,11 @@ function Dashboard() {
                   onClick={() => setShowBalance(!showBalance)}
                   className="h-6 w-6 p-0 hover:bg-primary/10"
                 >
-                  {showBalance ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+                  {showBalance ? (
+                    <Eye className="h-4 w-4" />
+                  ) : (
+                    <EyeOff className="h-4 w-4" />
+                  )}
                 </Button>
                 <div className="p-2 bg-blue-500/10 rounded-lg">
                   <Coins className="h-5 w-5 text-blue-600" />
@@ -100,18 +122,26 @@ function Dashboard() {
             </CardHeader>
             <CardContent>
               <div className="text-3xl font-bold group-hover:text-primary transition-colors">
-                {showBalance ? `${stats?.totalBalance?.toLocaleString() || 0} XNRT` : '••••••'}
+                {showBalance
+                  ? `${stats?.totalBalance?.toLocaleString() || 0} XNRT`
+                  : "••••••"}
               </div>
               <div className="flex items-center gap-1 mt-2">
-                <Badge variant="secondary" className="bg-green-100 text-green-700 border-green-200">
+                <Badge
+                  variant="secondary"
+                  className="bg-green-100 text-green-700 border-green-200"
+                >
                   <ArrowUpRight className="h-3 w-3 mr-1" />
                   +12.5%
                 </Badge>
-                <span className="text-xs text-muted-foreground">from last month</span>
+                <span className="text-xs text-muted-foreground">
+                  from last month
+                </span>
               </div>
             </CardContent>
           </Card>
 
+          {/* Active Stakes */}
           <Card className="border-0 shadow-xl glass-effect hover:shadow-2xl transition-all duration-300 group">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -134,6 +164,7 @@ function Dashboard() {
             </CardContent>
           </Card>
 
+          {/* Total Earnings */}
           <Card className="border-0 shadow-xl glass-effect hover:shadow-2xl transition-all duration-300 group">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -145,10 +176,15 @@ function Dashboard() {
             </CardHeader>
             <CardContent>
               <div className="text-3xl font-bold group-hover:text-primary transition-colors">
-                {showBalance ? `${stats?.totalEarnings?.toLocaleString() || 0} XNRT` : '••••••'}
+                {showBalance
+                  ? `${stats?.totalEarnings?.toLocaleString() || 0} XNRT`
+                  : "••••••"}
               </div>
               <div className="flex items-center gap-1 mt-2">
-                <Badge variant="secondary" className="bg-green-100 text-green-700 border-green-200">
+                <Badge
+                  variant="secondary"
+                  className="bg-green-100 text-green-700 border-green-200"
+                >
                   <ArrowUpRight className="h-3 w-3 mr-1" />
                   ROI Active
                 </Badge>
@@ -156,6 +192,7 @@ function Dashboard() {
             </CardContent>
           </Card>
 
+          {/* Referrals */}
           <Card className="border-0 shadow-xl glass-effect hover:shadow-2xl transition-all duration-300 group">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -181,6 +218,7 @@ function Dashboard() {
 
         {/* Quick Actions */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {/* Start Staking */}
           <Card className="border-0 shadow-xl bg-gradient-to-br from-blue-50 via-blue-100 to-purple-50 hover:shadow-2xl transition-all duration-500 hover:scale-[1.02] group overflow-hidden relative">
             <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             <CardHeader className="relative z-10">
@@ -191,7 +229,8 @@ function Dashboard() {
                 Start Staking
               </CardTitle>
               <CardDescription className="text-blue-700 text-base">
-                Stake your XNRT tokens and earn rewards with our flexible staking tiers featuring up to 35% ROI
+                Stake your XNRT tokens and earn rewards with our flexible
+                staking tiers featuring up to 35% ROI
               </CardDescription>
             </CardHeader>
             <CardContent className="relative z-10">
@@ -204,6 +243,7 @@ function Dashboard() {
             </CardContent>
           </Card>
 
+          {/* Analytics */}
           <Card className="border-0 shadow-xl bg-gradient-to-br from-green-50 via-green-100 to-emerald-50 hover:shadow-2xl transition-all duration-500 hover:scale-[1.02] group overflow-hidden relative">
             <div className="absolute inset-0 bg-gradient-to-br from-green-500/10 to-emerald-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             <CardHeader className="relative z-10">
@@ -214,7 +254,8 @@ function Dashboard() {
                 Portfolio Analytics
               </CardTitle>
               <CardDescription className="text-green-700 text-base">
-                Track your performance and view detailed analytics of your investments with real-time data
+                Track your performance and view detailed analytics of your
+                investments with real-time data
               </CardDescription>
             </CardHeader>
             <CardContent className="relative z-10">
@@ -227,6 +268,7 @@ function Dashboard() {
             </CardContent>
           </Card>
 
+          {/* Rewards */}
           <Card className="border-0 shadow-xl bg-gradient-to-br from-purple-50 via-purple-100 to-pink-50 hover:shadow-2xl transition-all duration-500 hover:scale-[1.02] group overflow-hidden relative">
             <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-pink-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             <CardHeader className="relative z-10">
@@ -237,7 +279,8 @@ function Dashboard() {
                 Earn Rewards
               </CardTitle>
               <CardDescription className="text-purple-700 text-base">
-                Complete tasks and refer friends to earn additional XNRT rewards through our loyalty program
+                Complete tasks and refer friends to earn additional XNRT rewards
+                through our loyalty program
               </CardDescription>
             </CardHeader>
             <CardContent className="relative z-10 space-y-3">

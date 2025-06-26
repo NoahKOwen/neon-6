@@ -1,5 +1,6 @@
 import cron from "node-cron";
 import { updateAllLoyaltyScores } from "../routes/loyalty";
+import stakingMaturityChecker from "../jobs/stakingMaturityChecker";
 
 export function initializeCronJobs() {
   console.log("Initializing cron jobs...");
@@ -14,6 +15,23 @@ export function initializeCronJobs() {
         console.log("Daily loyalty score update completed successfully");
       } catch (error) {
         console.error("Daily loyalty score update failed:", error);
+      }
+    },
+    {
+      timezone: "UTC",
+    },
+  );
+
+  // Daily staking maturity checker at 3 AM
+  cron.schedule(
+    "0 3 * * *",
+    async () => {
+      console.log("Running daily staking maturity checker at 3 AM...");
+      try {
+        await stakingMaturityChecker();
+        console.log("Daily staking maturity checker completed successfully");
+      } catch (error) {
+        console.error("Daily staking maturity checker failed:", error);
       }
     },
     {

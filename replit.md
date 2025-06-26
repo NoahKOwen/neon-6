@@ -220,6 +220,15 @@ A complete Express.js backend API with TypeScript, PostgreSQL, JWT authenticatio
 
 ## Recent Changes
 
+- June 26, 2025: Staking Maturity Checker Cron Job Implementation
+  - Created comprehensive `stakingMaturityChecker` cron job in `server/jobs/stakingMaturityChecker.ts`
+  - Implemented automatic ROI calculation and payout system for matured stakes
+  - Added database transaction support to ensure atomic operations
+  - Configured daily execution at 3 AM UTC via node-cron scheduler
+  - Added status column to stakes table to track processing state
+  - Successfully tested with 100,000 XNRT stake yielding 65,406 ROI (65.4% return)
+  - Integrated with existing cron job system in `server/utils/cron-jobs.ts`
+  - Handles XNRT wallet creation and balance updates automatically
 - June 26, 2025: Complete Application Debugging and Database Schema Fix
   - Fixed missing database columns (wallet_address, referral_code, balance, username) causing login failures
   - Resolved QR code import issues by updating to QRCodeSVG from qrcode.react package

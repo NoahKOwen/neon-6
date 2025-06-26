@@ -96,6 +96,7 @@ export const stakes = pgTable("stakes", {
   amount: integer("amount").notNull(),
   startDate: timestamp("start_date").defaultNow().notNull(),
   endDate: timestamp("end_date").notNull(),
+  status: text("status").default("active"),
 });
 
 export const referralRewards = pgTable("referral_rewards", {
