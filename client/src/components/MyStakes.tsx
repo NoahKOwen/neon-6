@@ -6,10 +6,34 @@ import { Button } from '@/components/ui/button';
 import { DollarSign, Clock, TrendingUp, Target, X } from 'lucide-react';
 import { StakingPosition, calculateROI } from '../services/stakingPlanService';
 import { useStakingPositions, useCancelStakingPosition } from '../hooks/useStakingPlans';
+import { stakingService } from '../services/stakingService';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useToast } from '@/hooks/use-toast';
 
 const MyStakes: React.FC = () => {
   const { data: positions = [], isLoading } = useStakingPositions();
   const cancelPositionMutation = useCancelStakingPosition();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  const claimStakeMutation = useMutation({
+    mutationFn: stakingService.claimStake,
+    onSuccess: (data) => {
+      toast({
+        title: "ROI Claimed Successfully!",
+        description: `ROI Claimed: ${data.totalPayout} XNRT (Principal: ${data.principal} + ROI: ${data.roi})`,
+      });
+      queryClient.invalidateQueries({ queryKey: ['myStakes'] });
+      queryClient.invalidateQueries({ queryKey: ['wallet'] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Claim Failed",
+        description: error.response?.data?.message || "Failed to claim ROI",
+        variant: "destructive",
+      });
+    },
+  });
 
   const handleCancel = async (positionId: string) => {
     if (window.confirm('Are you sure you want to cancel this staking position?')) {
@@ -21,9 +45,18 @@ const MyStakes: React.FC = () => {
     }
   };
 
+  const handleClaimROI = async (stakeId: string) => {
+    try {
+      await claimStakeMutation.mutateAsync(stakeId);
+    } catch (error) {
+      console.error('Failed to claim ROI:', error);
+    }
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'active': return 'bg-green-100 text-green-800';
+      case 'matured': return 'bg-yellow-100 text-yellow-800';
       case 'completed': return 'bg-blue-100 text-blue-800';
       case 'cancelled': return 'bg-gray-100 text-gray-800';
       default: return 'bg-gray-100 text-gray-800';
@@ -129,6 +162,18 @@ const MyStakes: React.FC = () => {
                           >
                             <X className="w-3 h-3 mr-1" />
                             Cancel
+                          </Button>
+                        )}
+                        {position.status === "matured" && position.claimStatus === "pending" && (
+                          <Button
+                            variant="default"
+                            size="sm"
+                            onClick={() => handleClaimROI(position.id)}
+                            disabled={claimStakeMutation.isPending}
+                            className="bg-green-600 hover:bg-green-700 text-white"
+                          >
+                            <TrendingUp className="w-3 h-3 mr-1" />
+                            Claim ROI
                           </Button>
                         )}
                       </div>

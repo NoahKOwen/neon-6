@@ -39,51 +39,16 @@ export async function stakingMaturityChecker() {
     
     for (const stake of matureStakes) {
       try {
-        // Calculate ROI based on stake amount and tier ROI percentage
-        const roiAmount = Math.floor(
-          (stake.amount * parseFloat(stake.roiPercent.toString())) / 100
-        );
-        
-        const totalPayout = stake.amount + roiAmount;
+        // Only mark stake as matured, don't credit ROI yet
+        await db
+          .update(stakes)
+          .set({
+            status: 'matured',
+            claimStatus: 'pending',
+          })
+          .where(eq(stakes.id, stake.stakeId));
 
-        console.log(`Processing stake ${stake.stakeId}: ${stake.amount} XNRT + ${roiAmount} ROI = ${totalPayout} total`);
-
-        // Start transaction to ensure atomicity
-        await db.transaction(async (tx) => {
-          // 1. Check if user has an XNRT wallet, create if not exists
-          let wallet = await tx
-            .select()
-            .from(xnrtWallets)
-            .where(eq(xnrtWallets.userId, stake.userId))
-            .limit(1);
-
-          if (wallet.length === 0) {
-            // Create wallet if it doesn't exist
-            await tx.insert(xnrtWallets).values({
-              userId: stake.userId,
-              balance: 0,
-            });
-          }
-
-          // 2. Credit the total payout (principal + ROI) to user's XNRT wallet
-          await tx
-            .update(xnrtWallets)
-            .set({
-              balance: sql`${xnrtWallets.balance} + ${totalPayout}`,
-            })
-            .where(eq(xnrtWallets.userId, stake.userId));
-
-          // 3. Mark stake as completed
-          await tx
-            .update(stakes)
-            .set({
-              status: 'completed',
-            })
-            .where(eq(stakes.id, stake.stakeId));
-
-          console.log(`✓ Processed stake ${stake.stakeId} for user ${stake.userId}: +${totalPayout} XNRT`);
-        });
-
+        console.log(`✓ Stake ${stake.stakeId} marked as matured and ready for claim`);
         processedCount++;
       } catch (error) {
         console.error(`Error processing stake ${stake.stakeId}:`, error);

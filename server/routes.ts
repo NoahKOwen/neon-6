@@ -28,6 +28,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/staking/tiers/:id", authenticateToken, stakingController.deleteStakingTier);
   app.post("/api/staking", authenticateToken, stakingController.createStake);
   app.get("/api/staking", authenticateToken, stakingController.getUserStakes);
+  app.get("/api/stakes", authenticateToken, stakingController.getUserStakes);
+  app.post("/api/staking/claim/:id", authenticateToken, stakingController.claimStake);
 
   // Auth routes
   app.post("/api/auth/register", async (req, res) => {
