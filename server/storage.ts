@@ -25,8 +25,25 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.email, email));
-    return user || undefined;
+    const result = await db
+      .select({
+        id: users.id,
+        email: users.email,
+        password: users.password,
+        role: users.role,
+        kycStatus: users.kycStatus,
+        balance: users.balance,
+        walletAddress: users.walletAddress,
+        referralCode: users.referralCode,
+        referredBy: users.referredBy,
+        createdAt: users.createdAt,
+        updatedAt: users.updatedAt,
+        isActive: users.isActive,
+      })
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
+    return result[0] || undefined;
   }
 
   async createUser(

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { useQuery } from '@tanstack/react-query';
 import { LogOut } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
@@ -18,6 +19,7 @@ interface UserStats {
 function Dashboard() {
   const { userInfo, userProfile, isLoading } = useAuth();
   const [dashboardData, setDashboardData] = useState<any>(null);
+  const [showBalance, setShowBalance] = useState(true);
   const navigate = useNavigate();
 
   const { data: stats } = useQuery<UserStats>({

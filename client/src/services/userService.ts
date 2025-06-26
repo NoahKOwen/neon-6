@@ -13,6 +13,13 @@ export interface UserProfile {
   updatedAt: string;
 }
 
+export interface UserStats {
+  totalBalance: number;
+  activeStakes: number;
+  totalEarnings: number;
+  referralCount: number;
+}
+
 export interface UpdateUserData {
   username?: string;
   walletAddress?: string;
@@ -49,6 +56,32 @@ export async function updateUser(data: UpdateUserData, token: string): Promise<U
   return res.json();
 }
 
+export async function getUserStats(): Promise<UserStats> {
+  const token = localStorage.getItem("token");
+  if (!token) {
+    throw new Error("No authentication token found");
+  }
+
+  const [walletRes, stakingRes] = await Promise.all([
+    fetch('/api/wallet', {
+      headers: { Authorization: `Bearer ${token}` }
+    }),
+    fetch('/api/staking', {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+  ]);
+
+  const walletData = walletRes.ok ? await walletRes.json() : null;
+  const stakingData = stakingRes.ok ? await stakingRes.json() : [];
+
+  return {
+    totalBalance: walletData?.xnrtBalance || 0,
+    activeStakes: stakingData.length || 0,
+    totalEarnings: stakingData.reduce((sum: number, stake: any) => sum + (stake.currentValue || 0), 0),
+    referralCount: 0
+  };
+}
+
 export const userService = {
   getCurrentUser: async (): Promise<UserProfile> => {
     const token = localStorage.getItem("token");
@@ -64,5 +97,7 @@ export const userService = {
       throw new Error("No authentication token found");
     }
     return updateUser(data, token);
-  }
+  },
+
+  getUserStats: getUserStats
 };
