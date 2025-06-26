@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { db } from "../db";
 import { stakingTiers, stakes } from "../../shared/schema";
 import * as StakingService from "../services/staking.service";
+import { AuthenticatedRequest } from "../middleware/auth";
 
 // ---------------- GET All Tiers ----------------
 export const getStakingTiers = async (_: Request, res: Response) => {
@@ -75,5 +76,61 @@ export const claimStake = async (req: Request, res: Response) => {
     });
   } catch (err: any) {
     return res.status(500).json({ error: err.message });
+  }
+};
+
+// ---------------- Create Staking Tier (Admin Only) ----------------
+export const createStakingTier = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const { name, durationDays, roiPercent, minAmount, maxAmount } = req.body;
+
+    if (!name || !durationDays || !roiPercent || !minAmount || !maxAmount) {
+      return res.status(400).json({ error: "All fields are required" });
+    }
+
+    const newTier = await db.insert(stakingTiers).values({
+      name,
+      durationDays,
+      roiPercent,
+      minAmount,
+      maxAmount,
+    }).returning();
+
+    return res.status(201).json({
+      message: "✅ Staking tier created successfully",
+      tier: newTier[0],
+    });
+  } catch (err: any) {
+    console.error("Create staking tier error:", err);
+    return res.status(500).json({ error: "Failed to create staking tier" });
+  }
+};
+
+// ---------------- Delete Staking Tier (Admin Only) ----------------
+export const deleteStakingTier = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const tierId = parseInt(req.params.id);
+
+    if (!tierId || isNaN(tierId)) {
+      return res.status(400).json({ error: "Invalid tier ID" });
+    }
+
+    // Check if tier has active stakes
+    const activeStakes = await db.select().from(stakes).where(eq(stakes.tierId, tierId));
+    
+    if (activeStakes.length > 0) {
+      return res.status(400).json({ 
+        error: "Cannot delete tier with active stakes" 
+      });
+    }
+
+    await db.delete(stakingTiers).where(eq(stakingTiers.id, tierId));
+
+    return res.json({
+      message: "✅ Staking tier deleted successfully",
+    });
+  } catch (err: any) {
+    console.error("Delete staking tier error:", err);
+    return res.status(500).json({ error: "Failed to delete staking tier" });
   }
 };

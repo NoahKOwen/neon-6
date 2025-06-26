@@ -1,21 +1,24 @@
 import express from "express";
 import {
-  createStakingPosition,
-  getStakingPlans,
-  getUserStakingPositions,
+  getStakingTiers,
+  createStakingTier,
+  deleteStakingTier,
+  createStake,
+  getUserStakes,
   claimStake,
-  claimStakingReward, // ✅ As per your note
 } from "../controllers/staking.controller";
-import { authMiddleware } from "../middleware/auth"; // ✅ Correct path based on your structure
+import { authenticateToken } from "../middleware/auth";
 
 const router = express.Router();
 
-router.get("/plans", getStakingPlans);
-router.post("/position", createStakingPosition);
-router.get("/positions/:userId", getUserStakingPositions);
-router.post("/claim/:id", claimStake);
+// Public routes
+router.get("/tiers", getStakingTiers);
 
-// ✅ NEW: Reward Claim Route
-router.post("/staking/claim/:id", authMiddleware, claimStakingReward);
+// Protected routes (require authentication)
+router.post("/tiers", authenticateToken, createStakingTier);
+router.delete("/tiers/:id", authenticateToken, deleteStakingTier);
+router.post("/", authenticateToken, createStake);
+router.get("/", authenticateToken, getUserStakes);
+router.post("/claim/:id", authenticateToken, claimStake);
 
 export default router;
