@@ -16,8 +16,8 @@ const router = express.Router();
 router.get("/staking-tiers", getStakingTiers);
 
 // Protected routes (require authentication)
-router.post("/tiers", authenticateToken, createStakingTier);
-router.delete("/tiers/:id", authenticateToken, deleteStakingTier);
+router.post("/staking-tiers", authenticateToken, createStakingTier);
+router.delete("/staking-tiers/:id", authenticateToken, deleteStakingTier);
 router.post("/stake", authenticateToken, createStake);
 router.get("/stakes", authenticateToken, getUserStakes);
 router.post("/stake/claim/:id", authenticateToken, claimStake);

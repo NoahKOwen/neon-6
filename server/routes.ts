@@ -15,7 +15,7 @@ import adminStatsRoutes from "./routes/adminStats.routes";
 import adminMiningRoutes from "./routes/adminMining";
 import depositRoutesNew from "./routes/deposit.routes"; // Corrected import
 import achievementsRoutes from "./routes/achievements.routes";
-// import stakingRoutes from "./routes/staking.routes"; // Temporarily disabled due to TypeScript errors
+import stakingRoutes from "./routes/staking.routes"; // Temporarily disabled due to TypeScript errors
 import stakingTiersRoutes from "./routes/staking-tiers";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -135,7 +135,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/admin", adminMiningRoutes);
   app.use("/api/deposit", depositRoutesNew); // Corrected usage
   app.use("/api/withdrawal", (await import("./routes/withdrawal.routes")).default);
-  // app.use("/api/staking", stakingRoutes); // Temporarily disabled
+  app.use("/api", stakingRoutes); // Temporarily disabled
   // app.use("/api", stakingRoutes); // Temporarily disabled
   app.use("/api/achievements", achievementsRoutes);
 

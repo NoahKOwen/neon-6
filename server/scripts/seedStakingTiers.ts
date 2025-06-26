@@ -103,7 +103,7 @@ export async function seedStakingTiers() {
 }
 
 // Run if called directly
-if (require.main === module) {
+if (import.meta.url === `file://${process.argv[1]}`) {
   seedStakingTiers()
     .then(() => process.exit(0))
     .catch(() => process.exit(1));
