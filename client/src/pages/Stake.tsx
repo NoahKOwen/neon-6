@@ -19,10 +19,12 @@ import api from "../api";
 interface StakingTier {
   id: number;
   name: string;
-  durationDays: number;
-  roiPercent: number;
-  minAmount: number;
-  maxAmount: number;
+  duration_days: number;
+  roi_percent: number;
+  min_amount: number;
+  max_amount: number;
+  created_at?: string;
+  updated_at?: string;
 }
 
 interface Stake {
@@ -47,7 +49,9 @@ const StakePage: React.FC = () => {
     queryKey: ["/api/staking-tiers"],
     queryFn: async () => {
       const response = await api.get("/api/staking-tiers");
-      return response.data;
+      console.log("Staking tiers response:", response.data);
+      // Ensure we return an array
+      return Array.isArray(response.data) ? response.data : [];
     },
   });
 
@@ -117,10 +121,10 @@ const StakePage: React.FC = () => {
     }
 
     const stakeAmount = parseFloat(amount);
-    if (stakeAmount < selectedTier.minAmount || stakeAmount > selectedTier.maxAmount) {
+    if (stakeAmount < selectedTier.min_amount || stakeAmount > selectedTier.max_amount) {
       toast({
         title: "Error",
-        description: `Amount must be between ${selectedTier.minAmount.toLocaleString()} and ${selectedTier.maxAmount.toLocaleString()} XNRT`,
+        description: `Amount must be between ${selectedTier.min_amount.toLocaleString()} and ${selectedTier.max_amount.toLocaleString()} XNRT`,
         variant: "destructive",
       });
       return;
@@ -142,7 +146,7 @@ const StakePage: React.FC = () => {
     const stakeAmount = parseFloat(amount);
     if (isNaN(stakeAmount)) return null;
 
-    const profit = (stakeAmount * selectedTier.roiPercent) / 100;
+    const profit = (stakeAmount * selectedTier.roi_percent) / 100;
     const total = stakeAmount + profit;
 
     return {
@@ -199,7 +203,7 @@ const StakePage: React.FC = () => {
                         {tier.name}
                       </CardTitle>
                       <Badge className="bg-green-100 text-green-700 hover:bg-green-100">
-                        {tier.roiPercent.toFixed(2)}% ROI
+                        {tier.roi_percent.toFixed(2)}% ROI
                       </Badge>
                     </div>
                   </CardHeader>
@@ -207,12 +211,12 @@ const StakePage: React.FC = () => {
                     <div className="flex items-center gap-2 text-gray-600">
                       <DollarSign className="h-4 w-4" />
                       <span className="text-sm">
-                        {tier.minAmount.toLocaleString()} - {tier.maxAmount.toLocaleString()} XNRT
+                        {tier.min_amount.toLocaleString()} - {tier.max_amount.toLocaleString()} XNRT
                       </span>
                     </div>
                     <div className="flex items-center gap-2 text-gray-600">
                       <Clock className="h-4 w-4" />
-                      <span className="text-sm">{tier.durationDays} days duration</span>
+                      <span className="text-sm">{tier.duration_days} days duration</span>
                     </div>
                   </CardContent>
                 </Card>
@@ -241,7 +245,7 @@ const StakePage: React.FC = () => {
                       className="text-lg h-12"
                     />
                     <p className="text-sm text-gray-500 mt-1">
-                      Min: {selectedTier.minAmount.toLocaleString()} XNRT | Max: {selectedTier.maxAmount.toLocaleString()} XNRT
+                      Min: {selectedTier.min_amount.toLocaleString()} XNRT | Max: {selectedTier.max_amount.toLocaleString()} XNRT
                     </p>
                   </div>
 
