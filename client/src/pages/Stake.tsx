@@ -158,17 +158,69 @@ const StakePage: React.FC = () => {
   const preview = calculatePreview();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 p-6">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-gray-900 to-slate-800 p-6 relative overflow-hidden">
+      {/* Animated Background Grid */}
+      <div className="absolute inset-0 opacity-20">
+        <div 
+          className="absolute inset-0"
+          style={{
+            backgroundImage: `
+              linear-gradient(rgba(34, 211, 238, 0.1) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(34, 211, 238, 0.1) 1px, transparent 1px)
+            `,
+            backgroundSize: '50px 50px'
+          }}
+        ></div>
+      </div>
+      
+      {/* Floating Particles */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {[...Array(20)].map((_, i) => (
+          <div
+            key={i}
+            className="absolute w-1 h-1 bg-cyan-400/30 rounded-full animate-float"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              animationDelay: `${Math.random() * 3}s`,
+              animationDuration: `${3 + Math.random() * 2}s`
+            }}
+          ></div>
+        ))}
+      </div>
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-5xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent mb-4">
-            Staking Platform
-          </h1>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Maximize your XNRT rewards with our flexible staking tiers. Choose the perfect plan for
-            your investment strategy.
-          </p>
+        <div className="text-center mb-12 relative">
+          {/* Background Effects */}
+          <div className="absolute inset-0 -z-10">
+            <div className="absolute top-0 left-1/4 w-72 h-72 bg-purple-500/10 rounded-full blur-3xl animate-pulse"></div>
+            <div className="absolute top-10 right-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl animate-pulse animation-delay-700"></div>
+          </div>
+          
+          <div className="relative z-10">
+            <h1 className="text-6xl font-bold mb-4 relative">
+              <span className="bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 bg-clip-text text-transparent animate-shimmer">
+                STAKING PROTOCOL
+              </span>
+              <div className="absolute -inset-1 bg-gradient-to-r from-cyan-400/20 via-purple-500/20 to-pink-500/20 blur-lg -z-10"></div>
+            </h1>
+            
+            <div className="flex items-center justify-center gap-2 mb-6">
+              <div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse"></div>
+              <div className="h-px w-16 bg-gradient-to-r from-transparent via-cyan-400 to-transparent"></div>
+              <Sparkles className="h-5 w-5 text-purple-400 animate-pulse animation-delay-300" />
+              <div className="h-px w-16 bg-gradient-to-r from-transparent via-purple-400 to-transparent"></div>
+              <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse animation-delay-700"></div>
+            </div>
+            
+            <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
+              Enter the future of{" "}
+              <span className="text-cyan-400 font-semibold">decentralized staking</span>. 
+              Lock your XNRT tokens in our{" "}
+              <span className="text-purple-400 font-semibold">quantum-secured vaults</span>{" "}
+              and earn rewards through our advanced yield optimization protocols.
+            </p>
+          </div>
         </div>
 
         <Tabs defaultValue="stake" className="w-full">
@@ -186,40 +238,169 @@ const StakePage: React.FC = () => {
           {/* Stake Tokens Tab */}
           <TabsContent value="stake" className="space-y-8">
             {/* Staking Tiers Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {tiers.map((tier: StakingTier) => (
-                <Card
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {tiers.map((tier: StakingTier, index: number) => (
+                <div
                   key={tier.id}
-                  className={`cursor-pointer transition-all duration-300 hover:shadow-xl border-2 ${
-                    selectedTier?.id === tier.id
-                      ? "border-blue-500 bg-blue-50"
-                      : "border-gray-200 hover:border-blue-300"
+                  className={`group relative cursor-pointer transition-all duration-500 hover:scale-105 ${
+                    selectedTier?.id === tier.id ? "scale-105" : ""
                   }`}
                   onClick={() => setSelectedTier(tier)}
                 >
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between">
-                      <CardTitle className="text-xl font-bold text-gray-900">
-                        {tier.name}
-                      </CardTitle>
-                      <Badge className="bg-green-100 text-green-700 hover:bg-green-100">
-                        {tier.roi_percent.toFixed(2)}% ROI
-                      </Badge>
+                  {/* Animated Border Gradient */}
+                  <div className="absolute -inset-0.5 bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 rounded-2xl blur opacity-30 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-tilt"></div>
+                  
+                  {/* Main Card */}
+                  <div
+                    className={`relative bg-gradient-to-br ${
+                      index % 3 === 0 
+                        ? "from-slate-900/90 via-purple-900/50 to-slate-900/90" 
+                        : index % 3 === 1 
+                        ? "from-slate-900/90 via-blue-900/50 to-slate-900/90"
+                        : "from-slate-900/90 via-emerald-900/50 to-slate-900/90"
+                    } backdrop-blur-xl border border-white/20 rounded-2xl p-6 h-full shadow-2xl hover:shadow-cyan-500/25 transition-all duration-500 ${
+                      selectedTier?.id === tier.id 
+                        ? "ring-2 ring-cyan-400/50 shadow-cyan-400/50" 
+                        : ""
+                    }`}
+                  >
+                    {/* Holographic Overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-transparent rounded-2xl pointer-events-none"></div>
+                    
+                    {/* Header Section */}
+                    <div className="relative z-10 mb-6">
+                      <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center gap-3">
+                          <div className={`w-3 h-3 rounded-full animate-pulse ${
+                            index % 3 === 0 
+                              ? "bg-purple-400 shadow-lg shadow-purple-400/50" 
+                              : index % 3 === 1 
+                              ? "bg-cyan-400 shadow-lg shadow-cyan-400/50"
+                              : "bg-emerald-400 shadow-lg shadow-emerald-400/50"
+                          }`}></div>
+                          <h3 className="text-xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
+                            {tier.name}
+                          </h3>
+                        </div>
+                        
+                        {/* ROI Badge with Neon Effect */}
+                        <div className={`relative px-3 py-1 rounded-full border ${
+                          index % 3 === 0 
+                            ? "border-purple-400/50 bg-purple-500/20 text-purple-300" 
+                            : index % 3 === 1 
+                            ? "border-cyan-400/50 bg-cyan-500/20 text-cyan-300"
+                            : "border-emerald-400/50 bg-emerald-500/20 text-emerald-300"
+                        } font-semibold text-sm backdrop-blur-sm`}>
+                          <div className={`absolute inset-0 rounded-full blur-sm ${
+                            index % 3 === 0 
+                              ? "bg-purple-400/30" 
+                              : index % 3 === 1 
+                              ? "bg-cyan-400/30"
+                              : "bg-emerald-400/30"
+                          }`}></div>
+                          <span className="relative z-10">{tier.roi_percent.toFixed(2)}% ROI</span>
+                        </div>
+                      </div>
+
+                      {/* Tier Level Indicator */}
+                      <div className="flex items-center gap-2 mb-4">
+                        {[...Array(index + 1)].map((_, i) => (
+                          <div
+                            key={i}
+                            className={`w-2 h-8 rounded-full ${
+                              index % 3 === 0 
+                                ? "bg-gradient-to-t from-purple-600 to-purple-400" 
+                                : index % 3 === 1 
+                                ? "bg-gradient-to-t from-cyan-600 to-cyan-400"
+                                : "bg-gradient-to-t from-emerald-600 to-emerald-400"
+                            } shadow-lg`}
+                          ></div>
+                        ))}
+                        <span className="text-xs text-gray-400 ml-2 font-medium">
+                          TIER {index + 1}
+                        </span>
+                      </div>
                     </div>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                    <div className="flex items-center gap-2 text-gray-600">
-                      <DollarSign className="h-4 w-4" />
-                      <span className="text-sm">
-                        {tier.min_amount.toLocaleString()} - {tier.max_amount.toLocaleString()} XNRT
-                      </span>
+
+                    {/* Stats Section */}
+                    <div className="relative z-10 space-y-4 mb-6">
+                      {/* Amount Range */}
+                      <div className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm">
+                        <div className={`p-2 rounded-lg ${
+                          index % 3 === 0 
+                            ? "bg-purple-500/20 text-purple-300" 
+                            : index % 3 === 1 
+                            ? "bg-cyan-500/20 text-cyan-300"
+                            : "bg-emerald-500/20 text-emerald-300"
+                        }`}>
+                          <DollarSign className="h-4 w-4" />
+                        </div>
+                        <div className="flex-1">
+                          <div className="text-xs text-gray-400 font-medium">STAKE RANGE</div>
+                          <div className="text-white font-semibold">
+                            {tier.min_amount.toLocaleString()} - {tier.max_amount.toLocaleString()}
+                          </div>
+                          <div className="text-xs text-gray-500">XNRT</div>
+                        </div>
+                      </div>
+
+                      {/* Duration */}
+                      <div className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm">
+                        <div className={`p-2 rounded-lg ${
+                          index % 3 === 0 
+                            ? "bg-purple-500/20 text-purple-300" 
+                            : index % 3 === 1 
+                            ? "bg-cyan-500/20 text-cyan-300"
+                            : "bg-emerald-500/20 text-emerald-300"
+                        }`}>
+                          <Clock className="h-4 w-4" />
+                        </div>
+                        <div className="flex-1">
+                          <div className="text-xs text-gray-400 font-medium">LOCK PERIOD</div>
+                          <div className="text-white font-semibold">{tier.duration_days} Days</div>
+                          <div className="text-xs text-gray-500">Duration</div>
+                        </div>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2 text-gray-600">
-                      <Clock className="h-4 w-4" />
-                      <span className="text-sm">{tier.duration_days} days duration</span>
+
+                    {/* Progress Bar Animation */}
+                    <div className="relative z-10 mb-4">
+                      <div className="h-2 bg-gray-800 rounded-full overflow-hidden">
+                        <div 
+                          className={`h-full rounded-full transition-all duration-1000 ${
+                            index % 3 === 0 
+                              ? "bg-gradient-to-r from-purple-600 to-purple-400" 
+                              : index % 3 === 1 
+                              ? "bg-gradient-to-r from-cyan-600 to-cyan-400"
+                              : "bg-gradient-to-r from-emerald-600 to-emerald-400"
+                          }`}
+                          style={{ width: `${30 + (index * 25)}%` }}
+                        ></div>
+                      </div>
+                      <div className="flex justify-between text-xs text-gray-500 mt-1">
+                        <span>Minimum Risk</span>
+                        <span>Maximum Yield</span>
+                      </div>
                     </div>
-                  </CardContent>
-                </Card>
+
+                    {/* Selection Indicator */}
+                    {selectedTier?.id === tier.id && (
+                      <div className="absolute top-4 right-4 z-20">
+                        <div className="relative">
+                          <div className="absolute inset-0 bg-cyan-400 rounded-full blur-lg opacity-50 animate-pulse"></div>
+                          <Target className="h-6 w-6 text-cyan-300 relative z-10" />
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Hover Effect Particles */}
+                    <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none">
+                      <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-white rounded-full animate-ping"></div>
+                      <div className="absolute top-3/4 right-1/3 w-1 h-1 bg-cyan-400 rounded-full animate-ping animation-delay-300"></div>
+                      <div className="absolute bottom-1/4 left-1/2 w-1 h-1 bg-purple-400 rounded-full animate-ping animation-delay-700"></div>
+                    </div>
+                  </div>
+                </div>
               ))}
             </div>
 
