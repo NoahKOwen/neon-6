@@ -279,14 +279,14 @@ function Dashboard() {
                 Earn Rewards
               </CardTitle>
               <CardDescription className="text-purple-700 text-base">
-                Complete tasks and refer friends to earn additional XNRT rewards
-                through our loyalty program
+                Track your achievements and claim rewards for your staking
+                milestones and platform activities
               </CardDescription>
             </CardHeader>
             <CardContent className="relative z-10 space-y-3">
-              <Link to="/tasks">
+              <Link to="/rewards">
                 <Button className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold py-3 shadow-lg hover:shadow-xl transition-all duration-300">
-                  View Tasks & Rewards
+                  View Achievement Rewards
                   <ArrowUpRight className="ml-2 h-4 w-4" />
                 </Button>
               </Link>

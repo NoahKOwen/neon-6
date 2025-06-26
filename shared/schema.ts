@@ -215,6 +215,42 @@ export const dailyCheckins = pgTable("daily_checkins", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const achievements = pgTable("achievements", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  icon: text("icon").notNull(),
+  category: text("category").notNull(),
+  requirementType: text("requirement_type").notNull(),
+  requirementValue: integer("requirement_value").notNull(),
+  rewardXnrt: integer("reward_xnrt").default(0),
+  badgeColor: text("badge_color").default("gray"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const userAchievements = pgTable("user_achievements", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  achievementId: integer("achievement_id").notNull().references(() => achievements.id),
+  unlockedAt: timestamp("unlocked_at").defaultNow(),
+  progress: integer("progress").default(0),
+  isClaimed: boolean("is_claimed").default(false),
+});
+
+export const userStats = pgTable("user_stats", {
+  userId: integer("user_id").primaryKey().references(() => users.id),
+  totalStaked: integer("total_staked").default(0),
+  totalStakesCount: integer("total_stakes_count").default(0),
+  totalRoiEarned: integer("total_roi_earned").default(0),
+  daysActive: integer("days_active").default(0),
+  longestStakeDays: integer("longest_stake_days").default(0),
+  currentStreakDays: integer("current_streak_days").default(0),
+  highestTierReached: text("highest_tier_reached"),
+  lastActivityDate: timestamp("last_activity_date").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // RELATIONS (unchanged)
 export const usersRelations = relations(users, ({ one, many }) => ({
   wallet: one(xnrtWallets),
@@ -227,6 +263,8 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   loans: many(loans),
   tasks: many(tasks),
   dailyCheckins: many(dailyCheckins),
+  userAchievements: many(userAchievements),
+  userStats: one(userStats),
   referralRewards: many(referralRewards, { relationName: "referrer" }),
   receivedRewards: many(referralRewards, { relationName: "referee" }),
   referrer: one(users, { fields: [users.referredBy], references: [users.id] }),
@@ -309,6 +347,19 @@ export const tasksRelations = relations(tasks, ({ one }) => ({
 
 export const dailyCheckinsRelations = relations(dailyCheckins, ({ one }) => ({
   user: one(users, { fields: [dailyCheckins.userId], references: [users.id] }),
+}));
+
+export const achievementsRelations = relations(achievements, ({ many }) => ({
+  userAchievements: many(userAchievements),
+}));
+
+export const userAchievementsRelations = relations(userAchievements, ({ one }) => ({
+  user: one(users, { fields: [userAchievements.userId], references: [users.id] }),
+  achievement: one(achievements, { fields: [userAchievements.achievementId], references: [achievements.id] }),
+}));
+
+export const userStatsRelations = relations(userStats, ({ one }) => ({
+  user: one(users, { fields: [userStats.userId], references: [users.id] }),
 }));
 
 // Zod schemas (unchanged)
@@ -405,3 +456,6 @@ export type Task = typeof tasks.$inferSelect;
 export type DailyCheckin = typeof dailyCheckins.$inferSelect;
 export type StakingPlan = typeof stakingPlans.$inferSelect;
 export type StakingPosition = typeof stakingPositions.$inferSelect;
+export type Achievement = typeof achievements.$inferSelect;
+export type UserAchievement = typeof userAchievements.$inferSelect;
+export type UserStats = typeof userStats.$inferSelect;

@@ -28,6 +28,7 @@ import AdminMining from "./pages/AdminMining";
 import AdminWithdrawals from "./pages/AdminWithdrawals";
 import EnhancedStaking from "./pages/EnhancedStaking";
 import AdminStakingPlans from "./pages/AdminStakingPlans";
+import Rewards from "./pages/Rewards";
 
 function App() {
   return (
@@ -48,6 +49,7 @@ function App() {
               <Route path="/stake" element={<Stake />} />
               <Route path="/wallet" element={<Wallet />} />
               <Route path="/deposit" element={<Deposit />} />
+              <Route path="/rewards" element={<Rewards />} />
 
               {/* Admin Routes */}
               <Route
