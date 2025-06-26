@@ -32,13 +32,14 @@ export class DatabaseStorage implements IStorage {
         password: users.password,
         role: users.role,
         kycStatus: users.kycStatus,
-        balance: users.balance,
         walletAddress: users.walletAddress,
         referralCode: users.referralCode,
         referredBy: users.referredBy,
         createdAt: users.createdAt,
         updatedAt: users.updatedAt,
         isActive: users.isActive,
+        username: users.username,
+        isSuspicious: users.isSuspicious,
       })
       .from(users)
       .where(eq(users.email, email))
