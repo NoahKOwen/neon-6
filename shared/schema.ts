@@ -61,6 +61,30 @@ export const stakingTiers = pgTable("staking_tiers", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+export const stakingPlans = pgTable("staking_plans", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  tier: text("tier").notNull(),
+  name: text("name").notNull(),
+  durationDays: integer("duration_days").notNull(),
+  dailyRate: integer("daily_rate").notNull(), // XNRT per 10K
+  minXNRT: integer("min_xnrt").notNull(),
+  maxXNRT: integer("max_xnrt").notNull(),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const stakingPositions = pgTable("staking_positions", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  userId: integer("user_id").notNull().references(() => users.id),
+  planId: text("plan_id").notNull().references(() => stakingPlans.id),
+  amount: integer("amount").notNull(),
+  startDate: timestamp("start_date").defaultNow().notNull(),
+  endDate: timestamp("end_date").notNull(),
+  status: text("status", { enum: ["active", "completed", "cancelled"] }).default("active"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const stakes = pgTable("stakes", {
   id: serial("id").primaryKey(),
   userId: integer("user_id")
@@ -223,6 +247,15 @@ export const stakesRelations = relations(stakes, ({ one }) => ({
   }),
 }));
 
+export const stakingPlansRelations = relations(stakingPlans, ({ many }) => ({
+  positions: many(stakingPositions),
+}));
+
+export const stakingPositionsRelations = relations(stakingPositions, ({ one }) => ({
+  user: one(users, { fields: [stakingPositions.userId], references: [users.id] }),
+  plan: one(stakingPlans, { fields: [stakingPositions.planId], references: [stakingPlans.id] }),
+}));
+
 export const referralRewardsRelations = relations(
   referralRewards,
   ({ one }) => ({
@@ -341,6 +374,17 @@ export const insertDailyCheckinSchema = createInsertSchema(dailyCheckins).omit({
   createdAt: true,
 });
 
+export const insertStakingPlanSchema = createInsertSchema(stakingPlans).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertStakingPositionSchema = createInsertSchema(stakingPositions).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -357,3 +401,5 @@ export type LoyaltyScore = typeof loyaltyScores.$inferSelect;
 export type Loan = typeof loans.$inferSelect;
 export type Task = typeof tasks.$inferSelect;
 export type DailyCheckin = typeof dailyCheckins.$inferSelect;
+export type StakingPlan = typeof stakingPlans.$inferSelect;
+export type StakingPosition = typeof stakingPositions.$inferSelect;

@@ -26,6 +26,8 @@ import AdminReferrals from "./pages/AdminReferrals";
 import AdminDeposits from "./pages/AdminDeposits";
 import AdminMining from "./pages/AdminMining";
 import AdminWithdrawals from "./pages/AdminWithdrawals";
+import EnhancedStaking from "./pages/EnhancedStaking";
+import AdminStakingPlans from "./pages/AdminStakingPlans";
 
 function App() {
   return (
@@ -105,6 +107,8 @@ function App() {
 
               {/* 404 Page */}
               <Route path="*" element={<NotFound />} />
+              <Route path="/enhanced-staking" element={<EnhancedStaking />} />
+              <Route path="/admin/staking-plans" element={<AdminStakingPlans />} />
             </Routes>
           </AuthProvider>
         </BrowserRouter>
