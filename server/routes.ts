@@ -13,6 +13,7 @@ import referralRoutes from "./routes/referral.routes";
 import adminUserRoutes from "./routes/adminUser.routes";
 import adminStatsRoutes from "./routes/adminStats.routes";
 import adminMiningRoutes from "./routes/adminMining";
+import miningRoutes from "./routes/mining";
 import depositRoutesNew from "./routes/deposit.routes"; // Corrected import
 import achievementsRoutes from "./routes/achievements.routes";
 import stakingRoutes from "./routes/staking.routes"; // Temporarily disabled due to TypeScript errors
@@ -135,6 +136,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/withdrawal", (await import("./routes/withdrawal.routes")).default);
   
   app.use("/api/achievements", achievementsRoutes);
+  app.use("/api", miningRoutes);
   app.use("/api/staking", stakingRoutes);
   app.use("/api", stakingRoutes); // For direct API endpoints like /api/stakes, /api/stake
   app.use("/api", stakingTiersRoutes);

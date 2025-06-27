@@ -17,7 +17,7 @@ const AD_BOOST_PERCENT = 10; // 10% boost for watching ads
 router.post(
   "/mining/start",
   authenticateToken,
-  requirePermission(PERMISSIONS.MINING_START),
+  requirePermission(PERMISSIONS.START_MINING),
   async (req: AuthenticatedRequest, res: Response) => {
     try {
       const userId = req.user!.userId;
@@ -151,7 +151,7 @@ router.post(
 router.post(
   "/mining/claim",
   authenticateToken,
-  requirePermission(PERMISSIONS.MINING_CLAIM),
+  requirePermission(PERMISSIONS.CLAIM_MINING),
   async (req: AuthenticatedRequest, res: Response) => {
     try {
       const userId = req.user!.userId;
