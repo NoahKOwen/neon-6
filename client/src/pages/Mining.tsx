@@ -27,6 +27,7 @@ export default function Mining() {
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [message, setMessage] = useState("");
+  const [timeLeft, setTimeLeft] = useState(0);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -37,6 +38,29 @@ export default function Mining() {
     }
     fetchMiningStatus();
   }, [navigate]);
+
+  // Auto-refresh timer every second
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    
+    if (status?.hasActiveMining && status.session && !status.session.isCompleted) {
+      setTimeLeft(status.session.timeRemaining);
+      
+      interval = setInterval(() => {
+        setTimeLeft((prev) => {
+          const newTime = Math.max(0, prev - 1);
+          if (newTime === 0) {
+            fetchMiningStatus(); // Refresh status when timer hits 0
+          }
+          return newTime;
+        });
+      }, 1000);
+    }
+    
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [status?.hasActiveMining, status?.session?.isCompleted]);
 
   const fetchMiningStatus = async () => {
     try {
@@ -172,15 +196,13 @@ export default function Mining() {
                   <h3 className="font-medium text-green-800">Mining Active</h3>
                   <p className="text-green-600">
                     Time remaining:{" "}
-                    {status.session.timeRemaining > 0
-                      ? formatTime(status.session.timeRemaining)
-                      : "Completed!"}
+                    {timeLeft > 0 ? formatTime(timeLeft) : "Completed!"}
                   </p>
                   <p className="text-green-600">
                     Current earnings: {status.session.totalReward} XNRT
                   </p>
                   <p className="text-green-600">
-                    Ad boost: {status.session.adBoostPercent}%
+                    Ad boost: {status.session.adBoostPercent}% ({Math.floor(status.session.adBoostPercent / 10)}/5 ads watched)
                   </p>
                 </div>
 

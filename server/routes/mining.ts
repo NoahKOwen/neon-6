@@ -81,7 +81,7 @@ router.post(
   },
 );
 
-// POST /api/mining/ad - Watch ad for +10% boost
+// POST /api/mining/ad - Watch ad for +10% boost (up to 5 times)
 router.post(
   "/mining/ad",
   authenticateToken,
@@ -106,31 +106,37 @@ router.post(
           .json({ error: "No active mining session found" });
       }
 
-      if (activeMining.adBoostPercent >= AD_BOOST_PERCENT) {
-        return res.status(400).json({ error: "Ad boost already applied" });
+      // Check if max ad boosts reached (5 boosts = 50%)
+      if (activeMining.adBoostPercent >= 50) {
+        return res.status(400).json({ error: "Maximum ad boosts reached (5/5)" });
       }
 
-      // Apply ad boost
+      // Apply another +10% boost
+      const newAdBoostPercent = activeMining.adBoostPercent + AD_BOOST_PERCENT;
       const newTotalReward = Math.floor(
-        activeMining.baseReward * (1 + AD_BOOST_PERCENT / 100),
+        activeMining.baseReward * (1 + newAdBoostPercent / 100),
       );
 
       const [updatedSession] = await db
         .update(miningSessions)
         .set({
-          adBoostPercent: AD_BOOST_PERCENT,
+          adBoostPercent: newAdBoostPercent,
           totalReward: newTotalReward,
         })
         .where(eq(miningSessions.id, activeMining.id))
         .returning();
 
+      const adsWatched = Math.floor(newAdBoostPercent / 10);
+      
       res.json({
-        message: "Ad boost applied successfully",
+        message: `Ad boost applied successfully (${adsWatched}/5)`,
         session: {
           id: updatedSession.id,
           baseReward: updatedSession.baseReward,
           adBoostPercent: updatedSession.adBoostPercent,
           totalReward: updatedSession.totalReward,
+          adsWatched: adsWatched,
+          adsRemaining: 5 - adsWatched,
           boostAmount: newTotalReward - activeMining.baseReward,
         },
       });
