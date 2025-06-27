@@ -23,6 +23,7 @@ import {
   Sparkles,
   Zap,
   Shield,
+  ArrowRight
 } from "lucide-react";
 import api from "../api";
 
@@ -268,7 +269,32 @@ function Dashboard() {
             </CardContent>
           </Card>
 
-          {/* Rewards */}
+          {/* Free Mining */}
+          <Card className="bg-gradient-to-br from-orange-50 to-yellow-50 border-orange-200 hover:shadow-lg transition-all duration-300">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-orange-100 rounded-lg">
+                    <span className="text-xl">⛏️</span>
+                  </div>
+                  <h3 className="text-lg font-semibold text-orange-800">Free Mining</h3>
+                </div>
+                <ArrowRight className="w-5 h-5 text-orange-400" />
+              </div>
+              <p className="text-orange-700 mb-4">
+                Start 3-hour mining sessions to earn XNRT tokens. Watch ads for +50% boost rewards
+              </p>
+              <Link 
+                to="/mining" 
+                className="inline-flex items-center gap-2 bg-orange-600 text-white px-4 py-2 rounded-lg hover:bg-orange-700 transition-colors"
+              >
+                Start Mining
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </CardContent>
+          </Card>
+
+          {/* Earn Rewards */}
           <Card className="border-0 shadow-xl bg-gradient-to-br from-purple-50 via-purple-100 to-pink-50 hover:shadow-2xl transition-all duration-500 hover:scale-[1.02] group overflow-hidden relative">
             <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-pink-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             <CardHeader className="relative z-10">

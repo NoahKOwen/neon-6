@@ -110,7 +110,7 @@ export default function Mining() {
     setActionLoading(true);
     try {
       const token = localStorage.getItem("token");
-      const res = await fetch("/api/mining/boost", {
+      const res = await fetch("/api/mining/ad", {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
       });

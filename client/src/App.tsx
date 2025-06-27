@@ -9,7 +9,6 @@ import { RoleGuard } from "./components/RoleGuard";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
-import Mining from "./pages/Mining";
 import Tasks from "./pages/Tasks";
 import Stake from "./pages/Stake";
 import Wallet from "./pages/Wallet";
@@ -30,6 +29,7 @@ import EnhancedStaking from "./pages/EnhancedStaking";
 import AdminStakingPlans from "./pages/AdminStakingPlans";
 import Rewards from "./pages/Rewards";
 import StakingApp from "./pages/StakingApp";
+import Mining from "./pages/Mining";
 
 function App() {
   return (
