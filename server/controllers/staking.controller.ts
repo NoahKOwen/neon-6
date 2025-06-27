@@ -6,8 +6,13 @@ import { Request, Response } from "express";
 // Removed dayjs dependency - using native Date methods instead
 
 export const getStakingTiers = async (_: Request, res: Response) => {
-  const tiers = await db.select().from(stakingTiers);
-  return res.json(tiers);
+  try {
+    const tiers = await db.select().from(stakingTiers);
+    res.json({ tiers });
+  } catch (error) {
+    console.error("Error fetching staking tiers:", error);
+    res.status(500).json({ error: "Failed to fetch staking tiers" });
+  }
 };
 
 export const createStakingPosition = async (req: Request, res: Response) => {
@@ -107,40 +112,79 @@ export const createStake = async (req: Request, res: Response) => {
     const { tierId, amount } = req.body;
     const userId = (req as any).user?.userId; // From auth middleware
 
+    if (!userId) {
+      res.status(401).json({ error: "Authentication required" });
+      return;
+    }
+
+    if (!tierId || !amount || amount <= 0) {
+      res.status(400).json({ error: "Valid tier ID and amount are required" });
+      return;
+    }
+
     const tier = await db
       .select()
       .from(stakingTiers)
       .where(eq(stakingTiers.id, tierId))
       .limit(1);
+    
     if (tier.length === 0) {
-      return res.status(400).json({ message: "Invalid tier" });
+      res.status(400).json({ error: "Invalid tier selected" });
+      return;
+    }
+
+    const selectedTier = tier[0];
+
+    // Validate amount against tier limits
+    if (amount < selectedTier.minAmount) {
+      res.status(400).json({ 
+        error: `Minimum amount for ${selectedTier.name} is ${selectedTier.minAmount} XNRT` 
+      });
+      return;
+    }
+
+    if (amount > selectedTier.maxAmount) {
+      res.status(400).json({ 
+        error: `Maximum amount for ${selectedTier.name} is ${selectedTier.maxAmount} XNRT` 
+      });
+      return;
     }
 
     const startDate = new Date();
     const endDate = new Date(
-      startDate.getTime() + tier[0].durationDays * 24 * 60 * 60 * 1000,
+      startDate.getTime() + selectedTier.durationDays * 24 * 60 * 60 * 1000,
     );
 
-    const result = await db.insert(stakes).values({
+    const newStake = await db.insert(stakes).values({
       userId,
       tierId,
       amount,
       startDate,
       endDate,
       status: "active",
-    });
+    }).returning();
 
-    return res
-      .status(201)
-      .json({ message: "Stake created successfully", result });
+    res.status(201).json({ 
+      success: true,
+      message: "Stake created successfully", 
+      stake: newStake[0],
+      tier: selectedTier
+    });
   } catch (error) {
-    return res.status(500).json({ message: "Error creating stake", error });
+    console.error("Error creating stake:", error);
+    res.status(500).json({ error: "Failed to create stake" });
   }
 };
 
 export const getUserStakes = async (req: Request, res: Response) => {
   try {
     const userId = (req as any).user?.userId; // From auth middleware
+    
+    if (!userId) {
+      res.status(401).json({ error: "Authentication required" });
+      return;
+    }
+
     const userStakes = await db
       .select({
         id: stakes.id,
@@ -157,11 +201,10 @@ export const getUserStakes = async (req: Request, res: Response) => {
       .innerJoin(stakingTiers, eq(stakes.tierId, stakingTiers.id))
       .where(eq(stakes.userId, userId));
 
-    return res.json(userStakes);
+    res.json(userStakes);
   } catch (error) {
-    return res
-      .status(500)
-      .json({ message: "Error fetching user stakes", error });
+    console.error("Error fetching user stakes:", error);
+    res.status(500).json({ error: "Failed to fetch user stakes" });
   }
 };
 
