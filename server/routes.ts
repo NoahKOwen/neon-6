@@ -17,6 +17,7 @@ import depositRoutesNew from "./routes/deposit.routes"; // Corrected import
 import achievementsRoutes from "./routes/achievements.routes";
 import stakingRoutes from "./routes/staking.routes"; // Temporarily disabled due to TypeScript errors
 import stakingTiersRoutes from "./routes/staking-tiers";
+import newStakingRoutes from "./routes/newStaking.routes";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Core API routes
@@ -137,6 +138,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/staking", stakingRoutes);
   app.use("/api", stakingRoutes); // For direct API endpoints like /api/stakes, /api/stake
   app.use("/api", stakingTiersRoutes);
+  app.use("/api", newStakingRoutes); // New staking API endpoints
 
   const httpServer = createServer(app);
   return httpServer;
