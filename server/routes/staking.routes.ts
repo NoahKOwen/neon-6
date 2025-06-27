@@ -1,25 +1,45 @@
-
-import express from "express";
-import {
-  getStakingTiers,
-  createStakingTier,
-  deleteStakingTier,
-  createStake,
-  getUserStakes,
-  claimStake,
-} from "../controllers/staking.controller";
+import { Router } from "express";
 import { authenticateToken } from "../middleware/auth";
+import { requirePermission } from "../middleware/rbac";
+import { financialLimiter } from "../middleware/rateLimiter";
+import * as stakingController from "../controllers/staking.controller";
 
-const router = express.Router();
+const router = Router();
 
-// Public routes
-router.get("/staking-tiers", getStakingTiers);
+// ✅ Public: Get all staking tiers
+router.get("/tiers", stakingController.getStakingTiers);
 
-// Protected routes (require authentication)
-router.post("/staking-tiers", authenticateToken, createStakingTier);
-router.delete("/staking-tiers/:id", authenticateToken, deleteStakingTier);
-router.post("/stake", authenticateToken, createStake);
-router.get("/stakes", authenticateToken, getUserStakes);
-router.post("/stake/claim/:id", authenticateToken, claimStake);
+// ✅ Admin: Create staking tier
+router.post(
+  "/tiers",
+  authenticateToken,
+  requirePermission("MANAGE_STAKING_TIERS"),
+  stakingController.createStakingTier,
+);
+
+// ✅ Admin: Delete staking tier
+router.delete(
+  "/tiers/:id",
+  authenticateToken,
+  requirePermission("MANAGE_STAKING_TIERS"),
+  stakingController.deleteStakingTier,
+);
+
+// ✅ Authenticated user: Create stake
+router.post(
+  "/",
+  financialLimiter,
+  authenticateToken,
+  requirePermission("FINANCIAL_TRANSACTIONS"),
+  stakingController.createStake,
+);
+
+// ✅ Authenticated user: Get own stakes
+router.get(
+  "/",
+  authenticateToken,
+  requirePermission("VIEW_STAKES"),
+  stakingController.getUserStakes,
+);
 
 export default router;
