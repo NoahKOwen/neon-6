@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import API from "../api";
 
 interface StakingTier {
@@ -77,9 +77,9 @@ const Stake: React.FC = () => {
       setSelectedTierId(null);
       setAmount(0);
 
-      // Refresh stakes data
+      // Refresh stakes
       const stakesRes = await API.get("/stakes");
-      setStakes(stakesRes.data);
+      setStakes(stakesRes.data?.stakes || stakesRes.data || []);
     } catch (err: any) {
       console.error(err);
       setMessage(err.response?.data?.error || "Failed to create stake.");
@@ -142,13 +142,13 @@ const Stake: React.FC = () => {
         {selectedTierId && (
           <p className="text-xs text-gray-500 mt-1">
             Range:{" "}
-            {(tiers
-              .find((t) => t.id === selectedTierId)
-              ?.minAmount || 0).toLocaleString()}{" "}
+            {(
+              tiers.find((t) => t.id === selectedTierId)?.minAmount || 0
+            ).toLocaleString()}{" "}
             -{" "}
-            {(tiers
-              .find((t) => t.id === selectedTierId)
-              ?.maxAmount || 0).toLocaleString()}{" "}
+            {(
+              tiers.find((t) => t.id === selectedTierId)?.maxAmount || 0
+            ).toLocaleString()}{" "}
             XNRT
           </p>
         )}
@@ -163,12 +163,10 @@ const Stake: React.FC = () => {
 
       {message && <p className="mt-4 text-sm text-red-600">{message}</p>}
 
-      {/* Display Active Stakes */}
+      {/* Active Stakes */}
       <div className="mt-8">
         <h3 className="text-lg font-bold mb-4">Your Active Stakes</h3>
-        {stakes.length === 0 ? (
-          <p className="text-gray-500">No active stakes found</p>
-        ) : (
+        {Array.isArray(stakes) && stakes.length > 0 ? (
           <div className="space-y-4">
             {stakes.map((stake) => (
               <div key={stake.id} className="border p-4 rounded">
@@ -189,6 +187,8 @@ const Stake: React.FC = () => {
               </div>
             ))}
           </div>
+        ) : (
+          <p className="text-gray-500">No active stakes found</p>
         )}
       </div>
     </div>
