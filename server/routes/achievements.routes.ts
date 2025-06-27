@@ -1,16 +1,19 @@
-import { Router } from "express";
-import { AchievementsController } from "../controllers/achievements.controller";
-import { authenticateToken } from "../middleware/auth";
+import { Router } from 'express';
+import { authenticateToken } from '../middleware/auth';
+import { getUserAchievements, claimAchievement, getAllAchievements, getAchievementStats } from '../controllers/achievements.controller';
 
 const router = Router();
 
-// Public routes
-router.get("/", AchievementsController.getAllAchievements);
+// Get user's achievements with progress
+router.get('/my-progress', authenticateToken, getUserAchievements);
 
-// Protected routes
-router.get("/my-progress", authenticateToken, AchievementsController.getMyProgress);
-router.get("/stats", authenticateToken, AchievementsController.getAchievementStats);
-router.post("/claim/:id", authenticateToken, AchievementsController.claimAchievement);
-router.post("/check-progress", authenticateToken, AchievementsController.checkAndUnlockAchievements);
+// Claim an achievement reward
+router.post('/claim/:achievementId', authenticateToken, claimAchievement);
+
+// Get achievement stats
+router.get('/stats', authenticateToken, getAchievementStats);
+
+// Get all achievements (for admin or public view)
+router.get('/', getAllAchievements);
 
 export default router;

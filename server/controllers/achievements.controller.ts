@@ -1,407 +1,324 @@
-import { Request, Response } from "express";
-import { db } from "../db";
-import { achievements, userAchievements, userStats, users, xnrtWallets, stakes, stakingTiers } from "../../shared/schema";
-import { eq, and, sql } from "drizzle-orm";
-import { AuthenticatedRequest } from "../middleware/auth";
+import { Request, Response } from 'express';
+import { db } from '../db';
+import { achievements, userAchievements, xnrtWallets } from '../../shared/schema';
+import { eq, and, sql } from 'drizzle-orm';
 
-export class AchievementsController {
-  /**
-   * GET /api/achievements - Get all available achievements
-   */
-  static async getAllAchievements(req: Request, res: Response) {
-    try {
-      const allAchievements = await db
-        .select()
-        .from(achievements)
-        .where(eq(achievements.isActive, true))
-        .orderBy(achievements.category, achievements.requirementValue);
+interface AuthenticatedRequest extends Request {
+  user?: {
+    id: number;
+    email: string;
+    role: string;
+  };
+}
 
-      res.json(allAchievements);
-    } catch (error) {
-      console.error("Error fetching achievements:", error);
-      res.status(500).json({ error: "Failed to fetch achievements" });
+// Get user's achievements with progress
+export async function getUserAchievements(req: AuthenticatedRequest, res: Response) {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ error: 'User not authenticated' });
     }
-  }
 
-  /**
-   * GET /api/achievements/my-progress - Get user's achievement progress
-   */
-  static async getMyProgress(req: AuthenticatedRequest, res: Response) {
-    try {
-      const userId = req.user?.userId;
-      if (!userId) {
-        return res.status(401).json({ error: "Unauthorized" });
-      }
+    // Get all achievements with user progress
+    const allAchievements = await db
+      .select({
+        id: achievements.id,
+        name: achievements.name,
+        description: achievements.description,
+        icon: achievements.icon,
+        category: achievements.category,
+        requirementType: achievements.requirementType,
+        requirementValue: achievements.requirementValue,
+        rewardXnrt: achievements.rewardXnrt,
+        badgeColor: achievements.badgeColor,
+        isActive: achievements.isActive,
+        createdAt: achievements.createdAt,
+        // User progress fields (will be null if user hasn't started)
+        currentProgress: userAchievements.progress,
+        isClaimed: userAchievements.isClaimed,
+        unlockedAt: userAchievements.unlockedAt,
+      })
+      .from(achievements)
+      .leftJoin(
+        userAchievements,
+        and(
+          eq(userAchievements.achievementId, achievements.id),
+          eq(userAchievements.userId, userId)
+        )
+      )
+      .where(eq(achievements.isActive, true));
 
-      // Get user achievements with achievement details
-      const userAchievementsList = await db
-        .select({
-          id: userAchievements.id,
-          achievementId: userAchievements.achievementId,
-          progress: userAchievements.progress,
-          isClaimed: userAchievements.isClaimed,
-          unlockedAt: userAchievements.unlockedAt,
-          name: achievements.name,
-          description: achievements.description,
-          icon: achievements.icon,
-          category: achievements.category,
-          requirementType: achievements.requirementType,
-          requirementValue: achievements.requirementValue,
-          rewardXnrt: achievements.rewardXnrt,
-          badgeColor: achievements.badgeColor,
-        })
-        .from(userAchievements)
-        .leftJoin(achievements, eq(userAchievements.achievementId, achievements.id))
-        .where(eq(userAchievements.userId, userId));
+    // Calculate progress percentage and set defaults
+    const achievementsWithProgress = allAchievements.map(achievement => {
+      const currentProgress = achievement.currentProgress || 0;
+      const progressPercentage = achievement.requirementValue > 0 
+        ? Math.min((currentProgress / achievement.requirementValue) * 100, 100)
+        : 0;
 
-      // Get all achievements to show progress for uncompleted ones
-      const allAchievements = await db
-        .select()
-        .from(achievements)
-        .where(eq(achievements.isActive, true));
+      // Determine completion status based on progress
+      const isCompleted = currentProgress >= achievement.requirementValue;
+      const isUnlocked = currentProgress > 0 || achievement.unlockedAt !== null;
 
-      // Calculate user stats from stakes table
-      const stakesData = await db
-        .select({
-          amount: stakes.amount,
-          durationDays: stakingTiers.durationDays,
-          roiPercent: stakingTiers.roiPercent,
-          tierName: stakingTiers.name,
-          startDate: stakes.startDate,
-          endDate: stakes.endDate,
-          status: stakes.status,
-        })
-        .from(stakes)
-        .leftJoin(stakingTiers, eq(stakes.tierId, stakingTiers.id))
-        .where(eq(stakes.userId, userId));
-
-      // Calculate comprehensive stats
-      const totalStaked = stakesData.reduce((sum, stake) => sum + (stake.amount || 0), 0);
-      const totalStakesCount = stakesData.length;
-      const longestStakeDays = Math.max(...stakesData.map(s => s.durationDays || 0), 0);
-      
-      // Calculate ROI earned (simplified calculation)
-      const totalRoiEarned = stakesData.reduce((sum, stake) => {
-        if (stake.status === 'matured' && stake.amount && stake.roiPercent) {
-          return sum + Math.floor((stake.amount * parseFloat(stake.roiPercent.toString())) / 100);
-        }
-        return sum;
-      }, 0);
-
-      // Calculate days active (days since first stake)
-      const firstStakeDate = stakesData.length > 0 
-        ? Math.min(...stakesData.map(s => new Date(s.startDate || '').getTime()).filter(t => !isNaN(t)))
-        : Date.now();
-      const daysActive = Math.floor((Date.now() - firstStakeDate) / (1000 * 60 * 60 * 24));
-
-      const stats = {
-        totalStaked,
-        totalStakesCount,
-        totalRoiEarned,
-        daysActive: Math.max(daysActive, 0),
-        longestStakeDays,
-        currentStreakDays: 0, // Would need more complex calculation
-        highestTierReached: stakesData.length > 0 ? stakesData[0]?.tierName || null : null,
+      return {
+        ...achievement,
+        currentProgress,
+        progressPercentage,
+        isUnlocked,
+        isCompleted,
+        isClaimed: achievement.isClaimed || false,
       };
+    });
 
-      // Calculate progress for all achievements
-      const progressData = allAchievements.map((achievement) => {
-        const userProgress = userAchievementsList.find(
-          (ua) => ua.achievementId === achievement.id
-        );
+    res.json(achievementsWithProgress);
 
-        let currentProgress = 0;
-        switch (achievement.requirementType) {
-          case "total_staked":
-            currentProgress = stats.totalStaked || 0;
-            break;
-          case "stakes_count":
-            currentProgress = stats.totalStakesCount || 0;
-            break;
-          case "roi_earned":
-            currentProgress = stats.totalRoiEarned || 0;
-            break;
-          case "days_active":
-            currentProgress = stats.daysActive || 0;
-            break;
-          case "longest_stake_days":
-            currentProgress = stats.longestStakeDays || 0;
-            break;
-          case "current_streak_days":
-            currentProgress = stats.currentStreakDays || 0;
-            break;
-          case "tier_reached":
-            // This would need tier mapping logic
-            currentProgress = 0;
-            break;
-          default:
-            currentProgress = 0;
-        }
-
-        const isCompleted = currentProgress >= achievement.requirementValue;
-        const progressPercentage = Math.min(
-          (currentProgress / achievement.requirementValue) * 100,
-          100
-        );
-
-        return {
-          ...achievement,
-          currentProgress,
-          progressPercentage,
-          isCompleted,
-          isUnlocked: !!userProgress,
-          isClaimed: userProgress?.isClaimed || false,
-          unlockedAt: userProgress?.unlockedAt,
-        };
-      });
-
-      res.json({
-        achievements: progressData,
-        userStats: stats,
-      });
-    } catch (error) {
-      console.error("Error fetching user progress:", error);
-      res.status(500).json({ error: "Failed to fetch achievement progress" });
-    }
+  } catch (error) {
+    console.error('Error fetching user achievements:', error);
+    res.status(500).json({ error: 'Failed to fetch achievements' });
   }
+}
 
-  /**
-   * POST /api/achievements/claim/:id - Claim achievement reward
-   */
-  static async claimAchievement(req: AuthenticatedRequest, res: Response) {
-    try {
-      const userId = req.user?.userId;
-      const achievementId = parseInt(req.params.id);
+// Claim an achievement reward
+export async function claimAchievement(req: AuthenticatedRequest, res: Response) {
+  try {
+    const userId = req.user?.id;
+    const achievementId = parseInt(req.params.achievementId);
 
-      if (!userId) {
-        return res.status(401).json({ error: "Unauthorized" });
-      }
+    if (!userId) {
+      return res.status(401).json({ error: 'User not authenticated' });
+    }
 
-      // Check if achievement exists and is completed
-      const userAchievement = await db
-        .select()
-        .from(userAchievements)
+    if (!achievementId) {
+      return res.status(400).json({ error: 'Achievement ID is required' });
+    }
+
+    // Check if achievement exists and user has completed it
+    const userAchievement = await db
+      .select()
+      .from(userAchievements)
+      .where(
+        and(
+          eq(userAchievements.userId, userId),
+          eq(userAchievements.achievementId, achievementId)
+        )
+      )
+      .limit(1);
+
+    if (!userAchievement.length) {
+      return res.status(404).json({ error: 'Achievement not found or not unlocked' });
+    }
+
+    const achievement = userAchievement[0];
+    
+    // Get achievement details for requirement checking
+    const achievementDetails = await db
+      .select()
+      .from(achievements)
+      .where(eq(achievements.id, achievementId))
+      .limit(1);
+
+    if (!achievementDetails.length) {
+      return res.status(404).json({ error: 'Achievement details not found' });
+    }
+
+    const details = achievementDetails[0];
+    const currentProgress = achievement.progress || 0;
+    const isCompleted = currentProgress >= details.requirementValue;
+
+    if (!isCompleted) {
+      return res.status(400).json({ error: 'Achievement not completed yet' });
+    }
+
+    if (achievement.isClaimed) {
+      return res.status(400).json({ error: 'Achievement already claimed' });
+    }
+
+    const rewardAmount = details.rewardXnrt;
+
+    // Start transaction
+    await db.transaction(async (tx) => {
+      // Mark achievement as claimed
+      await tx
+        .update(userAchievements)
+        .set({ 
+          isClaimed: true,
+        })
         .where(
           and(
             eq(userAchievements.userId, userId),
             eq(userAchievements.achievementId, achievementId)
           )
+        );
+
+      // Add XNRT reward to user's wallet
+      const existingWallet = await tx
+        .select()
+        .from(xnrtWallets)
+        .where(eq(xnrtWallets.userId, userId))
+        .limit(1);
+
+      if (existingWallet.length > 0) {
+        // Update existing wallet
+        await tx
+          .update(xnrtWallets)
+          .set({
+            balance: sql`${xnrtWallets.balance} + ${rewardAmount}`,
+          })
+          .where(eq(xnrtWallets.userId, userId));
+      } else {
+        // Create new wallet
+        await tx
+          .insert(xnrtWallets)
+          .values({
+            userId: userId,
+            balance: rewardAmount,
+          });
+      }
+    });
+
+    res.json({
+      success: true,
+      message: 'Achievement claimed successfully',
+      reward: rewardAmount
+    });
+
+  } catch (error) {
+    console.error('Error claiming achievement:', error);
+    res.status(500).json({ error: 'Failed to claim achievement' });
+  }
+}
+
+// Update user achievement progress (internal function)
+export async function updateAchievementProgress(
+  userId: number,
+  requirementType: string,
+  newValue: number
+) {
+  try {
+    // Get all achievements of this type
+    const relevantAchievements = await db
+      .select()
+      .from(achievements)
+      .where(
+        and(
+          eq(achievements.requirementType, requirementType),
+          eq(achievements.isActive, true)
+        )
+      );
+
+    for (const achievement of relevantAchievements) {
+      // Check if user already has this achievement
+      const existingUserAchievement = await db
+        .select()
+        .from(userAchievements)
+        .where(
+          and(
+            eq(userAchievements.userId, userId),
+            eq(userAchievements.achievementId, achievement.id)
+          )
         )
         .limit(1);
 
-      if (!userAchievement.length) {
-        return res.status(404).json({ error: "Achievement not unlocked" });
-      }
-
-      if (userAchievement[0].isClaimed) {
-        return res.status(400).json({ error: "Achievement already claimed" });
-      }
-
-      // Get achievement details
-      const achievement = await db
-        .select()
-        .from(achievements)
-        .where(eq(achievements.id, achievementId))
-        .limit(1);
-
-      if (!achievement.length) {
-        return res.status(404).json({ error: "Achievement not found" });
-      }
-
-      // Mark as claimed and update user wallet
-      await db.transaction(async (tx) => {
-        // Mark achievement as claimed
-        await tx
+      if (existingUserAchievement.length > 0) {
+        // Update existing achievement progress
+        await db
           .update(userAchievements)
-          .set({ isClaimed: true })
+          .set({
+            progress: newValue,
+            unlockedAt: newValue > 0 && !existingUserAchievement[0].unlockedAt 
+              ? new Date() 
+              : existingUserAchievement[0].unlockedAt,
+          })
           .where(
             and(
               eq(userAchievements.userId, userId),
-              eq(userAchievements.achievementId, achievementId)
+              eq(userAchievements.achievementId, achievement.id)
             )
           );
-
-        // Add reward to user wallet
-        if (achievement[0]?.rewardXnrt && achievement[0].rewardXnrt > 0) {
-          await tx
-            .update(xnrtWallets)
-            .set({
-              balance: sql`balance + ${achievement[0].rewardXnrt}`,
-            })
-            .where(eq(xnrtWallets.userId, userId));
-        }
-      });
-
-      res.json({
-        message: "Achievement claimed successfully",
-        reward: achievement[0].rewardXnrt,
-      });
-    } catch (error) {
-      console.error("Error claiming achievement:", error);
-      res.status(500).json({ error: "Failed to claim achievement" });
-    }
-  }
-
-  /**
-   * GET /api/achievements/stats - Get achievement statistics
-   */
-  static async getAchievementStats(req: AuthenticatedRequest, res: Response) {
-    try {
-      const userId = req.user?.userId;
-      if (!userId) {
-        return res.status(401).json({ error: "Unauthorized" });
-      }
-
-      // Get user achievement counts
-      const [totalAchievements] = await db
-        .select({ count: sql<number>`count(*)` })
-        .from(achievements)
-        .where(eq(achievements.isActive, true));
-
-      const [unlockedAchievements] = await db
-        .select({ count: sql<number>`count(*)` })
-        .from(userAchievements)
-        .where(eq(userAchievements.userId, userId));
-
-      const [claimedAchievements] = await db
-        .select({ count: sql<number>`count(*)` })
-        .from(userAchievements)
-        .where(
-          and(
-            eq(userAchievements.userId, userId),
-            eq(userAchievements.isClaimed, true)
-          )
-        );
-
-      const [totalRewardsClaimed] = await db
-        .select({ total: sql<number>`sum(${achievements.rewardXnrt})` })
-        .from(userAchievements)
-        .leftJoin(achievements, eq(userAchievements.achievementId, achievements.id))
-        .where(
-          and(
-            eq(userAchievements.userId, userId),
-            eq(userAchievements.isClaimed, true)
-          )
-        );
-
-      res.json({
-        totalAchievements: totalAchievements.count || 0,
-        unlockedAchievements: unlockedAchievements.count || 0,
-        claimedAchievements: claimedAchievements.count || 0,
-        totalRewardsClaimed: totalRewardsClaimed.total || 0,
-        completionPercentage: Math.round(
-          ((unlockedAchievements.count || 0) / (totalAchievements.count || 1)) * 100
-        ),
-      });
-    } catch (error) {
-      console.error("Error fetching achievement stats:", error);
-      res.status(500).json({ error: "Failed to fetch achievement statistics" });
-    }
-  }
-
-  /**
-   * POST /api/achievements/check-progress - Check and unlock achievements
-   */
-  static async checkAndUnlockAchievements(req: AuthenticatedRequest, res: Response) {
-    try {
-      const userId = req.user?.userId;
-      if (!userId) {
-        return res.status(401).json({ error: "Unauthorized" });
-      }
-
-      // This would be called after significant user actions
-      await AchievementsController.updateUserProgress(userId);
-      
-      res.json({ message: "Achievement progress updated" });
-    } catch (error) {
-      console.error("Error checking achievements:", error);
-      res.status(500).json({ error: "Failed to check achievements" });
-    }
-  }
-
-  /**
-   * Helper method to update user progress and unlock achievements
-   */
-  static async updateUserProgress(userId: number) {
-    try {
-      // Calculate current user stats
-      const statsData = await db
-        .select({
-          totalStaked: sql<number>`COALESCE(SUM(amount), 0)`,
-          stakesCount: sql<number>`COALESCE(COUNT(*), 0)`,
-          longestStakeDays: sql<number>`COALESCE(MAX(duration), 0)`,
-        })
-        .from(sql`(SELECT amount, duration FROM stakes WHERE user_id = ${userId}) as user_stakes`);
-
-      const stats = statsData[0] || { totalStaked: 0, stakesCount: 0, longestStakeDays: 0 };
-
-      // Update user stats
-      await db
-        .insert(userStats)
-        .values({
-          userId,
-          totalStaked: stats.totalStaked,
-          totalStakesCount: stats.stakesCount,
-          longestStakeDays: stats.longestStakeDays,
-          updatedAt: new Date(),
-        })
-        .onConflictDoUpdate({
-          target: userStats.userId,
-          set: {
-            totalStaked: stats.totalStaked,
-            totalStakesCount: stats.stakesCount,
-            longestStakeDays: stats.longestStakeDays,
-            updatedAt: new Date(),
-          },
-        });
-
-      // Check for new achievements to unlock
-      const allAchievements = await db
-        .select()
-        .from(achievements)
-        .where(eq(achievements.isActive, true));
-
-      const existingAchievements = await db
-        .select({ achievementId: userAchievements.achievementId })
-        .from(userAchievements)
-        .where(eq(userAchievements.userId, userId));
-
-      const existingIds = new Set(existingAchievements.map(a => a.achievementId));
-
-      // Check each achievement
-      for (const achievement of allAchievements) {
-        if (existingIds.has(achievement.id)) continue;
-
-        let currentProgress = 0;
-        let shouldUnlock = false;
-
-        switch (achievement.requirementType) {
-          case "total_staked":
-            currentProgress = stats.totalStaked;
-            shouldUnlock = currentProgress >= achievement.requirementValue;
-            break;
-          case "stakes_count":
-            currentProgress = stats.stakesCount;
-            shouldUnlock = currentProgress >= achievement.requirementValue;
-            break;
-          case "longest_stake_days":
-            currentProgress = stats.longestStakeDays;
-            shouldUnlock = currentProgress >= achievement.requirementValue;
-            break;
-          // Add other requirement types as needed
-        }
-
-        if (shouldUnlock) {
-          await db.insert(userAchievements).values({
-            userId,
+      } else if (newValue > 0) {
+        // Create new user achievement record only if there's progress
+        await db
+          .insert(userAchievements)
+          .values({
+            userId: userId,
             achievementId: achievement.id,
-            progress: currentProgress,
+            progress: newValue,
             isClaimed: false,
+            unlockedAt: new Date(),
           });
-        }
       }
-    } catch (error) {
-      console.error("Error updating user progress:", error);
     }
+
+  } catch (error) {
+    console.error('Error updating achievement progress:', error);
+  }
+}
+
+// Get all achievements (admin function)
+export async function getAllAchievements(req: Request, res: Response) {
+  try {
+    const allAchievements = await db
+      .select()
+      .from(achievements)
+      .where(eq(achievements.isActive, true));
+
+    res.json(allAchievements);
+
+  } catch (error) {
+    console.error('Error fetching all achievements:', error);
+    res.status(500).json({ error: 'Failed to fetch achievements' });
+  }
+}
+
+// Get achievement stats for user dashboard
+export async function getAchievementStats(req: AuthenticatedRequest, res: Response) {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ error: 'User not authenticated' });
+    }
+
+    // Get total achievements count
+    const totalAchievements = await db
+      .select({ count: sql<number>`COUNT(*)` })
+      .from(achievements)
+      .where(eq(achievements.isActive, true));
+
+    // Get user achievements
+    const userAchievements = await db
+      .select()
+      .from(userAchievements)
+      .where(eq(userAchievements.userId, userId));
+
+    // Calculate stats
+    const unlockedAchievements = userAchievements.filter(ua => ua.unlockedAt !== null).length;
+    const claimedAchievements = userAchievements.filter(ua => ua.isClaimed).length;
+    
+    // Get achievement details for reward calculation
+    const achievementDetails = await db
+      .select()
+      .from(achievements)
+      .where(eq(achievements.isActive, true));
+
+    const totalRewardsClaimed = userAchievements
+      .filter(ua => ua.isClaimed)
+      .reduce((sum, ua) => {
+        const achievement = achievementDetails.find(ad => ad.id === ua.achievementId);
+        return sum + (achievement?.rewardXnrt || 0);
+      }, 0);
+
+    const totalCount = totalAchievements[0]?.count || 0;
+    const completionPercentage = totalCount > 0 ? (claimedAchievements / totalCount) * 100 : 0;
+
+    res.json({
+      totalAchievements: totalCount,
+      unlockedAchievements,
+      claimedAchievements,
+      totalRewardsClaimed,
+      completionPercentage: Math.round(completionPercentage * 100) / 100
+    });
+
+  } catch (error) {
+    console.error('Error fetching achievement stats:', error);
+    res.status(500).json({ error: 'Failed to fetch achievement stats' });
   }
 }

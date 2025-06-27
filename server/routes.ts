@@ -16,7 +16,7 @@ import adminMiningRoutes from "./routes/adminMining";
 import miningRoutes from "./routes/mining";
 import depositRoutesNew from "./routes/deposit.routes"; // Corrected import
 import achievementsRoutes from "./routes/achievements.routes";
-import stakingRoutes from "./routes/staking.routes"; // Temporarily disabled due to TypeScript errors
+import stakingRoutes from "./routes/staking.routes";
 import stakingTiersRoutes from "./routes/staking-tiers";
 // import newStakingRoutes from "./routes/newStaking.routes"; // Temporarily disabled
 
