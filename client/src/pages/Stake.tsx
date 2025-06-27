@@ -33,8 +33,8 @@ const Stake: React.FC = () => {
           API.get("/staking-tiers"),
           API.get("/stakes"),
         ]);
-        setTiers(tiersRes.data);
-        setStakes(stakesRes.data);
+        setTiers(tiersRes.data?.tiers || tiersRes.data || []);
+        setStakes(stakesRes.data?.stakes || stakesRes.data || []);
       } catch (err) {
         console.error("Failed to load data:", err);
         setMessage("Failed to load staking data");
@@ -109,8 +109,8 @@ const Stake: React.FC = () => {
           {tiers.map((tier) => (
             <option key={tier.id} value={tier.id}>
               {tier.name} - {tier.durationDays} days @{" "}
-              {Number(tier.roiPercent).toFixed(2)}% (Min:{" "}
-              {tier.minAmount.toLocaleString()})
+              {Number(tier.roiPercent || 0).toFixed(2)}% (Min:{" "}
+              {(tier.minAmount || 0).toLocaleString()})
             </option>
           ))}
         </select>
@@ -135,20 +135,20 @@ const Stake: React.FC = () => {
           }
           placeholder={
             selectedTierId
-              ? `Min: ${tiers.find((t) => t.id === selectedTierId)?.minAmount.toLocaleString()} XNRT`
+              ? `Min: ${(tiers.find((t) => t.id === selectedTierId)?.minAmount || 0).toLocaleString()} XNRT`
               : "Enter amount"
           }
         />
         {selectedTierId && (
           <p className="text-xs text-gray-500 mt-1">
             Range:{" "}
-            {tiers
+            {(tiers
               .find((t) => t.id === selectedTierId)
-              ?.minAmount.toLocaleString()}{" "}
+              ?.minAmount || 0).toLocaleString()}{" "}
             -{" "}
-            {tiers
+            {(tiers
               .find((t) => t.id === selectedTierId)
-              ?.maxAmount.toLocaleString()}{" "}
+              ?.maxAmount || 0).toLocaleString()}{" "}
             XNRT
           </p>
         )}

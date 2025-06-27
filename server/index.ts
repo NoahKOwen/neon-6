@@ -62,8 +62,8 @@ initializeCronJobs();
   // ALWAYS serve the app on port 5000
   // this serves both the API and the client.
   // It is the only port that is not firewalled.
-  const PORT = process.env.PORT || 3000;
-  app.listen(PORT, () => {
+  const PORT = parseInt(process.env.PORT as string) || 5000;
+  server.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
   });
 })();

@@ -35,7 +35,7 @@ export const calculateStake = async (req: Request, res: Response) => {
     });
   } catch (error) {
     console.error("Error calculating stake:", error);
-    res.status(500).json({
+    return res.status(500).json({
       error: "Failed to calculate stake returns"
     });
   }
@@ -56,7 +56,7 @@ export const getTiers = async (req: Request, res: Response) => {
     });
   } catch (error) {
     console.error("Error fetching tiers:", error);
-    res.status(500).json({
+    return res.status(500).json({
       error: "Failed to fetch staking tiers"
     });
   }
@@ -119,7 +119,7 @@ export const submitStake = async (req: AuthenticatedRequest, res: Response) => {
     });
   } catch (error) {
     console.error("Error submitting stake:", error);
-    res.status(500).json({
+    return res.status(500).json({
       error: "Failed to submit stake"
     });
   }
@@ -149,7 +149,7 @@ export const getUserStakes = async (req: AuthenticatedRequest, res: Response) =>
     });
   } catch (error) {
     console.error("Error fetching user stakes:", error);
-    res.status(500).json({
+    return res.status(500).json({
       error: "Failed to fetch user stakes"
     });
   }
