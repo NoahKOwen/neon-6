@@ -9,7 +9,7 @@ interface MiningSession {
   startTime: string;
   endTime: string;
   baseReward: number;
-  adBoosts: number;
+  adBoostPercent: number;
   totalReward: number;
   status: string;
   timeRemaining: number;
@@ -66,7 +66,7 @@ export default function Mining() {
   const fetchMiningStatus = async () => {
     try {
       const token = localStorage.getItem("token");
-      const res = await fetch("/api/mining/status", {
+      const res = await fetch(`${window.location.origin}/api/mining/status`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -87,7 +87,7 @@ export default function Mining() {
     setActionLoading(true);
     try {
       const token = localStorage.getItem("token");
-      const res = await fetch("/api/mining/start", {
+      const res = await fetch(`${window.location.origin}/api/mining/start`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -110,7 +110,7 @@ export default function Mining() {
     setActionLoading(true);
     try {
       const token = localStorage.getItem("token");
-      const res = await fetch("/api/mining/ad", {
+      const res = await fetch(`${window.location.origin}/api/mining/ad`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -133,7 +133,7 @@ export default function Mining() {
     setActionLoading(true);
     try {
       const token = localStorage.getItem("token");
-      const res = await fetch("/api/mining/claim", {
+      const res = await fetch(`${window.location.origin}/api/mining/claim`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -159,8 +159,12 @@ export default function Mining() {
     return `${hours}:${minutes.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
   };
 
-  const calculateTotalReward = (baseReward: number, adBoosts: number) => {
-    return baseReward + (baseReward * 0.1 * adBoosts);
+  const calculateTotalReward = (baseReward: number, adBoostPercent: number) => {
+    return baseReward * (1 + adBoostPercent / 100);
+  };
+
+  const getAdBoostCount = (adBoostPercent: number) => {
+    return Math.floor(adBoostPercent / 10);
   };
 
   const getProgressPercentage = () => {
@@ -308,14 +312,14 @@ export default function Mining() {
                         <span className="font-medium">{status.session.baseReward} XNRT</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-yellow-700">Ad boosts ({status.session.adBoosts || 0}/5):</span>
-                        <span className="font-medium">+{((status.session.adBoosts || 0) * 10)}%</span>
+                        <span className="text-yellow-700">Ad boosts ({getAdBoostCount(status.session.adBoostPercent || 0)}/5):</span>
+                        <span className="font-medium">+{status.session.adBoostPercent || 0}%</span>
                       </div>
                       <hr className="border-yellow-300" />
                       <div className="flex justify-between font-semibold">
                         <span className="text-yellow-800">Total reward:</span>
                         <span className="text-yellow-800">
-                          {calculateTotalReward(status.session.baseReward, status.session.adBoosts || 0).toFixed(2)} XNRT
+                          {calculateTotalReward(status.session.baseReward, status.session.adBoostPercent || 0).toFixed(2)} XNRT
                         </span>
                       </div>
                     </div>
@@ -325,7 +329,7 @@ export default function Mining() {
                   <div className="flex flex-col sm:flex-row gap-4">
                     
                     {/* Ad Boost Button */}
-                    {(status.session.adBoosts || 0) < 5 && !status.session.isCompleted && (
+                    {getAdBoostCount(status.session.adBoostPercent || 0) < 5 && !status.session.isCompleted && (
                       <button
                         onClick={watchAdBoost}
                         disabled={actionLoading}
@@ -339,7 +343,7 @@ export default function Mining() {
                         ) : (
                           <>
                             <Gift className="w-4 h-4" />
-                            Watch Ad (+10% Boost) - {status.session.adBoosts || 0}/5
+                            Watch Ad (+10% Boost) - {getAdBoostCount(status.session.adBoostPercent || 0)}/5
                           </>
                         )}
                       </button>
@@ -360,14 +364,14 @@ export default function Mining() {
                         ) : (
                           <>
                             <DollarSign className="w-4 h-4" />
-                            Claim {calculateTotalReward(status.session.baseReward, status.session.adBoosts || 0).toFixed(2)} XNRT
+                            Claim {calculateTotalReward(status.session.baseReward, status.session.adBoostPercent || 0).toFixed(2)} XNRT
                           </>
                         )}
                       </button>
                     )}
 
                     {/* Max Boosts Reached */}
-                    {(status.session.adBoosts || 0) >= 5 && !status.session.canClaim && (
+                    {getAdBoostCount(status.session.adBoostPercent || 0) >= 5 && !status.session.canClaim && (
                       <div className="flex-1 bg-gray-100 text-gray-600 px-6 py-3 rounded-lg text-center font-medium">
                         Maximum boosts reached (5/5)
                       </div>
