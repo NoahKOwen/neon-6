@@ -1,6 +1,8 @@
+
 import { useEffect, useState } from "react";
 import { useToast } from "../hooks/use-toast";
 import API from "../api";
+import { Zap, TrendingUp, Clock, DollarSign, Target, Sparkles, Star, Crown, Gem, RefreshCw } from "lucide-react";
 
 interface StakingTier {
   id: number;
@@ -226,218 +228,291 @@ const Stake: React.FC = () => {
     return formData.tierId ? tiers.find(t => t.id === formData.tierId) || null : null;
   };
 
+  const getTierIcon = (tierName: string) => {
+    if (tierName.toLowerCase().includes('premium') || tierName.toLowerCase().includes('gold')) {
+      return <Crown className="w-5 h-5 text-yellow-500" />;
+    }
+    if (tierName.toLowerCase().includes('diamond') || tierName.toLowerCase().includes('platinum')) {
+      return <Gem className="w-5 h-5 text-purple-500" />;
+    }
+    if (tierName.toLowerCase().includes('elite') || tierName.toLowerCase().includes('pro')) {
+      return <Star className="w-5 h-5 text-blue-500" />;
+    }
+    return <Zap className="w-5 h-5 text-green-500" />;
+  };
+
   const selectedTier = getSelectedTier();
 
   if (loading.initial) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="flex flex-col items-center space-y-4">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-          <p className="text-gray-600">Loading staking data...</p>
+      <div className="page-container">
+        <div className="flex items-center justify-center min-h-[600px]">
+          <div className="card-modern p-8 text-center animate-pulse-slow">
+            <div className="animate-glow rounded-full h-16 w-16 bg-gradient-to-r from-blue-500 to-purple-500 mx-auto mb-6"></div>
+            <h3 className="text-xl font-semibold text-gradient-blue mb-2">Loading Staking Universe</h3>
+            <p className="text-gray-600 dark:text-gray-300">Initializing your staking interface...</p>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-4xl mx-auto p-6 space-y-8">
-      {/* Header */}
-      <div className="bg-white rounded-lg shadow-sm border p-6">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Stake XNRT</h1>
-        <p className="text-gray-600">
-          Choose a staking tier and amount to start earning rewards
-        </p>
-      </div>
-
-      {/* Staking Form */}
-      <div className="bg-white rounded-lg shadow-sm border p-6">
-        <h2 className="text-xl font-semibold text-gray-900 mb-6">Create New Stake</h2>
+    <div className="page-container min-h-screen">
+      <div className="max-w-7xl mx-auto p-6 space-y-8 relative z-10">
         
-        {errors.general && (
-          <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md">
-            <p className="text-red-700 text-sm">{errors.general}</p>
+        {/* Animated Header */}
+        <div className="page-header">
+          <div className="animate-float">
+            <h1 className="page-title flex items-center justify-center gap-4">
+              <Sparkles className="w-12 h-12 text-yellow-400 animate-pulse" />
+              Stake XNRT
+              <TrendingUp className="w-12 h-12 text-green-400 animate-bounce" />
+            </h1>
           </div>
-        )}
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Tier Selection */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Select Staking Tier
-            </label>
-            <select
-              className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                errors.tierId ? 'border-red-500' : 'border-gray-300'
-              }`}
-              value={formData.tierId || ""}
-              onChange={(e) => handleTierChange(e.target.value)}
-              disabled={loading.submitting}
-            >
-              <option value="">-- Choose a Tier --</option>
-              {tiers.map((tier) => (
-                <option key={tier.id} value={tier.id}>
-                  {tier.name} - {tier.durationDays} days @ {Number(tier.roiPercent).toFixed(2)}%
-                </option>
-              ))}
-            </select>
-            {errors.tierId && (
-              <p className="mt-1 text-sm text-red-600">{errors.tierId}</p>
-            )}
-          </div>
-
-          {/* Amount Input */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Amount (XNRT)
-            </label>
-            <input
-              type="number"
-              className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                errors.amount ? 'border-red-500' : 'border-gray-300'
-              }`}
-              value={formData.amount || ""}
-              onChange={(e) => handleAmountChange(e.target.value)}
-              placeholder="Enter amount"
-              min={selectedTier?.minAmount || 1}
-              max={selectedTier?.maxAmount}
-              disabled={loading.submitting}
-            />
-            {errors.amount && (
-              <p className="mt-1 text-sm text-red-600">{errors.amount}</p>
-            )}
-            {selectedTier && (
-              <p className="mt-1 text-xs text-gray-500">
-                Range: {selectedTier.minAmount.toLocaleString()} - {selectedTier.maxAmount.toLocaleString()} XNRT
-              </p>
-            )}
-          </div>
+          <p className="page-subtitle">
+            Transform your XNRT into yield-generating assets with our advanced staking protocols
+          </p>
         </div>
 
-        {/* Stake Preview */}
-        {selectedTier && formData.amount > 0 && (
-          <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-md">
-            <h3 className="text-sm font-medium text-blue-900 mb-3">Stake Preview</h3>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-              <div>
-                <p className="text-blue-700">Tier</p>
-                <p className="font-medium text-blue-900">{selectedTier.name}</p>
-              </div>
-              <div>
-                <p className="text-blue-700">Duration</p>
-                <p className="font-medium text-blue-900">{selectedTier.durationDays} days</p>
-              </div>
-              <div>
-                <p className="text-blue-700">ROI</p>
-                <p className="font-medium text-blue-900">{Number(selectedTier.roiPercent).toFixed(2)}%</p>
-              </div>
-              <div>
-                <p className="text-blue-700">Expected Rewards</p>
-                <p className="font-medium text-blue-900">
-                  {calculateROI(formData.amount, Number(selectedTier.roiPercent)).toLocaleString()} XNRT
-                </p>
-              </div>
+        {/* Staking Form */}
+        <div className="card-gradient animate-fade-in-up">
+          <div className="flex items-center gap-3 mb-8">
+            <div className="p-3 bg-gradient-to-r from-blue-500 to-purple-500 rounded-xl animate-glow">
+              <Target className="w-6 h-6 text-white" />
+            </div>
+            <h2 className="text-2xl font-bold text-gradient">Initialize New Stake</h2>
+          </div>
+          
+          {errors.general && (
+            <div className="mb-6 p-4 bg-gradient-to-r from-red-100 to-pink-100 dark:from-red-900/20 dark:to-pink-900/20 border border-red-200 dark:border-red-800 rounded-xl animate-shake">
+              <p className="text-red-700 dark:text-red-300 text-sm font-medium">{errors.general}</p>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {/* Tier Selection */}
+            <div className="space-y-4">
+              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-3">
+                Choose Your Staking Tier
+              </label>
+              <select
+                className={`input-modern w-full ${
+                  errors.tierId ? 'border-red-500 focus:ring-red-500/30' : ''
+                }`}
+                value={formData.tierId || ""}
+                onChange={(e) => handleTierChange(e.target.value)}
+                disabled={loading.submitting}
+              >
+                <option value="">🎯 Select Your Tier</option>
+                {tiers.map((tier) => (
+                  <option key={tier.id} value={tier.id}>
+                    {tier.name} • {tier.durationDays}d @ {Number(tier.roiPercent).toFixed(2)}% ROI
+                  </option>
+                ))}
+              </select>
+              {errors.tierId && (
+                <p className="text-red-500 text-sm font-medium animate-bounce">{errors.tierId}</p>
+              )}
+            </div>
+
+            {/* Amount Input */}
+            <div className="space-y-4">
+              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-3">
+                Staking Amount (XNRT)
+              </label>
+              <input
+                type="number"
+                className={`input-modern w-full ${
+                  errors.amount ? 'border-red-500 focus:ring-red-500/30' : ''
+                }`}
+                value={formData.amount || ""}
+                onChange={(e) => handleAmountChange(e.target.value)}
+                placeholder="Enter your stake amount"
+                min={selectedTier?.minAmount || 1}
+                max={selectedTier?.maxAmount}
+                disabled={loading.submitting}
+              />
+              {errors.amount && (
+                <p className="text-red-500 text-sm font-medium animate-bounce">{errors.amount}</p>
+              )}
+              {selectedTier && (
+                <div className="p-3 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl border border-blue-200 dark:border-blue-800">
+                  <p className="text-sm text-blue-700 dark:text-blue-300 font-medium">
+                    💰 Range: {selectedTier.minAmount.toLocaleString()} - {selectedTier.maxAmount.toLocaleString()} XNRT
+                  </p>
+                </div>
+              )}
             </div>
           </div>
-        )}
 
-        {/* Submit Button */}
-        <div className="mt-6">
-          <button
-            onClick={handleSubmit}
-            disabled={loading.submitting || !formData.tierId || !formData.amount}
-            className={`w-full md:w-auto px-6 py-2 rounded-md font-medium ${
-              loading.submitting || !formData.tierId || !formData.amount
-                ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                : 'bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500'
-            }`}
-          >
-            {loading.submitting ? (
-              <div className="flex items-center space-x-2">
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                <span>Creating Stake...</span>
+          {/* Stake Preview */}
+          {selectedTier && formData.amount > 0 && (
+            <div className="mt-8 p-6 bg-gradient-to-r from-green-100 via-blue-100 to-purple-100 dark:from-green-900/20 dark:via-blue-900/20 dark:to-purple-900/20 border border-green-200 dark:border-green-800 rounded-2xl animate-pulse-glow">
+              <div className="flex items-center gap-3 mb-4">
+                <Sparkles className="w-5 h-5 text-green-600" />
+                <h3 className="text-lg font-bold text-gradient-green">Stake Preview</h3>
               </div>
-            ) : (
-              'Create Stake'
-            )}
-          </button>
-        </div>
-      </div>
-
-      {/* Active Stakes */}
-      <div className="bg-white rounded-lg shadow-sm border p-6">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-semibold text-gray-900">Your Active Stakes</h2>
-          <button
-            onClick={refreshStakes}
-            disabled={loading.refreshing}
-            className="px-4 py-2 text-sm border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            {loading.refreshing ? (
-              <div className="flex items-center space-x-2">
-                <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-gray-600"></div>
-                <span>Refreshing...</span>
-              </div>
-            ) : (
-              'Refresh'
-            )}
-          </button>
-        </div>
-
-        {stakes.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {stakes.map((stake) => (
-              <div key={stake.id} className="border border-gray-200 rounded-lg p-4">
-                <div className="flex justify-between items-start mb-3">
-                  <div>
-                    <h3 className="font-medium text-gray-900">{stake.tierName}</h3>
-                    <p className="text-sm text-gray-500">{stake.durationDays} days</p>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <div className="text-center">
+                  <div className="flex items-center justify-center gap-2 mb-2">
+                    {getTierIcon(selectedTier.name)}
+                    <p className="text-sm font-medium text-gray-600 dark:text-gray-300">Tier</p>
                   </div>
-                  <span className={`px-2 py-1 text-xs rounded-full ${
-                    stake.status === 'active' ? 'bg-green-100 text-green-800' :
-                    stake.status === 'matured' ? 'bg-blue-100 text-blue-800' :
-                    'bg-gray-100 text-gray-800'
-                  }`}>
-                    {stake.status}
-                  </span>
+                  <p className="font-bold text-gray-900 dark:text-gray-100">{selectedTier.name}</p>
                 </div>
-                
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Amount:</span>
-                    <span className="font-medium">{stake.amount.toLocaleString()} XNRT</span>
+                <div className="text-center">
+                  <div className="flex items-center justify-center gap-2 mb-2">
+                    <Clock className="w-4 h-4 text-blue-500" />
+                    <p className="text-sm font-medium text-gray-600 dark:text-gray-300">Duration</p>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">ROI:</span>
-                    <span className="font-medium">{Number(stake.roiPercent).toFixed(2)}%</span>
+                  <p className="font-bold text-gray-900 dark:text-gray-100">{selectedTier.durationDays} days</p>
+                </div>
+                <div className="text-center">
+                  <div className="flex items-center justify-center gap-2 mb-2">
+                    <TrendingUp className="w-4 h-4 text-purple-500" />
+                    <p className="text-sm font-medium text-gray-600 dark:text-gray-300">ROI</p>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Expected Rewards:</span>
-                    <span className="font-medium text-green-600">
-                      {calculateROI(stake.amount, Number(stake.roiPercent)).toLocaleString()} XNRT
+                  <p className="font-bold text-purple-600 dark:text-purple-400">{Number(selectedTier.roiPercent).toFixed(2)}%</p>
+                </div>
+                <div className="text-center">
+                  <div className="flex items-center justify-center gap-2 mb-2">
+                    <DollarSign className="w-4 h-4 text-green-500" />
+                    <p className="text-sm font-medium text-gray-600 dark:text-gray-300">Rewards</p>
+                  </div>
+                  <p className="font-bold text-green-600 dark:text-green-400">
+                    {calculateROI(formData.amount, Number(selectedTier.roiPercent)).toLocaleString()} XNRT
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Submit Button */}
+          <div className="mt-8">
+            <button
+              onClick={handleSubmit}
+              disabled={loading.submitting || !formData.tierId || !formData.amount}
+              className={`btn-primary w-full md:w-auto ${
+                loading.submitting || !formData.tierId || !formData.amount
+                  ? 'opacity-50 cursor-not-allowed transform-none hover:scale-100 hover:translate-y-0'
+                  : 'interactive-hover'
+              }`}
+            >
+              {loading.submitting ? (
+                <div className="flex items-center justify-center gap-3">
+                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                  <span>Initializing Stake...</span>
+                  <Zap className="w-5 h-5 animate-pulse" />
+                </div>
+              ) : (
+                <div className="flex items-center justify-center gap-3">
+                  <Sparkles className="w-5 h-5" />
+                  <span>Deploy Stake</span>
+                  <TrendingUp className="w-5 h-5" />
+                </div>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Active Stakes */}
+        <div className="card-gradient animate-fade-in-up animation-delay-300">
+          <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center gap-3">
+              <div className="p-3 bg-gradient-to-r from-green-500 to-blue-500 rounded-xl animate-glow">
+                <Star className="w-6 h-6 text-white" />
+              </div>
+              <h2 className="text-2xl font-bold text-gradient">Active Stakes Portfolio</h2>
+            </div>
+            <button
+              onClick={refreshStakes}
+              disabled={loading.refreshing}
+              className="btn-secondary flex items-center gap-2"
+            >
+              <RefreshCw className={`w-4 h-4 ${loading.refreshing ? 'animate-spin' : ''}`} />
+              {loading.refreshing ? 'Syncing...' : 'Refresh'}
+            </button>
+          </div>
+
+          {stakes.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+              {stakes.map((stake, index) => (
+                <div 
+                  key={stake.id} 
+                  className={`card-modern card-hover animate-fade-in-up ${
+                    index % 3 === 0 ? '' : index % 3 === 1 ? 'animation-delay-300' : 'animation-delay-700'
+                  }`}
+                >
+                  <div className="flex justify-between items-start mb-4">
+                    <div className="flex items-center gap-3">
+                      {getTierIcon(stake.tierName)}
+                      <div>
+                        <h3 className="font-bold text-gray-900 dark:text-gray-100">{stake.tierName}</h3>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">{stake.durationDays} days</p>
+                      </div>
+                    </div>
+                    <span className={`px-3 py-1 text-xs font-bold rounded-full ${
+                      stake.status === 'active' ? 'status-approved bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' :
+                      stake.status === 'matured' ? 'status-pending bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300' :
+                      'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300'
+                    }`}>
+                      {stake.status === 'active' ? '🟢 Active' : stake.status === 'matured' ? '💎 Matured' : stake.status}
                     </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Maturity Date:</span>
-                    <span className="font-medium">
-                      {calculateMaturityDate(stake.startDate, stake.durationDays)}
-                    </span>
+                  
+                  <div className="space-y-3">
+                    <div className="flex justify-between items-center p-3 bg-gradient-to-r from-gray-50 to-blue-50 dark:from-gray-800 dark:to-blue-900/20 rounded-xl">
+                      <span className="text-sm font-medium text-gray-600 dark:text-gray-300">Staked Amount:</span>
+                      <span className="font-bold text-gray-900 dark:text-gray-100">{stake.amount.toLocaleString()} XNRT</span>
+                    </div>
+                    <div className="flex justify-between items-center p-3 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-xl">
+                      <span className="text-sm font-medium text-gray-600 dark:text-gray-300">ROI Rate:</span>
+                      <span className="font-bold text-purple-600 dark:text-purple-400">{Number(stake.roiPercent).toFixed(2)}%</span>
+                    </div>
+                    <div className="flex justify-between items-center p-3 bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-xl">
+                      <span className="text-sm font-medium text-gray-600 dark:text-gray-300">Expected Rewards:</span>
+                      <span className="font-bold text-green-600 dark:text-green-400">
+                        {calculateROI(stake.amount, Number(stake.roiPercent)).toLocaleString()} XNRT
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center p-3 bg-gradient-to-r from-orange-50 to-yellow-50 dark:from-orange-900/20 dark:to-yellow-900/20 rounded-xl">
+                      <span className="text-sm font-medium text-gray-600 dark:text-gray-300">Maturity Date:</span>
+                      <span className="font-bold text-orange-600 dark:text-orange-400">
+                        {calculateMaturityDate(stake.startDate, stake.durationDays)}
+                      </span>
+                    </div>
                   </div>
-                </div>
 
-                {stake.status === 'matured' && stake.claimStatus !== 'claimed' && (
-                  <button className="w-full mt-3 px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500">
-                    Claim Rewards
-                  </button>
-                )}
+                  {stake.status === 'matured' && stake.claimStatus !== 'claimed' && (
+                    <button className="w-full mt-4 btn-primary bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700">
+                      <div className="flex items-center justify-center gap-2">
+                        <Gem className="w-4 h-4" />
+                        Claim Rewards
+                        <Sparkles className="w-4 h-4 animate-pulse" />
+                      </div>
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-16">
+              <div className="animate-float mb-6">
+                <div className="mx-auto w-24 h-24 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center animate-glow">
+                  <Target className="w-12 h-12 text-white" />
+                </div>
               </div>
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-8">
-            <p className="text-gray-500">No active stakes found</p>
-            <p className="text-sm text-gray-400 mt-1">Create your first stake above to get started</p>
-          </div>
-        )}
+              <h3 className="text-xl font-bold text-gradient mb-2">No Active Stakes</h3>
+              <p className="text-gray-500 dark:text-gray-400 mb-6">Start your staking journey and watch your XNRT grow</p>
+              <div className="flex items-center justify-center gap-2 text-sm text-blue-600 dark:text-blue-400">
+                <Sparkles className="w-4 h-4" />
+                <span>Create your first stake above to begin earning rewards</span>
+                <TrendingUp className="w-4 h-4" />
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
