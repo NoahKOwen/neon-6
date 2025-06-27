@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { db } from "../db";
-import { achievements, userAchievements, userStats, users, xnrtWallets } from "../../shared/schema";
+import { achievements, userAchievements, userStats, users, xnrtWallets, stakes, stakingTiers } from "../../shared/schema";
 import { eq, and, sql } from "drizzle-orm";
 import { AuthenticatedRequest } from "../middleware/auth";
 
@@ -28,7 +28,7 @@ export class AchievementsController {
    */
   static async getMyProgress(req: AuthenticatedRequest, res: Response) {
     try {
-      const userId = req.user?.id;
+      const userId = req.user?.userId;
       if (!userId) {
         return res.status(401).json({ error: "Unauthorized" });
       }
@@ -170,7 +170,7 @@ export class AchievementsController {
    */
   static async claimAchievement(req: AuthenticatedRequest, res: Response) {
     try {
-      const userId = req.user?.id;
+      const userId = req.user?.userId;
       const achievementId = parseInt(req.params.id);
 
       if (!userId) {
@@ -222,7 +222,7 @@ export class AchievementsController {
           );
 
         // Add reward to user wallet
-        if (achievement[0].rewardXnrt > 0) {
+        if (achievement[0]?.rewardXnrt && achievement[0].rewardXnrt > 0) {
           await tx
             .update(xnrtWallets)
             .set({
@@ -247,7 +247,7 @@ export class AchievementsController {
    */
   static async getAchievementStats(req: AuthenticatedRequest, res: Response) {
     try {
-      const userId = req.user?.id;
+      const userId = req.user?.userId;
       if (!userId) {
         return res.status(401).json({ error: "Unauthorized" });
       }
@@ -304,7 +304,7 @@ export class AchievementsController {
    */
   static async checkAndUnlockAchievements(req: AuthenticatedRequest, res: Response) {
     try {
-      const userId = req.user?.id;
+      const userId = req.user?.userId;
       if (!userId) {
         return res.status(401).json({ error: "Unauthorized" });
       }
