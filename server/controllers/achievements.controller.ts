@@ -60,21 +60,48 @@ export class AchievementsController {
         .from(achievements)
         .where(eq(achievements.isActive, true));
 
-      // Get user stats for progress calculation
-      const userStatsData = await db
-        .select()
-        .from(userStats)
-        .where(eq(userStats.userId, userId))
-        .limit(1);
+      // Calculate user stats from stakes table
+      const stakesData = await db
+        .select({
+          amount: stakes.amount,
+          durationDays: stakingTiers.durationDays,
+          roiPercent: stakingTiers.roiPercent,
+          tierName: stakingTiers.name,
+          startDate: stakes.startDate,
+          endDate: stakes.endDate,
+          status: stakes.status,
+        })
+        .from(stakes)
+        .leftJoin(stakingTiers, eq(stakes.tierId, stakingTiers.id))
+        .where(eq(stakes.userId, userId));
 
-      const stats = userStatsData[0] || {
-        totalStaked: 0,
-        totalStakesCount: 0,
-        totalRoiEarned: 0,
-        daysActive: 0,
-        longestStakeDays: 0,
-        currentStreakDays: 0,
-        highestTierReached: null,
+      // Calculate comprehensive stats
+      const totalStaked = stakesData.reduce((sum, stake) => sum + (stake.amount || 0), 0);
+      const totalStakesCount = stakesData.length;
+      const longestStakeDays = Math.max(...stakesData.map(s => s.durationDays || 0), 0);
+      
+      // Calculate ROI earned (simplified calculation)
+      const totalRoiEarned = stakesData.reduce((sum, stake) => {
+        if (stake.status === 'matured' && stake.amount && stake.roiPercent) {
+          return sum + Math.floor((stake.amount * parseFloat(stake.roiPercent.toString())) / 100);
+        }
+        return sum;
+      }, 0);
+
+      // Calculate days active (days since first stake)
+      const firstStakeDate = stakesData.length > 0 
+        ? Math.min(...stakesData.map(s => new Date(s.startDate || '').getTime()).filter(t => !isNaN(t)))
+        : Date.now();
+      const daysActive = Math.floor((Date.now() - firstStakeDate) / (1000 * 60 * 60 * 24));
+
+      const stats = {
+        totalStaked,
+        totalStakesCount,
+        totalRoiEarned,
+        daysActive: Math.max(daysActive, 0),
+        longestStakeDays,
+        currentStreakDays: 0, // Would need more complex calculation
+        highestTierReached: stakesData.length > 0 ? stakesData[0]?.tierName || null : null,
       };
 
       // Calculate progress for all achievements

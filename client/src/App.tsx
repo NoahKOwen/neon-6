@@ -30,6 +30,7 @@ import AdminStakingPlans from "./pages/AdminStakingPlans";
 import Rewards from "./pages/Rewards";
 import StakingApp from "./pages/StakingApp";
 import Mining from "./pages/Mining";
+import StakingDashboard from "./pages/StakingDashboard";
 
 function App() {
   return (
@@ -48,6 +49,7 @@ function App() {
               <Route path="/mining" element={<Mining />} />
               <Route path="/tasks" element={<Tasks />} />
               <Route path="/stake" element={<Stake />} />
+              <Route path="/staking-dashboard" element={<StakingDashboard />} />
               <Route path="/enhanced-stake" element={<EnhancedStaking />} />
               <Route path="/staking-app" element={<StakingApp />} />
               <Route path="/wallet" element={<Wallet />} />
