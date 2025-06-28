@@ -77,66 +77,84 @@ function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen gradient-bg p-6">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/50 to-indigo-100/80 dark:from-slate-950 dark:via-slate-900/90 dark:to-indigo-950/60 p-6 relative overflow-hidden">
+      {/* Background decorative elements */}
+      <div className="absolute inset-0 bg-grid-slate-200/60 dark:bg-grid-slate-800/60 [mask-image:linear-gradient(0deg,white,rgba(255,255,255,0.6))] pointer-events-none"></div>
+      <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-tr from-blue-500/5 via-transparent to-purple-500/5 pointer-events-none"></div>
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Header */}
-        <div className="text-center space-y-6">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-full border border-primary/20">
-            <Sparkles className="h-4 w-4 text-primary" />
-            <span className="text-sm font-medium text-primary">
-              XNRT Platform
-            </span>
+        <div className="text-center space-y-8 relative">
+          {/* Floating particles background */}
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            <div className="absolute top-0 left-1/4 w-2 h-2 bg-blue-400/30 rounded-full animate-bounce" style={{animationDelay: '0s'}}></div>
+            <div className="absolute top-1/4 right-1/3 w-1 h-1 bg-purple-400/40 rounded-full animate-bounce" style={{animationDelay: '0.5s'}}></div>
+            <div className="absolute bottom-1/4 left-1/3 w-1.5 h-1.5 bg-pink-400/35 rounded-full animate-bounce" style={{animationDelay: '1s'}}></div>
           </div>
-          <h1 className="text-5xl font-bold text-gradient">
-            Welcome back, {userInfo?.email?.split("@")[0]}!
-          </h1>
-          <p className="text-muted-foreground text-xl max-w-2xl mx-auto">
+          
+          <div className="relative">
+            <div className="inline-flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 rounded-full border border-white/30 backdrop-blur-sm shadow-lg">
+              <Sparkles className="h-5 w-5 text-blue-600 animate-pulse" />
+              <span className="text-base font-semibold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+                XNRT Platform
+              </span>
+              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+            </div>
+          </div>
+          
+          <div className="space-y-4">
+            <h1 className="text-6xl md:text-7xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent leading-tight">
+              Welcome back, {userInfo?.email?.split("@")[0]}!
+            </h1>
+            <div className="w-24 h-1 bg-gradient-to-r from-blue-500 to-purple-500 mx-auto rounded-full"></div>
+          </div>
+          
+          <p className="text-gray-600 dark:text-gray-300 text-xl md:text-2xl max-w-3xl mx-auto leading-relaxed font-light">
             Track your XNRT portfolio and explore staking opportunities with our
-            advanced platform
+            <span className="font-semibold text-blue-600"> advanced platform</span>
           </p>
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Total Balance */}
-          <Card className="border-0 shadow-xl glass-effect hover:shadow-2xl transition-all duration-300 group">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
+          <Card className="relative border-0 shadow-2xl bg-gradient-to-br from-blue-50/80 via-white to-blue-50/50 dark:from-blue-950/50 dark:via-slate-900 dark:to-blue-950/30 backdrop-blur-xl hover:shadow-3xl transition-all duration-500 group overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-cyan-500/5 group-hover:from-blue-500/10 group-hover:to-cyan-500/10 transition-all duration-500"></div>
+            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-blue-400/20 to-transparent rounded-bl-full"></div>
+            
+            <CardHeader className="relative flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide">
                 Total Balance
               </CardTitle>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-3">
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => setShowBalance(!showBalance)}
-                  className="h-6 w-6 p-0 hover:bg-primary/10"
+                  className="h-8 w-8 p-0 hover:bg-blue-500/10 rounded-full transition-all duration-300"
                 >
                   {showBalance ? (
-                    <Eye className="h-4 w-4" />
+                    <Eye className="h-4 w-4 text-gray-600" />
                   ) : (
-                    <EyeOff className="h-4 w-4" />
+                    <EyeOff className="h-4 w-4 text-gray-600" />
                   )}
                 </Button>
-                <div className="p-2 bg-blue-500/10 rounded-lg">
-                  <Coins className="h-5 w-5 text-blue-600" />
+                <div className="p-3 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl shadow-lg group-hover:shadow-blue-500/25 transition-all duration-300">
+                  <Coins className="h-6 w-6 text-white" />
                 </div>
               </div>
             </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold group-hover:text-primary transition-colors">
+            <CardContent className="relative">
+              <div className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent group-hover:from-blue-700 group-hover:to-cyan-700 transition-all duration-300 mb-3">
                 {showBalance
                   ? `${stats?.totalBalance?.toLocaleString() || 0} XNRT`
                   : "••••••"}
               </div>
-              <div className="flex items-center gap-1 mt-2">
-                <Badge
-                  variant="secondary"
-                  className="bg-green-100 text-green-700 border-green-200"
-                >
+              <div className="flex items-center gap-2 mt-3">
+                <Badge className="bg-gradient-to-r from-green-100 to-emerald-100 text-green-800 border-green-200/50 shadow-sm hover:shadow-md transition-all duration-300 px-3 py-1">
                   <ArrowUpRight className="h-3 w-3 mr-1" />
                   +12.5%
                 </Badge>
-                <span className="text-xs text-muted-foreground">
+                <span className="text-sm text-gray-500 dark:text-gray-400 font-medium">
                   from last month
                 </span>
               </div>
@@ -144,21 +162,24 @@ function Dashboard() {
           </Card>
 
           {/* Active Stakes */}
-          <Card className="border-0 shadow-xl glass-effect hover:shadow-2xl transition-all duration-300 group">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
+          <Card className="relative border-0 shadow-2xl bg-gradient-to-br from-green-50/80 via-white to-emerald-50/50 dark:from-green-950/50 dark:via-slate-900 dark:to-emerald-950/30 backdrop-blur-xl hover:shadow-3xl transition-all duration-500 group overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-green-500/5 via-transparent to-emerald-500/5 group-hover:from-green-500/10 group-hover:to-emerald-500/10 transition-all duration-500"></div>
+            <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-green-400/20 to-transparent rounded-bl-full"></div>
+            
+            <CardHeader className="relative flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide">
                 Active Stakes
               </CardTitle>
-              <div className="p-2 bg-green-500/10 rounded-lg">
-                <TrendingUp className="h-5 w-5 text-green-600" />
+              <div className="p-3 bg-gradient-to-br from-green-500 to-emerald-500 rounded-xl shadow-lg group-hover:shadow-green-500/25 transition-all duration-300">
+                <TrendingUp className="h-6 w-6 text-white" />
               </div>
             </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold group-hover:text-primary transition-colors">
+            <CardContent className="relative">
+              <div className="text-4xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent group-hover:from-green-700 group-hover:to-emerald-700 transition-all duration-300 mb-3">
                 {stats?.activeStakes || 0}
               </div>
-              <div className="flex items-center gap-1 mt-2">
-                <Badge variant="outline" className="text-xs">
+              <div className="flex items-center gap-2 mt-3">
+                <Badge className="bg-gradient-to-r from-yellow-100 to-orange-100 text-yellow-800 border-yellow-200/50 shadow-sm hover:shadow-md transition-all duration-300 px-3 py-1">
                   <Zap className="h-3 w-3 mr-1" />
                   Multi-tier
                 </Badge>
@@ -167,26 +188,26 @@ function Dashboard() {
           </Card>
 
           {/* Total Earnings */}
-          <Card className="border-0 shadow-xl glass-effect hover:shadow-2xl transition-all duration-300 group">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
+          <Card className="relative border-0 shadow-2xl bg-gradient-to-br from-yellow-50/80 via-white to-orange-50/50 dark:from-yellow-950/50 dark:via-slate-900 dark:to-orange-950/30 backdrop-blur-xl hover:shadow-3xl transition-all duration-500 group overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-yellow-500/5 via-transparent to-orange-500/5 group-hover:from-yellow-500/10 group-hover:to-orange-500/10 transition-all duration-500"></div>
+            <div className="absolute top-0 right-0 w-28 h-28 bg-gradient-to-bl from-yellow-400/20 to-transparent rounded-bl-full"></div>
+            
+            <CardHeader className="relative flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide">
                 Total Earnings
               </CardTitle>
-              <div className="p-2 bg-yellow-500/10 rounded-lg">
-                <Award className="h-5 w-5 text-yellow-600" />
+              <div className="p-3 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-xl shadow-lg group-hover:shadow-yellow-500/25 transition-all duration-300">
+                <Award className="h-6 w-6 text-white" />
               </div>
             </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold group-hover:text-primary transition-colors">
+            <CardContent className="relative">
+              <div className="text-4xl font-bold bg-gradient-to-r from-yellow-600 to-orange-600 bg-clip-text text-transparent group-hover:from-yellow-700 group-hover:to-orange-700 transition-all duration-300 mb-3">
                 {showBalance
                   ? `${stats?.totalEarnings?.toLocaleString() || 0} XNRT`
                   : "••••••"}
               </div>
-              <div className="flex items-center gap-1 mt-2">
-                <Badge
-                  variant="secondary"
-                  className="bg-green-100 text-green-700 border-green-200"
-                >
+              <div className="flex items-center gap-2 mt-3">
+                <Badge className="bg-gradient-to-r from-green-100 to-emerald-100 text-green-800 border-green-200/50 shadow-sm hover:shadow-md transition-all duration-300 px-3 py-1">
                   <ArrowUpRight className="h-3 w-3 mr-1" />
                   ROI Active
                 </Badge>
@@ -195,21 +216,24 @@ function Dashboard() {
           </Card>
 
           {/* Referrals */}
-          <Card className="border-0 shadow-xl glass-effect hover:shadow-2xl transition-all duration-300 group">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
+          <Card className="relative border-0 shadow-2xl bg-gradient-to-br from-purple-50/80 via-white to-pink-50/50 dark:from-purple-950/50 dark:via-slate-900 dark:to-pink-950/30 backdrop-blur-xl hover:shadow-3xl transition-all duration-500 group overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-transparent to-pink-500/5 group-hover:from-purple-500/10 group-hover:to-pink-500/10 transition-all duration-500"></div>
+            <div className="absolute top-0 right-0 w-26 h-26 bg-gradient-to-bl from-purple-400/20 to-transparent rounded-bl-full"></div>
+            
+            <CardHeader className="relative flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide">
                 Referrals
               </CardTitle>
-              <div className="p-2 bg-purple-500/10 rounded-lg">
-                <Users className="h-5 w-5 text-purple-600" />
+              <div className="p-3 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl shadow-lg group-hover:shadow-purple-500/25 transition-all duration-300">
+                <Users className="h-6 w-6 text-white" />
               </div>
             </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold group-hover:text-primary transition-colors">
+            <CardContent className="relative">
+              <div className="text-4xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent group-hover:from-purple-700 group-hover:to-pink-700 transition-all duration-300 mb-3">
                 {stats?.referralCount || 0}
               </div>
-              <div className="flex items-center gap-1 mt-2">
-                <Badge variant="outline" className="text-xs">
+              <div className="flex items-center gap-2 mt-3">
+                <Badge className="bg-gradient-to-r from-blue-100 to-indigo-100 text-blue-800 border-blue-200/50 shadow-sm hover:shadow-md transition-all duration-300 px-3 py-1">
                   <Shield className="h-3 w-3 mr-1" />
                   Network
                 </Badge>
