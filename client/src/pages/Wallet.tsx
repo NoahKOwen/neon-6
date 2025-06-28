@@ -23,7 +23,8 @@ import {
   ArrowDownLeft,
   Copy,
   ExternalLink,
-  Info
+  Info,
+  Hash
 } from 'lucide-react';
 
 interface WalletData {
