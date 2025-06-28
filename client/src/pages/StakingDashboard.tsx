@@ -76,11 +76,11 @@ export default function StakingDashboard() {
       setLoading(true);
       
       // Fetch user achievements and progress
-      const achievementsResponse = await API.get('/achievements/user');
+      const achievementsResponse = await API.get('/achievements/my-progress');
       const achievements = achievementsResponse.data || [];
 
       // Fetch actual staking data
-      const stakingResponse = await API.get('/staking');
+      const stakingResponse = await API.get('/api/staking');
       const stakes = stakingResponse.data || [];
 
       // Calculate achievement stats
