@@ -337,6 +337,61 @@
   .page-subtitle {
     @apply text-gray-600 dark:text-gray-300 text-xl max-w-3xl mx-auto leading-relaxed;
   }
+  
+  /* Enhanced Task Page Animations */
+  @keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(5deg); }
+  }
+  
+  @keyframes float-delay {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-15px) rotate(-3deg); }
+  }
+  
+  @keyframes float-delay-2 {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-25px) rotate(8deg); }
+  }
+  
+  @keyframes bounce-slow {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+  
+  @keyframes pulse-slow {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.8; }
+  }
+  
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+  
+  .animate-float-delay {
+    animation: float-delay 8s ease-in-out infinite;
+  }
+  
+  .animate-float-delay-2 {
+    animation: float-delay-2 10s ease-in-out infinite;
+  }
+  
+  .animate-bounce-slow {
+    animation: bounce-slow 2s ease-in-out infinite;
+  }
+  
+  .animate-pulse-slow {
+    animation: pulse-slow 3s ease-in-out infinite;
+  }
+  
+  /* Enhanced Status Badges */
+  .status-badge {
+    @apply inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-semibold border shadow-sm transition-all duration-300;
+  }
+  
+  .status-pending {
+    @apply status-badge bg-gradient-to-r from-amber-100 to-yellow-100 text-amber-800 border-amber-200/50 shadow-amber-500/10 dark:from-amber-900/30 dark:to-yellow-900/30 dark:text-amber-300 dark:border-amber-700/50;
+  }
 
   /* Enhanced Input Styles */
   .input-modern {

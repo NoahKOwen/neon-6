@@ -1,9 +1,10 @@
+
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ExternalLink, CheckCircle, Clock, AlertCircle } from 'lucide-react';
+import { ExternalLink, CheckCircle, Clock, AlertCircle, Coins, Trophy, Star } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import API from '../api';
 
@@ -59,8 +60,8 @@ export default function TaskList() {
     },
     onSuccess: (data, taskId) => {
       toast({
-        title: 'Task Submitted!',
-        description: 'Your task has been submitted for review.',
+        title: '🎉 Task Submitted!',
+        description: 'Your task has been submitted for review. Rewards will be credited upon approval.',
         variant: 'default',
       });
       queryClient.invalidateQueries({ queryKey: ['/tasks/my-history'] });
@@ -68,7 +69,7 @@ export default function TaskList() {
     },
     onError: (error: any) => {
       toast({
-        title: 'Error',
+        title: '❌ Error',
         description: error.response?.data?.error || 'Failed to submit task',
         variant: 'destructive',
       });
@@ -93,11 +94,11 @@ export default function TaskList() {
   const getStatusIcon = (status: string | null) => {
     switch (status) {
       case 'approved':
-        return <CheckCircle className="h-4 w-4 text-green-500" />;
+        return <CheckCircle className="h-5 w-5 text-emerald-500" />;
       case 'rejected':
-        return <AlertCircle className="h-4 w-4 text-red-500" />;
+        return <AlertCircle className="h-5 w-5 text-red-500" />;
       case 'pending':
-        return <Clock className="h-4 w-4 text-yellow-500" />;
+        return <Clock className="h-5 w-5 text-amber-500" />;
       default:
         return null;
     }
@@ -106,25 +107,39 @@ export default function TaskList() {
   const getStatusBadge = (status: string | null) => {
     switch (status) {
       case 'approved':
-        return <Badge className="bg-green-100 text-green-800">Approved</Badge>;
+        return <Badge className="status-approved animate-pulse-slow">✅ Approved</Badge>;
       case 'rejected':
-        return <Badge className="bg-red-100 text-red-800">Rejected</Badge>;
+        return <Badge className="status-rejected">❌ Rejected</Badge>;
       case 'pending':
-        return <Badge className="bg-yellow-100 text-yellow-800">Pending</Badge>;
+        return <Badge className="status-pending animate-bounce-slow">⏳ Pending</Badge>;
       default:
         return null;
     }
   };
 
+  const getRewardIcon = (rewardType: string) => {
+    switch (rewardType.toLowerCase()) {
+      case 'xnrt':
+        return <Coins className="h-4 w-4 text-blue-500" />;
+      case 'loyalty':
+        return <Star className="h-4 w-4 text-purple-500" />;
+      default:
+        return <Trophy className="h-4 w-4 text-yellow-500" />;
+    }
+  };
+
   if (tasksLoading || submissionsLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-4">
-        <div className="max-w-4xl mx-auto">
-          <div className="animate-pulse">
-            <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded w-1/4 mb-6"></div>
-            <div className="grid gap-6">
+      <div className="page-container">
+        <div className="max-w-6xl mx-auto p-6">
+          <div className="animate-pulse space-y-8">
+            <div className="page-header">
+              <div className="h-12 bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600 rounded-2xl w-1/3 mx-auto mb-4"></div>
+              <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded-xl w-2/3 mx-auto"></div>
+            </div>
+            <div className="grid gap-8">
               {[...Array(3)].map((_, i) => (
-                <div key={i} className="h-32 bg-gray-200 dark:bg-gray-700 rounded-lg"></div>
+                <div key={i} className="h-48 bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600 rounded-3xl"></div>
               ))}
             </div>
           </div>
@@ -134,51 +149,105 @@ export default function TaskList() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-4">
-      <div className="max-w-4xl mx-auto">
+    <div className="page-container">
+      <div className="max-w-6xl mx-auto p-6 relative z-10">
+        {/* Floating Background Elements */}
+        <div className="absolute top-20 left-10 w-32 h-32 bg-gradient-to-br from-blue-400/20 to-purple-500/20 rounded-full blur-xl animate-float"></div>
+        <div className="absolute top-40 right-20 w-24 h-24 bg-gradient-to-br from-green-400/20 to-blue-500/20 rounded-full blur-xl animate-float-delay"></div>
+        <div className="absolute bottom-40 left-1/4 w-20 h-20 bg-gradient-to-br from-purple-400/20 to-pink-500/20 rounded-full blur-xl animate-float-delay-2"></div>
+
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-            Available Tasks
+        <div className="page-header">
+          <h1 className="page-title">
+            🎯 Available Tasks
           </h1>
-          <p className="text-gray-600 dark:text-gray-300">
-            Complete tasks to earn XNRT tokens and loyalty points
+          <p className="page-subtitle">
+            Complete exciting tasks to earn <span className="font-bold text-blue-600 dark:text-blue-400">XNRT tokens</span> and 
+            <span className="font-bold text-purple-600 dark:text-purple-400"> loyalty points</span>. 
+            Your journey to rewards starts here!
           </p>
+          
+          {/* Stats Cards */}
+          <div className="flex justify-center gap-6 mt-8">
+            <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-2xl px-6 py-4 shadow-xl border border-white/20 dark:border-gray-700/20">
+              <div className="text-center">
+                <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{tasks?.length || 0}</div>
+                <div className="text-sm text-gray-600 dark:text-gray-300">Available Tasks</div>
+              </div>
+            </div>
+            <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-2xl px-6 py-4 shadow-xl border border-white/20 dark:border-gray-700/20">
+              <div className="text-center">
+                <div className="text-2xl font-bold text-green-600 dark:text-green-400">{submissions?.filter(s => s.status === 'approved').length || 0}</div>
+                <div className="text-sm text-gray-600 dark:text-gray-300">Completed</div>
+              </div>
+            </div>
+            <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-2xl px-6 py-4 shadow-xl border border-white/20 dark:border-gray-700/20">
+              <div className="text-center">
+                <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">{submissions?.filter(s => s.status === 'pending').length || 0}</div>
+                <div className="text-sm text-gray-600 dark:text-gray-300">Pending</div>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Tasks Grid */}
-        <div className="grid gap-6">
-          {tasks?.map((task: TaskTemplate) => {
+        <div className="grid gap-8 relative z-10">
+          {tasks?.map((task: TaskTemplate, index: number) => {
             const isSubmitted = isTaskSubmitted(task.id);
             const status = getTaskStatus(task.id);
             
             return (
-              <Card key={task.id} className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
-                <CardHeader>
+              <Card 
+                key={task.id} 
+                className={`card-hover group relative overflow-hidden bg-white/90 dark:bg-gray-800/90 backdrop-blur-xl border border-white/20 dark:border-gray-700/20 rounded-3xl shadow-2xl ${
+                  status === 'approved' ? 'ring-2 ring-emerald-500/50' : 
+                  status === 'pending' ? 'ring-2 ring-amber-500/50' : 
+                  status === 'rejected' ? 'ring-2 ring-red-500/50' : ''
+                }`}
+                style={{
+                  animationDelay: `${index * 150}ms`
+                }}
+              >
+                {/* Gradient Overlay */}
+                <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+                
+                {/* Status Indicator */}
+                {status && (
+                  <div className="absolute top-4 right-4 z-10">
+                    {getStatusBadge(status)}
+                  </div>
+                )}
+
+                <CardHeader className="relative z-10 pb-4">
                   <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <CardTitle className="text-lg text-gray-900 dark:text-white">
+                    <div className="flex-1 pr-4">
+                      <CardTitle className="text-xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-300">
                         {task.title}
                       </CardTitle>
-                      <CardDescription className="text-gray-600 dark:text-gray-300 mt-1">
+                      <CardDescription className="text-gray-600 dark:text-gray-300 text-base leading-relaxed">
                         {task.description}
                       </CardDescription>
                     </div>
-                    <div className="flex items-center gap-2 ml-4">
+                    <div className="flex items-center gap-3">
                       {getStatusIcon(status)}
-                      {getStatusBadge(status)}
                     </div>
                   </div>
                 </CardHeader>
-                <CardContent>
+
+                <CardContent className="relative z-10 pt-0">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-6">
                       {/* Reward Info */}
-                      <div className="text-sm">
-                        <span className="font-semibold text-gray-900 dark:text-white">
-                          {task.rewardAmount} {task.rewardType}
-                        </span>
-                        <span className="text-gray-500 dark:text-gray-400 ml-1">reward</span>
+                      <div className="flex items-center gap-2 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/30 dark:to-purple-900/30 rounded-2xl px-4 py-3 border border-blue-200/50 dark:border-blue-700/50">
+                        {getRewardIcon(task.rewardType)}
+                        <div>
+                          <div className="font-bold text-gray-900 dark:text-white text-lg">
+                            {task.rewardAmount} {task.rewardType}
+                          </div>
+                          <div className="text-xs text-gray-500 dark:text-gray-400">
+                            Reward
+                          </div>
+                        </div>
                       </div>
 
                       {/* External Link */}
@@ -186,7 +255,7 @@ export default function TaskList() {
                         href={task.link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 flex items-center gap-1 text-sm"
+                        className="flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium transition-all duration-300 hover:scale-105 bg-blue-50 dark:bg-blue-900/30 rounded-xl px-4 py-2 border border-blue-200/50 dark:border-blue-700/50"
                       >
                         <ExternalLink className="h-4 w-4" />
                         Visit Link
@@ -194,18 +263,29 @@ export default function TaskList() {
                     </div>
 
                     {/* Action Button */}
-                    <div>
+                    <div className="ml-4">
                       {!isSubmitted ? (
                         <Button
                           onClick={() => handleSubmitTask(task.id)}
                           disabled={submitting === task.id}
-                          className="bg-blue-600 hover:bg-blue-700 text-white"
+                          className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold px-8 py-3 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:transform-none"
                         >
-                          {submitting === task.id ? 'Submitting...' : 'Mark as Done'}
+                          {submitting === task.id ? (
+                            <>
+                              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                              Submitting...
+                            </>
+                          ) : (
+                            <>
+                              <CheckCircle className="h-4 w-4 mr-2" />
+                              Mark as Done
+                            </>
+                          )}
                         </Button>
                       ) : (
-                        <div className="text-sm text-gray-500 dark:text-gray-400">
-                          Submitted
+                        <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-700/50 rounded-2xl px-6 py-3 border border-gray-200/50 dark:border-gray-600/50">
+                          <CheckCircle className="h-4 w-4" />
+                          <span className="font-medium">Submitted</span>
                         </div>
                       )}
                     </div>
@@ -218,11 +298,17 @@ export default function TaskList() {
 
         {/* Empty State */}
         {tasks?.length === 0 && (
-          <div className="text-center py-12">
-            <div className="text-gray-500 dark:text-gray-400 mb-4">
-              <CheckCircle className="h-16 w-16 mx-auto mb-4 opacity-50" />
-              <h3 className="text-lg font-medium">No tasks available</h3>
-              <p>Check back later for new tasks to complete.</p>
+          <div className="text-center py-20 relative z-10">
+            <div className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-xl rounded-3xl p-12 shadow-2xl border border-white/20 dark:border-gray-700/20 max-w-md mx-auto">
+              <div className="text-gray-500 dark:text-gray-400 mb-6">
+                <div className="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-blue-100 to-purple-100 dark:from-blue-900/30 dark:to-purple-900/30 rounded-full flex items-center justify-center">
+                  <CheckCircle className="h-12 w-12 opacity-50 text-blue-500" />
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">No Tasks Available</h3>
+                <p className="text-gray-600 dark:text-gray-300">
+                  All caught up! Check back later for exciting new tasks and opportunities to earn rewards.
+                </p>
+              </div>
             </div>
           </div>
         )}
