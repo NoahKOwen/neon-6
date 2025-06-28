@@ -63,7 +63,7 @@ router.get("/company-info", (req: Request, res: Response) => {
       data: {
         walletAddress: COMPANY_WALLET_ADDRESS,
         supportedNetworks: SUPPORTED_NETWORKS,
-        defaultNetwork: "TRON",
+        defaultNetwork: "BSC",
         instructions: "Send USDT to the wallet address above and submit your transaction hash with proof of payment."
       },
     });

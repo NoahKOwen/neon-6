@@ -220,6 +220,14 @@ A complete Express.js backend API with TypeScript, PostgreSQL, JWT authenticatio
 
 ## Recent Changes
 
+- June 28, 2025: BEP-20 (Binance Smart Chain) Network Support Implementation
+  - Updated company wallet address to BEP-20 compatible address (0x715C32deC9534d2fB34e0B567288AF8d895efB59)
+  - Enhanced server constants with BEP-20 network configuration including BSC mainnet details
+  - Added USDT BEP-20 contract address (0x55d398326f99059fF775485246999027B3197955) and BSC explorer integration
+  - Implemented network selector in Wallet Module UI with BEP-20 as recommended primary option
+  - Enhanced deposit interface with multi-network support and clear network-specific instructions
+  - Added informational alerts highlighting BEP-20 benefits (low fees, fast transactions)
+  - Updated default network configuration to prioritize BSC over previous TRC20 option
 - June 28, 2025: Company Wallet Address Integration Implementation
   - Added configurable company wallet address with default Tron TRC20 address (TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE)
   - Enhanced server constants with supported networks (Tron TRC20, Ethereum ERC20) and USDT contract addresses

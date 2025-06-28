@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { 
   Wallet as WalletIcon, 
@@ -55,6 +56,9 @@ interface CompanyInfo {
       name: string;
       symbol: string;
       contractAddress: string;
+      chainId?: number;
+      rpcUrl?: string;
+      explorerUrl?: string;
     };
   };
   defaultNetwork: string;
@@ -66,6 +70,7 @@ export default function Wallet() {
   const [txHash, setTxHash] = useState('');
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [withdrawAmount, setWithdrawAmount] = useState('');
+  const [selectedNetwork, setSelectedNetwork] = useState('BSC');
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -348,9 +353,30 @@ export default function Wallet() {
                     <p className="text-gray-300 text-sm mb-3">
                       {companyInfo.instructions}
                     </p>
-                    <div className="space-y-3">
+                    <div className="space-y-4">
                       <div>
-                        <Label className="text-gray-300 text-sm">Company Wallet Address ({companyInfo.supportedNetworks[companyInfo.defaultNetwork]?.name})</Label>
+                        <Label className="text-gray-300 text-sm mb-2 block">Select Network</Label>
+                        <Select value={selectedNetwork} onValueChange={setSelectedNetwork}>
+                          <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
+                            <SelectValue placeholder="Select a network" />
+                          </SelectTrigger>
+                          <SelectContent className="bg-slate-800 border-slate-700">
+                            {Object.entries(companyInfo.supportedNetworks).map(([key, network]) => (
+                              <SelectItem 
+                                key={key} 
+                                value={key}
+                                className="text-white hover:bg-slate-700 focus:bg-slate-700"
+                              >
+                                {network.name}
+                                {key === 'BSC' && <Badge className="ml-2 bg-green-600 text-white">Recommended</Badge>}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      
+                      <div>
+                        <Label className="text-gray-300 text-sm">Company Wallet Address ({companyInfo.supportedNetworks[selectedNetwork]?.name})</Label>
                         <div className="flex items-center gap-2 mt-1">
                           <div className="flex-1 p-3 bg-slate-900/50 rounded border border-slate-600 font-mono text-sm text-white break-all">
                             {companyInfo.walletAddress}
@@ -366,11 +392,22 @@ export default function Wallet() {
                           </Button>
                         </div>
                       </div>
+                      
                       <div className="text-xs text-gray-400 space-y-1">
-                        <p>• Send USDT on {companyInfo.supportedNetworks[companyInfo.defaultNetwork]?.name} network only</p>
+                        <p>• Send USDT on {companyInfo.supportedNetworks[selectedNetwork]?.name} network</p>
+                        <p>• Use the wallet address above for this specific network</p>
                         <p>• After sending, submit the transaction hash and proof below</p>
                         <p>• Admin approval required before XNRT tokens are credited</p>
                       </div>
+                      
+                      {selectedNetwork === 'BSC' && (
+                        <Alert className="border-green-500/20 bg-green-500/10">
+                          <Info className="h-4 w-4 text-green-400" />
+                          <AlertDescription className="text-green-300">
+                            BEP-20 (Binance Smart Chain) is our recommended network with low fees and fast transactions.
+                          </AlertDescription>
+                        </Alert>
+                      )}
                     </div>
                   </div>
                 )}
