@@ -5,7 +5,8 @@ import { eq, and, sql } from 'drizzle-orm';
 
 interface AuthenticatedRequest extends Request {
   user?: {
-    id: number;
+    userId: number;
+    id?: number;
     email: string;
     role: string;
   };
@@ -14,7 +15,7 @@ interface AuthenticatedRequest extends Request {
 // Get user's achievements with progress
 export async function getUserAchievements(req: AuthenticatedRequest, res: Response) {
   try {
-    const userId = req.user?.id;
+    const userId = req.user?.userId || req.user?.id;
     if (!userId) {
       return res.status(401).json({ error: 'User not authenticated' });
     }
@@ -80,7 +81,7 @@ export async function getUserAchievements(req: AuthenticatedRequest, res: Respon
 // Claim an achievement reward
 export async function claimAchievement(req: AuthenticatedRequest, res: Response) {
   try {
-    const userId = req.user?.id;
+    const userId = req.user?.userId || req.user?.id;
     const achievementId = parseInt(req.params.achievementId);
 
     if (!userId) {
@@ -272,7 +273,7 @@ export async function getAllAchievements(req: Request, res: Response) {
 // Get achievement stats for user dashboard
 export async function getAchievementStats(req: AuthenticatedRequest, res: Response) {
   try {
-    const userId = req.user?.id;
+    const userId = req.user?.userId || req.user?.id;
     if (!userId) {
       return res.status(401).json({ error: 'User not authenticated' });
     }
@@ -284,14 +285,14 @@ export async function getAchievementStats(req: AuthenticatedRequest, res: Respon
       .where(eq(achievements.isActive, true));
 
     // Get user achievements
-    const userAchievements = await db
+    const userAchievementsList = await db
       .select()
       .from(userAchievements)
       .where(eq(userAchievements.userId, userId));
 
     // Calculate stats
-    const unlockedAchievements = userAchievements.filter(ua => ua.unlockedAt !== null).length;
-    const claimedAchievements = userAchievements.filter(ua => ua.isClaimed).length;
+    const unlockedAchievements = userAchievementsList.filter((ua: any) => ua.unlockedAt !== null).length;
+    const claimedAchievements = userAchievementsList.filter((ua: any) => ua.isClaimed).length;
     
     // Get achievement details for reward calculation
     const achievementDetails = await db
@@ -299,9 +300,9 @@ export async function getAchievementStats(req: AuthenticatedRequest, res: Respon
       .from(achievements)
       .where(eq(achievements.isActive, true));
 
-    const totalRewardsClaimed = userAchievements
-      .filter(ua => ua.isClaimed)
-      .reduce((sum, ua) => {
+    const totalRewardsClaimed = userAchievementsList
+      .filter((ua: any) => ua.isClaimed)
+      .reduce((sum: any, ua: any) => {
         const achievement = achievementDetails.find(ad => ad.id === ua.achievementId);
         return sum + (achievement?.rewardXnrt || 0);
       }, 0);
