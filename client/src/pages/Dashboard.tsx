@@ -44,17 +44,17 @@ function Dashboard() {
     queryKey: ["userStats"],
     queryFn: async () => {
       const [walletRes, stakingRes] = await Promise.all([
-        api.get("/api/wallet"),
-        api.get("/api/staking"),
+        api.get("/wallet-module/wallet"),
+        api.get("/staking"),
       ]);
 
       return {
-        totalBalance: walletRes.data.xnrtBalance || 0,
-        activeStakes: stakingRes.data.length || 0,
-        totalEarnings: stakingRes.data.reduce(
-          (sum: number, stake: any) => sum + (stake.currentValue || 0),
+        totalBalance: walletRes.data.data.xnrtBalance || walletRes.data.data.balance || 0,
+        activeStakes: stakingRes.data?.length || 0,
+        totalEarnings: stakingRes.data?.reduce(
+          (sum: number, stake: any) => sum + (stake.amount || 0),
           0,
-        ),
+        ) || 0,
         referralCount: 0,
       };
     },
