@@ -699,6 +699,158 @@ export const insertStreakMilestoneSchema = createInsertSchema(streakMilestones).
   createdAt: true,
 });
 
+// Onboarding System Tables
+export const onboardingSteps = pgTable("onboarding_steps", {
+  id: serial("id").primaryKey(),
+  stepKey: text("step_key").notNull().unique(), // e.g., "complete_profile", "first_deposit"
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  category: text("category").notNull(), // "profile", "wallet", "staking", "rewards"
+  orderIndex: integer("order_index").notNull(),
+  requiredAction: text("required_action").notNull(), // "navigate_to", "click_button", "fill_form"
+  targetSelector: text("target_selector"), // CSS selector for highlighting
+  rewardType: text("reward_type").default("xp"), // "xp", "xnrt", "badge"
+  rewardAmount: integer("reward_amount").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const userOnboarding = pgTable("user_onboarding", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  stepKey: text("step_key").notNull().references(() => onboardingSteps.stepKey),
+  isCompleted: boolean("is_completed").default(false),
+  completedAt: timestamp("completed_at"),
+  skippedAt: timestamp("skipped_at"),
+  attempts: integer("attempts").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => ({
+  userStepUnique: unique().on(table.userId, table.stepKey),
+}));
+
+export const onboardingRewards = pgTable("onboarding_rewards", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  stepKey: text("step_key").notNull().references(() => onboardingSteps.stepKey),
+  rewardType: text("reward_type").notNull(),
+  rewardAmount: integer("reward_amount").notNull(),
+  isClaimed: boolean("is_claimed").default(false),
+  claimedAt: timestamp("claimed_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Tutorial System Tables  
+export const tutorialModules = pgTable("tutorial_modules", {
+  id: serial("id").primaryKey(),
+  moduleKey: text("module_key").notNull().unique(), // e.g., "staking_basics", "wallet_setup"
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  category: text("category").notNull(), // "basics", "advanced", "features"
+  difficulty: text("difficulty").default("beginner"), // "beginner", "intermediate", "advanced"
+  estimatedTime: integer("estimated_time").notNull(), // in minutes
+  prerequisites: json("prerequisites").$type<string[]>().default([]), // array of required module keys
+  isActive: boolean("is_active").default(true),
+  orderIndex: integer("order_index").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const tutorialSteps = pgTable("tutorial_steps", {
+  id: serial("id").primaryKey(),
+  moduleKey: text("module_key").notNull().references(() => tutorialModules.moduleKey),
+  stepKey: text("step_key").notNull().unique(),
+  title: text("title").notNull(),
+  content: text("content").notNull(),
+  stepType: text("step_type").notNull(), // "info", "interactive", "quiz", "task"
+  interactionData: jsonb("interaction_data"), // stores interaction config
+  orderIndex: integer("order_index").notNull(),
+  isRequired: boolean("is_required").default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const userTutorialProgress = pgTable("user_tutorial_progress", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  moduleKey: text("module_key").notNull().references(() => tutorialModules.moduleKey),
+  stepKey: text("step_key").references(() => tutorialSteps.stepKey),
+  status: text("status").default("not_started"), // "not_started", "in_progress", "completed", "skipped"
+  progress: integer("progress").default(0), // percentage 0-100
+  timeSpent: integer("time_spent").default(0), // in seconds
+  score: integer("score"), // for quiz steps
+  startedAt: timestamp("started_at"),
+  completedAt: timestamp("completed_at"),
+  lastAccessedAt: timestamp("last_accessed_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => ({
+  userModuleUnique: unique().on(table.userId, table.moduleKey),
+}));
+
+// Gamification Tables
+export const badges = pgTable("badges", {
+  id: serial("id").primaryKey(),
+  badgeKey: text("badge_key").notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  iconUrl: text("icon_url"),
+  category: text("category").notNull(), // "onboarding", "achievement", "milestone"
+  rarity: text("rarity").default("common"), // "common", "rare", "epic", "legendary"
+  conditions: jsonb("conditions").notNull(), // badge earning conditions
+  rewardXp: integer("reward_xp").default(0),
+  rewardXnrt: integer("reward_xnrt").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const userBadges = pgTable("user_badges", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  badgeKey: text("badge_key").notNull().references(() => badges.badgeKey),
+  earnedAt: timestamp("earned_at").defaultNow().notNull(),
+  isDisplayed: boolean("is_displayed").default(true),
+}, (table) => ({
+  userBadgeUnique: unique().on(table.userId, table.badgeKey),
+}));
+
+// Insert Schemas for Onboarding System
+export const insertOnboardingStepSchema = createInsertSchema(onboardingSteps).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertUserOnboardingSchema = createInsertSchema(userOnboarding).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertOnboardingRewardSchema = createInsertSchema(onboardingRewards).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertTutorialModuleSchema = createInsertSchema(tutorialModules).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertTutorialStepSchema = createInsertSchema(tutorialSteps).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertUserTutorialProgressSchema = createInsertSchema(userTutorialProgress).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertBadgeSchema = createInsertSchema(badges).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertUserBadgeSchema = createInsertSchema(userBadges).omit({
+  id: true,
+  earnedAt: true,
+});
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;

@@ -29,6 +29,7 @@ import {
 import api from "../api";
 import { ReferralEarnings } from "../components/ReferralEarnings";
 import LoyaltyCard from "../components/LoyaltyCard";
+import OnboardingCard from "../components/OnboardingCard";
 
 interface UserStats {
   totalBalance: number;
@@ -444,6 +445,9 @@ function Dashboard() {
 
           {/* Loyalty System */}
           <LoyaltyCard />
+
+          {/* Onboarding Tutorial */}
+          <OnboardingCard />
         </div>
 
         {/* Referral Earnings Section */}

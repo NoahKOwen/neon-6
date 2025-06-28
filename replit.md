@@ -220,6 +220,16 @@ A complete Express.js backend API with TypeScript, PostgreSQL, JWT authenticatio
 
 ## Recent Changes
 
+- June 28, 2025: Complete Adaptive Onboarding Experience with Gamified Tutorials Implementation
+  - Built comprehensive Adaptive Onboarding Experience with database-driven tutorial system and progress tracking
+  - Created 4 database tables: onboarding_steps, onboarding_progress, onboarding_rewards, onboarding_achievements for complete tutorial management
+  - Implemented backend API controllers with endpoints for GET /api/onboarding/progress, POST /api/onboarding/complete/:stepKey, POST /api/onboarding/skip/:stepKey, and achievement tracking
+  - Seeded 14 onboarding steps covering Profile Setup, Wallet Management, Staking Operations, and Platform Rewards with XP and XNRT rewards
+  - Developed OnboardingWizard component with tabbed interface showing current step, overview, and earned badges with confetti animations
+  - Created OnboardingCard component for dashboard integration with progress tracking and next step preview
+  - Added gamified achievement system with 5 milestone badges (Welcome Newcomer, Profile Master, Wallet Explorer, Staking Pioneer, Onboarding Champion)
+  - Integrated onboarding system into main Dashboard with smart visibility controls and auto-completion for new users
+  - Successfully seeded 480 total XP and 375 XNRT tokens available across all tutorial completions
 - June 28, 2025: Complete Gamified User Engagement Streak Counter System Implementation
   - Built comprehensive streak tracking system with database schema for user_streaks, streak_activities, streak_rewards, and streak_milestones tables
   - Implemented backend API controllers with endpoints for GET /api/streaks/user, POST /api/streaks/activity, GET /api/streaks/milestones, and GET /api/streaks/leaderboard
