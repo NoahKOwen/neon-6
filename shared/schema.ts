@@ -7,6 +7,8 @@ import {
   timestamp,
   uniqueIndex,
   boolean,
+  varchar,
+  json,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -266,6 +268,21 @@ export const userStats = pgTable("user_stats", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+export const auditLogs = pgTable("audit_logs", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id),
+  adminId: integer("admin_id").references(() => users.id),
+  action: text("action").notNull(), // "deposit_approved", "withdrawal_rejected", etc.
+  entityType: text("entity_type").notNull(), // "deposit", "withdrawal", "user", etc.
+  entityId: integer("entity_id"), // ID of the affected entity
+  details: text("details"), // Additional details about the action (JSON string)
+  ipAddress: text("ip_address"), // IPv4 or IPv6
+  userAgent: text("user_agent"),
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
+  success: boolean("success").default(true),
+  errorMessage: text("error_message"),
+});
+
 // RELATIONS (unchanged)
 export const usersRelations = relations(users, ({ one, many }) => ({
   wallet: one(xnrtWallets),
@@ -467,6 +484,11 @@ export const insertWalletSchema = createInsertSchema(wallets).omit({
   updatedAt: true,
 });
 
+export const insertAuditLogSchema = createInsertSchema(auditLogs).omit({
+  id: true,
+  timestamp: true,
+});
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -489,3 +511,4 @@ export type StakingPosition = typeof stakingPositions.$inferSelect;
 export type Achievement = typeof achievements.$inferSelect;
 export type UserAchievement = typeof userAchievements.$inferSelect;
 export type UserStats = typeof userStats.$inferSelect;
+export type AuditLog = typeof auditLogs.$inferSelect;

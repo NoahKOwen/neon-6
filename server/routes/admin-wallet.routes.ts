@@ -2,14 +2,15 @@ import { Router, Request, Response } from "express";
 import { eq, desc, and, gte, lte, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "../db";
-import { wallets, deposits, withdrawals, users, referralRewards } from "../../shared/schema";
+import { wallets, deposits, withdrawals, users, referralRewards, xnrtWallets } from "../../shared/schema";
 import { authenticateToken } from "../middleware/auth";
 import { requirePermission, PERMISSIONS } from "../middleware/rbac";
 import { ReferralService } from "../services/referral.service";
+import { AuditService } from "../services/auditService";
 
 interface AuthenticatedRequest extends Request {
   user?: {
-    userId: number;
+    id: number;
     email: string;
     role: string;
   };
@@ -62,45 +63,53 @@ router.patch("/admin/deposit/:id/approve",
       }
 
       if (validatedData.action === "approve") {
-        // Start database transaction
+        const creditedXnrt = deposit.amount * 100; // 1 USDT = 100 XNRT
+        let referralResult = null;
+
+        // Start comprehensive database transaction
         await db.transaction(async (tx) => {
-          // Update deposit status
+          // Update deposit status with XNRT amount
           await tx
             .update(deposits)
             .set({
               status: "approved",
               approvedAt: new Date(),
+              xnrtIssued: creditedXnrt,
             })
             .where(eq(deposits.id, depositId));
 
-          // Get or create user's wallet
-          let wallet = await tx.query.wallets.findFirst({
-            where: eq(wallets.userId, deposit.userId),
-          });
-
-          if (!wallet) {
-            [wallet] = await tx.insert(wallets).values({
-              userId: deposit.userId,
-              balance: 0,
-            }).returning();
-          }
-
-          // Update wallet balance
+          // Credit XNRT to user's wallet (using XNRT wallets table)
           await tx
-            .update(wallets)
-            .set({
-              balance: (wallet.balance || 0) + (deposit.xnrtIssued || 0),
-              updatedAt: new Date(),
+            .insert(xnrtWallets)
+            .values({
+              userId: deposit.userId,
+              balance: creditedXnrt,
             })
-            .where(eq(wallets.userId, deposit.userId));
+            .onConflictDoUpdate({
+              target: xnrtWallets.userId,
+              set: {
+                balance: sql`balance + ${creditedXnrt}`,
+              },
+            });
 
-          // Process referral rewards
+          // Process referral rewards within transaction
           try {
-            await ReferralService.distributeReferralReward(deposit.id);
+            referralResult = await ReferralService.distributeReferralReward(deposit.id);
           } catch (referralError) {
             console.error("Referral processing error:", referralError);
-            // Continue with deposit approval even if referral fails
+            // Throw error to rollback transaction if referral fails
+            const errorMessage = referralError instanceof Error ? referralError.message : 'Unknown referral error';
+            throw new Error(`Failed to process referral rewards: ${errorMessage}`);
           }
+        });
+
+        // Log successful deposit approval
+        await AuditService.logDepositAction(req, 'deposit_approved', depositId, {
+          userId: deposit.userId,
+          amount: deposit.amount,
+          xnrtIssued: creditedXnrt,
+          adminNote: validatedData.adminNote,
+          referralRewards: referralResult,
         });
 
         res.json({
@@ -108,19 +117,30 @@ router.patch("/admin/deposit/:id/approve",
           message: "Deposit approved successfully",
           data: {
             depositId,
-            xnrtIssued: deposit.xnrtIssued,
+            xnrtIssued: creditedXnrt,
             status: "approved",
+            referralRewards: referralResult,
           },
         });
       } else {
-        // Reject deposit
-        await db
-          .update(deposits)
-          .set({
-            status: "rejected",
-            approvedAt: new Date(),
-          })
-          .where(eq(deposits.id, depositId));
+        // Reject deposit with transaction safety
+        await db.transaction(async (tx) => {
+          await tx
+            .update(deposits)
+            .set({
+              status: "rejected",
+              approvedAt: new Date(),
+            })
+            .where(eq(deposits.id, depositId));
+        });
+
+        // Log deposit rejection
+        await AuditService.logDepositAction(req, 'deposit_rejected', deposit.id, {
+          userId: deposit.userId,
+          amountUSDT: deposit.amount,
+          adminNote: validatedData.adminNote,
+          reason: 'Admin rejection',
+        });
 
         res.json({
           success: true,
@@ -132,6 +152,9 @@ router.patch("/admin/deposit/:id/approve",
         });
       }
     } catch (error) {
+      // Log error for audit trail
+      await AuditService.logError(req, 'deposit_action_failed', 'deposit', error as Error, deposit.id);
+
       if (error instanceof z.ZodError) {
         return res.status(400).json({
           success: false,
@@ -141,7 +164,11 @@ router.patch("/admin/deposit/:id/approve",
       }
 
       console.error("Deposit approval error:", error);
-      res.status(500).json({ success: false, error: "Internal server error" });
+      res.status(500).json({ 
+        success: false, 
+        error: "Internal server error",
+        message: error instanceof Error ? error.message : "Unknown error",
+      });
     }
   }
 );

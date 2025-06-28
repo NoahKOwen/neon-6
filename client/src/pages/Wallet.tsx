@@ -25,8 +25,10 @@ import {
   Copy,
   ExternalLink,
   Info,
-  Sparkles
+  Sparkles,
+  FileDown
 } from 'lucide-react';
+import { exportUserTransactionHistory } from '@/utils/exportUtils';
 
 interface WalletData {
   balance: number;
@@ -643,6 +645,18 @@ export default function Wallet() {
           {/* Enhanced History Tab */}
           <TabsContent value="history" className="space-y-8">
             <div className="space-y-8">
+              {/* Export Button */}
+              <div className="flex justify-end">
+                <Button
+                  onClick={() => exportUserTransactionHistory(deposits, withdrawals)}
+                  variant="outline"
+                  className="flex items-center gap-2 border-blue-300 text-blue-600 hover:bg-blue-50"
+                >
+                  <FileDown className="h-4 w-4" />
+                  Export Transaction History
+                </Button>
+              </div>
+
               {/* Enhanced Deposits History */}
               <Card className="border border-blue-200/60 bg-white/90 backdrop-blur-xl shadow-xl rounded-2xl">
                 <CardHeader className="pb-6">
