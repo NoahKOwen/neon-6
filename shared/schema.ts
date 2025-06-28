@@ -193,10 +193,25 @@ export const loyaltyScores = pgTable("loyalty_scores", {
   userId: integer("user_id")
     .notNull()
     .references(() => users.id),
+  xp: integer("xp").notNull().default(0),
+  level: integer("level").notNull().default(0),
   totalScore: integer("total_score").notNull().default(0),
   miningSessionsCount: integer("mining_sessions_count").notNull().default(0),
   directReferralsCount: integer("direct_referrals_count").notNull().default(0),
   lastUpdated: timestamp("last_updated").defaultNow().notNull(),
+});
+
+// XP tracking logs for detailed history
+export const xpLogs = pgTable("xp_logs", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id),
+  source: text("source").notNull(), // 'deposit' | 'task' | 'staking' | 'referral' | 'daily-login'
+  points: integer("points").notNull(),
+  description: text("description"), // Optional description of the XP gain
+  referenceId: integer("reference_id"), // ID of related deposit, task, etc.
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export const loans = pgTable("loans", {
@@ -412,6 +427,7 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   userStreaks: many(userStreaks),
   streakActivities: many(streakActivities),
   streakRewards: many(streakRewards),
+  xpLogs: many(xpLogs),
 }));
 
 export const depositsRelations = relations(deposits, ({ one }) => ({
@@ -552,6 +568,10 @@ export const streakRewardsRelations = relations(streakRewards, ({ one }) => ({
   user: one(users, { fields: [streakRewards.userId], references: [users.id] }),
 }));
 
+export const xpLogsRelations = relations(xpLogs, ({ one }) => ({
+  user: one(users, { fields: [xpLogs.userId], references: [users.id] }),
+}));
+
 // Zod schemas (unchanged)
 export const insertUserSchema = createInsertSchema(users).pick({
   email: true,
@@ -598,6 +618,11 @@ export const insertKycSubmissionSchema = createInsertSchema(
 export const insertLoyaltyScoreSchema = createInsertSchema(loyaltyScores).omit({
   id: true,
   lastUpdated: true,
+});
+
+export const insertXpLogSchema = createInsertSchema(xpLogs).omit({
+  id: true,
+  createdAt: true,
 });
 
 export const insertLoanSchema = createInsertSchema(loans).omit({

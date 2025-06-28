@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import api from "../api";
 import { ReferralEarnings } from "../components/ReferralEarnings";
+import LoyaltyCard from "../components/LoyaltyCard";
 
 interface UserStats {
   totalBalance: number;
@@ -440,6 +441,9 @@ function Dashboard() {
               </Link>
             </CardContent>
           </Card>
+
+          {/* Loyalty System */}
+          <LoyaltyCard />
         </div>
 
         {/* Referral Earnings Section */}

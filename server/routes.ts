@@ -21,6 +21,7 @@ import stakingRoutes from "./routes/staking.routes";
 import stakingTiersRoutes from "./routes/staking-tiers";
 import tasksRoutes from "./routes/tasks.routes";
 import streaksRoutes from "./routes/streaks.routes";
+import loyaltyRoutes from "./routes/loyalty.routes";
 // import newStakingRoutes from "./routes/newStaking.routes"; // Temporarily disabled
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -145,6 +146,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/achievements", achievementsRoutes);
   app.use("/api/tasks", tasksRoutes);
   app.use("/api/streaks", streaksRoutes);
+  app.use("/api/loyalty", loyaltyRoutes);
   app.use("/api", miningRoutes);
   app.use("/api/staking", stakingRoutes);
   app.use("/api", stakingRoutes); // For direct API endpoints like /api/stakes, /api/stake
