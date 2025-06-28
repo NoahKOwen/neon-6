@@ -196,10 +196,64 @@ export default function TaskList() {
             const isSubmitted = isTaskSubmitted(task.id);
             const status = getTaskStatus(task.id);
             
+            // Define different color themes for each task
+            const colorThemes = [
+              {
+                bg: 'bg-gradient-to-br from-blue-50/90 via-indigo-50/80 to-purple-100/70',
+                darkBg: 'dark:from-blue-900/20 dark:via-indigo-900/15 dark:to-purple-900/10',
+                border: 'border-blue-200/50 dark:border-blue-700/30',
+                accent: 'from-blue-500/10 via-indigo-500/5 to-purple-500/10',
+                rewardBg: 'from-blue-50 to-indigo-50 dark:from-blue-900/40 dark:to-indigo-900/40',
+                rewardBorder: 'border-blue-200/60 dark:border-blue-700/60'
+              },
+              {
+                bg: 'bg-gradient-to-br from-emerald-50/90 via-green-50/80 to-teal-100/70',
+                darkBg: 'dark:from-emerald-900/20 dark:via-green-900/15 dark:to-teal-900/10',
+                border: 'border-emerald-200/50 dark:border-emerald-700/30',
+                accent: 'from-emerald-500/10 via-green-500/5 to-teal-500/10',
+                rewardBg: 'from-emerald-50 to-green-50 dark:from-emerald-900/40 dark:to-green-900/40',
+                rewardBorder: 'border-emerald-200/60 dark:border-emerald-700/60'
+              },
+              {
+                bg: 'bg-gradient-to-br from-rose-50/90 via-pink-50/80 to-red-100/70',
+                darkBg: 'dark:from-rose-900/20 dark:via-pink-900/15 dark:to-red-900/10',
+                border: 'border-rose-200/50 dark:border-rose-700/30',
+                accent: 'from-rose-500/10 via-pink-500/5 to-red-500/10',
+                rewardBg: 'from-rose-50 to-pink-50 dark:from-rose-900/40 dark:to-pink-900/40',
+                rewardBorder: 'border-rose-200/60 dark:border-rose-700/60'
+              },
+              {
+                bg: 'bg-gradient-to-br from-amber-50/90 via-yellow-50/80 to-orange-100/70',
+                darkBg: 'dark:from-amber-900/20 dark:via-yellow-900/15 dark:to-orange-900/10',
+                border: 'border-amber-200/50 dark:border-amber-700/30',
+                accent: 'from-amber-500/10 via-yellow-500/5 to-orange-500/10',
+                rewardBg: 'from-amber-50 to-yellow-50 dark:from-amber-900/40 dark:to-yellow-900/40',
+                rewardBorder: 'border-amber-200/60 dark:border-amber-700/60'
+              },
+              {
+                bg: 'bg-gradient-to-br from-violet-50/90 via-purple-50/80 to-fuchsia-100/70',
+                darkBg: 'dark:from-violet-900/20 dark:via-purple-900/15 dark:to-fuchsia-900/10',
+                border: 'border-violet-200/50 dark:border-violet-700/30',
+                accent: 'from-violet-500/10 via-purple-500/5 to-fuchsia-500/10',
+                rewardBg: 'from-violet-50 to-purple-50 dark:from-violet-900/40 dark:to-purple-900/40',
+                rewardBorder: 'border-violet-200/60 dark:border-violet-700/60'
+              },
+              {
+                bg: 'bg-gradient-to-br from-cyan-50/90 via-sky-50/80 to-blue-100/70',
+                darkBg: 'dark:from-cyan-900/20 dark:via-sky-900/15 dark:to-blue-900/10',
+                border: 'border-cyan-200/50 dark:border-cyan-700/30',
+                accent: 'from-cyan-500/10 via-sky-500/5 to-blue-500/10',
+                rewardBg: 'from-cyan-50 to-sky-50 dark:from-cyan-900/40 dark:to-sky-900/40',
+                rewardBorder: 'border-cyan-200/60 dark:border-cyan-700/60'
+              }
+            ];
+            
+            const currentTheme = colorThemes[index % colorThemes.length];
+            
             return (
               <Card 
                 key={task.id} 
-                className={`card-hover group relative overflow-hidden bg-white/90 dark:bg-gray-800/90 backdrop-blur-xl border border-white/20 dark:border-gray-700/20 rounded-3xl shadow-2xl ${
+                className={`card-hover group relative overflow-hidden ${currentTheme.bg} ${currentTheme.darkBg} backdrop-blur-xl border ${currentTheme.border} rounded-3xl shadow-2xl ${
                   status === 'approved' ? 'ring-2 ring-emerald-500/50' : 
                   status === 'pending' ? 'ring-2 ring-amber-500/50' : 
                   status === 'rejected' ? 'ring-2 ring-red-500/50' : ''
@@ -209,7 +263,7 @@ export default function TaskList() {
                 }}
               >
                 {/* Gradient Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+                <div className={`absolute inset-0 bg-gradient-to-br ${currentTheme.accent} opacity-0 group-hover:opacity-100 transition-opacity duration-700`}></div>
                 
                 {/* Status Indicator */}
                 {status && (
@@ -238,7 +292,7 @@ export default function TaskList() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-6">
                       {/* Reward Info */}
-                      <div className="flex items-center gap-2 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/30 dark:to-purple-900/30 rounded-2xl px-4 py-3 border border-blue-200/50 dark:border-blue-700/50">
+                      <div className={`flex items-center gap-2 bg-gradient-to-r ${currentTheme.rewardBg} rounded-2xl px-4 py-3 border ${currentTheme.rewardBorder}`}>
                         {getRewardIcon(task.rewardType)}
                         <div>
                           <div className="font-bold text-gray-900 dark:text-white text-lg">
@@ -255,7 +309,7 @@ export default function TaskList() {
                         href={task.link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium transition-all duration-300 hover:scale-105 bg-blue-50 dark:bg-blue-900/30 rounded-xl px-4 py-2 border border-blue-200/50 dark:border-blue-700/50"
+                        className={`flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium transition-all duration-300 hover:scale-105 bg-gradient-to-r ${currentTheme.rewardBg} rounded-xl px-4 py-2 border ${currentTheme.rewardBorder}`}
                       >
                         <ExternalLink className="h-4 w-4" />
                         Visit Link

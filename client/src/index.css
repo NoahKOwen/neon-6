@@ -354,6 +354,17 @@
     50% { transform: translateY(-25px) rotate(8deg); }
   }
   
+  @keyframes color-shift {
+    0%, 100% { filter: hue-rotate(0deg) brightness(1); }
+    25% { filter: hue-rotate(90deg) brightness(1.05); }
+    50% { filter: hue-rotate(180deg) brightness(1.1); }
+    75% { filter: hue-rotate(270deg) brightness(1.05); }
+  }
+  
+  .animate-color-shift {
+    animation: color-shift 8s ease-in-out infinite;
+  }
+  
   @keyframes bounce-slow {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-5px); }
