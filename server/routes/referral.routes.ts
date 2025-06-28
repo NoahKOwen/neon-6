@@ -1,67 +1,36 @@
-
-import { Router } from "express";
-import { ReferralController } from "../controllers/referral.controller";
-import { authenticateToken } from "../middleware/auth";
-import { requirePermission } from "../middleware/rbac";
+import { Router } from 'express';
+import { authenticateToken } from '../middleware/auth';
+import { 
+  getReferralSummary,
+  getMyReferralSummary,
+  getReferralChain,
+  distributeReferralReward,
+  getReferralStats
+} from '../controllers/referral.controller';
 
 const router = Router();
 
 /**
- * @route GET /referral/rewards/me
- * @desc Get current user's referral rewards
- * @access Private (User)
+ * Public referral routes (authenticated users)
  */
-router.get("/rewards/me", authenticateToken, ReferralController.getMyRewards);
+
+// Get current user's referral summary
+router.get('/my-summary', authenticateToken, getMyReferralSummary);
+
+// Get referral summary for specific user (self or admin)
+router.get('/summary/:userId', authenticateToken, getReferralSummary);
+
+// Get referral chain for specific user (self or admin)
+router.get('/chain/:userId', authenticateToken, getReferralChain);
 
 /**
- * @route GET /referral/code/me
- * @desc Get current user's referral code and stats
- * @access Private (User)
+ * Admin referral routes
  */
-router.get("/code/me", authenticateToken, ReferralController.getMyReferralCode);
 
-/**
- * @route POST /referral/process/:depositId
- * @desc Process referral rewards for a deposit
- * @access Private (Admin)
- */
-router.post("/process/:depositId", 
-  authenticateToken, 
-  requirePermission('MANAGE_REFERRALS'), 
-  ReferralController.processRewards
-);
+// Manually trigger referral reward distribution (admin only)
+router.post('/distribute/:depositId', authenticateToken, distributeReferralReward);
 
-/**
- * @route GET /admin/referral/rewards
- * @desc Get all referral rewards
- * @access Private (Admin)
- */
-router.get("/admin/rewards", 
-  authenticateToken, 
-  requirePermission('VIEW_REFERRALS'), 
-  ReferralController.getAllRewards
-);
-
-/**
- * @route GET /admin/referral/config
- * @desc Get referral configuration
- * @access Private (Admin)
- */
-router.get("/admin/config", 
-  authenticateToken, 
-  requirePermission('MANAGE_REFERRALS'), 
-  ReferralController.getConfig
-);
-
-/**
- * @route PUT /admin/referral/config
- * @desc Update referral configuration
- * @access Private (Admin)
- */
-router.put("/admin/config", 
-  authenticateToken, 
-  requirePermission('MANAGE_REFERRALS'), 
-  ReferralController.updateConfig
-);
+// Get system referral statistics (admin only)
+router.get('/admin/stats', authenticateToken, getReferralStats);
 
 export default router;

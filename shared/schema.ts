@@ -102,13 +102,16 @@ export const stakes = pgTable("stakes", {
 
 export const referralRewards = pgTable("referral_rewards", {
   id: serial("id").primaryKey(),
-  refereeId: integer("referee_id").references(() => users.id),
-  referrerId: integer("referrer_id").references(() => users.id),
-  depositId: integer("deposit_id").references(() => deposits.id),
-  level: integer("level"),
-  rewardAmount: integer("reward_amount"),
-  rewardInXnrt: integer("reward_in_xnrt"),
-  createdAt: timestamp("created_at").defaultNow(),
+  depositId: integer("deposit_id").notNull().references(() => deposits.id),
+  level1Id: integer("level1_id").references(() => users.id),
+  level2Id: integer("level2_id").references(() => users.id),
+  level3Id: integer("level3_id").references(() => users.id),
+  level1Reward: integer("level1_reward").default(0),
+  level2Reward: integer("level2_reward").default(0),
+  level3Reward: integer("level3_reward").default(0),
+  companyCatch: integer("company_catch").default(0),
+  totalDepositAmount: integer("total_deposit_amount").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export const referralConfig = pgTable("referral_config", {
@@ -299,15 +302,20 @@ export const stakingPositionsRelations = relations(stakingPositions, ({ one }) =
 export const referralRewardsRelations = relations(
   referralRewards,
   ({ one }) => ({
-    referee: one(users, {
-      fields: [referralRewards.refereeId],
+    level1User: one(users, {
+      fields: [referralRewards.level1Id],
       references: [users.id],
-      relationName: "referee",
+      relationName: "level1User",
     }),
-    referrer: one(users, {
-      fields: [referralRewards.referrerId],
+    level2User: one(users, {
+      fields: [referralRewards.level2Id],
       references: [users.id],
-      relationName: "referrer",
+      relationName: "level2User",
+    }),
+    level3User: one(users, {
+      fields: [referralRewards.level3Id],
+      references: [users.id],
+      relationName: "level3User",
     }),
     deposit: one(deposits, {
       fields: [referralRewards.depositId],

@@ -26,6 +26,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/checkin", generalLimiter, checkinRoutes);
   app.use("/api/rbac", generalLimiter, roleManagementRoutes);
   app.use("/api/user", generalLimiter, userRoutes);
+  app.use("/api/referrals", generalLimiter, referralRoutes);
 
   // Staking routes
   app.use("/api", stakingRoutes);

@@ -26,6 +26,7 @@ import {
   ArrowRight
 } from "lucide-react";
 import api from "../api";
+import { ReferralEarnings } from "../components/ReferralEarnings";
 
 interface UserStats {
   totalBalance: number;
@@ -342,6 +343,11 @@ function Dashboard() {
               </Link>
             </CardContent>
           </Card>
+        </div>
+
+        {/* Referral Earnings Section */}
+        <div className="mt-8">
+          <ReferralEarnings />
         </div>
       </div>
     </div>
