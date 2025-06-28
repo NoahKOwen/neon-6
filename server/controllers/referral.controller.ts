@@ -8,7 +8,7 @@ import { ReferralService } from '../services/referral.service';
 export async function getReferralSummary(req: any, res: Response) {
   try {
     const userId = parseInt(req.params.userId);
-    const requestingUserId = req.user?.id;
+    const requestingUserId = req.user?.userId;
 
     if (!userId || isNaN(userId)) {
       res.status(400).json({ 
@@ -47,7 +47,7 @@ export async function getReferralSummary(req: any, res: Response) {
  */
 export async function getMyReferralSummary(req: any, res: Response) {
   try {
-    const userId = req.user?.id;
+    const userId = req.user?.userId;
 
     if (!userId) {
       return res.status(401).json({ 
@@ -78,7 +78,7 @@ export async function getMyReferralSummary(req: any, res: Response) {
 export async function getReferralChain(req: any, res: Response) {
   try {
     const userId = parseInt(req.params.userId);
-    const requestingUserId = req.user?.id;
+    const requestingUserId = req.user?.userId;
 
     if (!userId || isNaN(userId)) {
       return res.status(400).json({ 
