@@ -23,8 +23,7 @@ import {
   ArrowDownLeft,
   Copy,
   ExternalLink,
-  Info,
-  Hash
+  Info
 } from 'lucide-react';
 
 interface WalletData {
@@ -504,7 +503,7 @@ export default function Wallet() {
 
                   <div className="space-y-3">
                     <Label htmlFor="txHash" className="text-white text-lg font-medium flex items-center gap-2">
-                      <Hash className="h-4 w-4 text-blue-400" />
+                      <ExternalLink className="h-4 w-4 text-blue-400" />
                       Transaction Hash
                     </Label>
                     <Input
