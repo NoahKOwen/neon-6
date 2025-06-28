@@ -10,6 +10,9 @@ import {
   varchar,
   json,
   unique,
+  date,
+  numeric,
+  jsonb,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -332,6 +335,61 @@ export const auditLogs = pgTable("audit_logs", {
   errorMessage: text("error_message"),
 });
 
+// Streak System Tables
+export const userStreaks = pgTable("user_streaks", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  streakType: text("streak_type").notNull(), // 'login', 'task', 'mining', 'staking', 'overall'
+  currentStreak: integer("current_streak").default(0).notNull(),
+  longestStreak: integer("longest_streak").default(0).notNull(),
+  lastActivityDate: timestamp("last_activity_date"),
+  streakStartDate: timestamp("streak_start_date"),
+  totalActiveDays: integer("total_active_days").default(0).notNull(),
+  streakMultiplier: decimal("streak_multiplier", { precision: 5, scale: 2 }).default("1.00").notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const streakActivities = pgTable("streak_activities", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  activityType: text("activity_type").notNull(), // 'login', 'task_completion', 'mining_session', 'stake_created', 'daily_checkin'
+  activityDate: timestamp("activity_date").notNull(),
+  points: integer("points").default(1).notNull(),
+  bonusPoints: integer("bonus_points").default(0).notNull(),
+  streakDay: integer("streak_day").notNull(),
+  description: text("description"),
+  metadata: json("metadata"), // Additional activity-specific data
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const streakRewards = pgTable("streak_rewards", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  streakType: text("streak_type").notNull(),
+  streakMilestone: integer("streak_milestone").notNull(), // 3, 7, 15, 30, 60, 100 days
+  rewardType: text("reward_type").notNull(), // 'XNRT', 'loyalty', 'multiplier', 'badge'
+  rewardAmount: decimal("reward_amount", { precision: 15, scale: 2 }),
+  rewardDescription: text("reward_description").notNull(),
+  claimedAt: timestamp("claimed_at").defaultNow().notNull(),
+  isSpecial: boolean("is_special").default(false).notNull(),
+  metadata: json("metadata"),
+});
+
+export const streakMilestones = pgTable("streak_milestones", {
+  id: serial("id").primaryKey(),
+  streakType: text("streak_type").notNull(),
+  dayCount: integer("day_count").notNull(),
+  rewardType: text("reward_type").notNull(),
+  rewardAmount: decimal("reward_amount", { precision: 15, scale: 2 }),
+  multiplierBonus: decimal("multiplier_bonus", { precision: 5, scale: 2 }).default("0.00"),
+  badgeName: text("badge_name"),
+  badgeDescription: text("badge_description"),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // RELATIONS (unchanged)
 export const usersRelations = relations(users, ({ one, many }) => ({
   wallet: one(xnrtWallets),
@@ -351,6 +409,9 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   receivedRewards: many(referralRewards, { relationName: "referee" }),
   referrer: one(users, { fields: [users.referredBy], references: [users.id] }),
   referrals: many(users, { relationName: "referrals" }),
+  userStreaks: many(userStreaks),
+  streakActivities: many(streakActivities),
+  streakRewards: many(streakRewards),
 }));
 
 export const depositsRelations = relations(deposits, ({ one }) => ({
@@ -476,6 +537,21 @@ export const userStatsRelations = relations(userStats, ({ one }) => ({
   user: one(users, { fields: [userStats.userId], references: [users.id] }),
 }));
 
+// Streak System Relations
+export const userStreaksRelations = relations(userStreaks, ({ one, many }) => ({
+  user: one(users, { fields: [userStreaks.userId], references: [users.id] }),
+  activities: many(streakActivities),
+  rewards: many(streakRewards),
+}));
+
+export const streakActivitiesRelations = relations(streakActivities, ({ one }) => ({
+  user: one(users, { fields: [streakActivities.userId], references: [users.id] }),
+}));
+
+export const streakRewardsRelations = relations(streakRewards, ({ one }) => ({
+  user: one(users, { fields: [streakRewards.userId], references: [users.id] }),
+}));
+
 // Zod schemas (unchanged)
 export const insertUserSchema = createInsertSchema(users).pick({
   email: true,
@@ -576,6 +652,28 @@ export const insertAuditLogSchema = createInsertSchema(auditLogs).omit({
   timestamp: true,
 });
 
+// Streak System Insert Schemas
+export const insertUserStreakSchema = createInsertSchema(userStreaks).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertStreakActivitySchema = createInsertSchema(streakActivities).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertStreakRewardSchema = createInsertSchema(streakRewards).omit({
+  id: true,
+  claimedAt: true,
+});
+
+export const insertStreakMilestoneSchema = createInsertSchema(streakMilestones).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -601,3 +699,13 @@ export type Achievement = typeof achievements.$inferSelect;
 export type UserAchievement = typeof userAchievements.$inferSelect;
 export type UserStats = typeof userStats.$inferSelect;
 export type AuditLog = typeof auditLogs.$inferSelect;
+
+// Streak System Types
+export type UserStreak = typeof userStreaks.$inferSelect;
+export type StreakActivity = typeof streakActivities.$inferSelect;
+export type StreakReward = typeof streakRewards.$inferSelect;
+export type StreakMilestone = typeof streakMilestones.$inferSelect;
+export type InsertUserStreak = z.infer<typeof insertUserStreakSchema>;
+export type InsertStreakActivity = z.infer<typeof insertStreakActivitySchema>;
+export type InsertStreakReward = z.infer<typeof insertStreakRewardSchema>;
+export type InsertStreakMilestone = z.infer<typeof insertStreakMilestoneSchema>;

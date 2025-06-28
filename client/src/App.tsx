@@ -35,6 +35,7 @@ import ConfettiDemo from "./pages/ConfettiDemo";
 import SocialShareDemo from "./pages/SocialShareDemo";
 import TaskList from "./pages/TaskList";
 import AdminTaskPanel from "./pages/AdminTaskPanel";
+import StreaksBoard from "./pages/StreaksBoard";
 
 function App() {
   return (
@@ -60,6 +61,7 @@ function App() {
               <Route path="/deposit" element={<Deposit />} />
               <Route path="/rewards" element={<Rewards />} />
               <Route path="/referrals" element={<Referrals />} />
+              <Route path="/streaks" element={<StreaksBoard />} />
               <Route path="/confetti-demo" element={<ConfettiDemo />} />
               <Route path="/social-share-demo" element={<SocialShareDemo />} />
 
