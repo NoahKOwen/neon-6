@@ -6,6 +6,7 @@ import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { Progress } from './ui/progress';
 import ConfettiAnimation, { triggerAchievementConfetti, triggerEpicConfetti } from './ConfettiAnimation';
+import ShareAchievementButton from './ShareAchievementButton';
 
 interface Achievement {
   id: number;
@@ -31,6 +32,12 @@ interface AchievementShowcaseProps {
   achievements: Achievement[];
   onClaimAchievement: (id: number) => Promise<void>;
   isLoading?: boolean;
+}
+
+interface UserStats {
+  totalAchievements: number;
+  totalRewards: number;
+  stakingLevel: string;
 }
 
 const getBadgeGradient = (color: string) => {
@@ -107,11 +114,13 @@ const FloatingParticles = ({ isVisible }: { isVisible: boolean }) => {
 const AchievementCard = ({ 
   achievement, 
   onClaim,
-  index 
+  index,
+  userStats
 }: { 
   achievement: Achievement; 
   onClaim: (id: number) => Promise<void>;
   index: number;
+  userStats: UserStats;
 }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [isClaiming, setIsClaiming] = useState(false);
@@ -232,6 +241,20 @@ const AchievementCard = ({
                   >
                     🏆 Claimed
                   </Badge>
+                </motion.div>
+              )}
+              
+              {achievement.isClaimed && (
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ delay: 0.4, type: "spring" }}
+                >
+                  <ShareAchievementButton 
+                    achievement={achievement}
+                    variant="compact"
+                    userStats={userStats}
+                  />
                 </motion.div>
               )}
             </div>
@@ -384,6 +407,13 @@ export default function AchievementShowcase({
 
   const categories = ['all', ...Array.from(new Set(achievements.map(a => a.category)))];
 
+  // Calculate user stats for social sharing
+  const userStats: UserStats = {
+    totalAchievements: achievements.length,
+    totalRewards: achievements.reduce((sum: number, a: Achievement) => sum + (a.isClaimed ? a.rewardXnrt : 0), 0),
+    stakingLevel: achievements.find(a => a.isClaimed)?.badgeColor || 'bronze'
+  };
+
   const filteredAchievements = achievements
     .filter(achievement => 
       selectedCategory === 'all' || achievement.category === selectedCategory
@@ -466,6 +496,7 @@ export default function AchievementShowcase({
               achievement={achievement}
               onClaim={onClaimAchievement}
               index={index}
+              userStats={userStats}
             />
           ))}
         </AnimatePresence>

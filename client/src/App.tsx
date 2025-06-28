@@ -32,6 +32,7 @@ import StakingApp from "./pages/StakingApp";
 import Mining from "./pages/Mining";
 import StakingDashboard from "./pages/StakingDashboard";
 import ConfettiDemo from "./pages/ConfettiDemo";
+import SocialShareDemo from "./pages/SocialShareDemo";
 
 function App() {
   return (
@@ -58,6 +59,7 @@ function App() {
               <Route path="/rewards" element={<Rewards />} />
               <Route path="/referrals" element={<Referrals />} />
               <Route path="/confetti-demo" element={<ConfettiDemo />} />
+              <Route path="/social-share-demo" element={<SocialShareDemo />} />
 
               {/* Admin Routes */}
               <Route
