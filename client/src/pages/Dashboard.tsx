@@ -252,7 +252,7 @@ function Dashboard() {
                 <div className="p-2 bg-cyan-500/20 rounded-xl group-hover:bg-cyan-500/30 transition-colors animate-float">
                   <Shield className="h-6 w-6" />
                 </div>
-                Wallet Module
+                XNRT Wallet
               </CardTitle>
               <CardDescription className="text-cyan-700 text-base">
                 Deposit USDT, withdraw XNRT, and manage your crypto wallet with BEP-20 network support
