@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Trophy, Star, TrendingUp, ChevronRight, Zap } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import api from "../api";
 
 interface LoyaltyData {
   loyalty: {
@@ -39,7 +40,11 @@ export default function LoyaltyCard() {
 
   // Fetch user loyalty data
   const { data: loyaltyData, isLoading } = useQuery<{ success: boolean; data: LoyaltyData }>({
-    queryKey: ["/api/loyalty"],
+    queryKey: ["loyalty"],
+    queryFn: async () => {
+      const response = await api.get("/loyalty");
+      return response.data;
+    },
   });
 
   if (isLoading) {
