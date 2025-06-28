@@ -1,0 +1,119 @@
+Referral Frontend Component Plan
+We'll create a component called ReferralDashboard.tsx that shows:
+
+Your Referral Link (copiable)
+
+Total Referral Earnings
+
+Level Breakdown (L1, L2, L3)
+
+Referrals Table (optional)
+
+✅ API Needed (already present from your backend)
+http
+Copy
+Edit
+GET /api/referrals/my-summary
+Authorization: Bearer <token>
+Returns:
+
+ts
+Copy
+Edit
+{
+  userId: string,
+  level1Reward: number,
+  level2Reward: number,
+  level3Reward: number,
+  totalReferralReward: number
+}
+✅ React Component Code (ReferralDashboard.tsx)
+Create this in client/src/components/ReferralDashboard.tsx:
+
+tsx
+Copy
+Edit
+import React, { useEffect, useState } from "react";
+import API from "../api";
+
+type Summary = {
+  level1Reward: number;
+  level2Reward: number;
+  level3Reward: number;
+  totalReferralReward: number;
+};
+
+export default function ReferralDashboard() {
+  const [summary, setSummary] = useState<Summary | null>(null);
+  const referralLink = `${window.location.origin}/register?ref=${localStorage.getItem("userId")}`;
+
+  useEffect(() => {
+    API.get("/referrals/my-summary")
+      .then((res) => setSummary(res.data))
+      .catch(() => setSummary(null));
+  }, []);
+
+  if (!summary) return <p>Loading referral data...</p>;
+
+  return (
+    <div className="bg-white rounded shadow p-6 space-y-4">
+      <h2 className="text-2xl font-bold text-indigo-600">🔗 Referral Program</h2>
+
+      {/* Referral Link */}
+      <div className="space-y-1">
+        <p className="text-gray-600">Your Referral Link:</p>
+        <div className="flex items-center space-x-2">
+          <input
+            type="text"
+            value={referralLink}
+            readOnly
+            className="w-full px-3 py-2 border rounded text-sm"
+          />
+          <button
+            className="px-3 py-2 bg-indigo-600 text-white rounded"
+            onClick={() => {
+              navigator.clipboard.writeText(referralLink);
+              alert("Referral link copied!");
+            }}
+          >
+            Copy
+          </button>
+        </div>
+      </div>
+
+      {/* Reward Summary */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+        <StatCard title="Level 1 Reward" value={`${summary.level1Reward} XNRT`} />
+        <StatCard title="Level 2 Reward" value={`${summary.level2Reward} XNRT`} />
+        <StatCard title="Level 3 Reward" value={`${summary.level3Reward} XNRT`} />
+        <StatCard title="Total Earned" value={`${summary.totalReferralReward} XNRT`} />
+      </div>
+    </div>
+  );
+}
+
+function StatCard({ title, value }: { title: string; value: string }) {
+  return (
+    <div className="bg-gray-100 p-4 rounded">
+      <p className="text-sm text-gray-500">{title}</p>
+      <h3 className="text-xl font-bold text-gray-800">{value}</h3>
+    </div>
+  );
+}
+✅ Integration
+In client/src/pages/Dashboard.tsx or any other user dashboard page, import:
+
+tsx
+Copy
+Edit
+import ReferralDashboard from "../components/ReferralDashboard";
+
+...
+
+<ReferralDashboard />
+🎯 Result
+Users can copy their link and share easily
+
+They’ll see live earnings from referrals
+
+Transparent breakdown by level

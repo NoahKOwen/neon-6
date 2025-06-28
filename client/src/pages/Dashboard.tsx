@@ -346,8 +346,16 @@ function Dashboard() {
         </div>
 
         {/* Referral Earnings Section */}
-        <div className="mt-8">
+        <div className="mt-8 space-y-4">
           <ReferralEarnings />
+          <div className="flex justify-center">
+            <Link to="/referrals">
+              <Button className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-6 py-3 shadow-lg hover:shadow-xl transition-all duration-300">
+                View Full Referral Dashboard
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </Link>
+          </div>
         </div>
       </div>
     </div>

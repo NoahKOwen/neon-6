@@ -55,6 +55,7 @@ function App() {
               <Route path="/wallet" element={<Wallet />} />
               <Route path="/deposit" element={<Deposit />} />
               <Route path="/rewards" element={<Rewards />} />
+              <Route path="/referrals" element={<Referrals />} />
 
               {/* Admin Routes */}
               <Route
