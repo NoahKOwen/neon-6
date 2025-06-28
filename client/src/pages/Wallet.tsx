@@ -1,263 +1,509 @@
-import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import { useToast } from '@/hooks/use-toast';
+import { 
+  Wallet as WalletIcon, 
+  Upload, 
+  Download, 
+  History, 
+  AlertCircle, 
+  CheckCircle, 
+  Clock,
+  DollarSign,
+  ArrowUpRight,
+  ArrowDownLeft
+} from 'lucide-react';
 
 interface WalletData {
   balance: number;
+  updatedAt: string;
 }
 
-interface Deposit {
+interface DepositData {
   id: number;
-  walletAddress: string;
+  amount: number;
   txHash: string;
-  amountUSDT: number;
-  xnrtCredited: number;
-  status: string;
+  proofImage: string;
+  xnrtIssued: number;
+  status: 'pending' | 'approved' | 'rejected';
+  createdAt: string;
+}
+
+interface WithdrawalData {
+  id: number;
+  amount: number;
+  fee: number;
+  status: 'pending' | 'approved' | 'rejected';
   createdAt: string;
 }
 
 export default function Wallet() {
-  const [wallet, setWallet] = useState<WalletData | null>(null);
-  const [deposits, setDeposits] = useState<Deposit[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [actionLoading, setActionLoading] = useState(false);
-  const [message, setMessage] = useState("");
-  const [depositAmount, setDepositAmount] = useState("");
-  const [walletAddress, setWalletAddress] = useState("");
-  const [txHash, setTxHash] = useState("");
-  const navigate = useNavigate();
+  const [depositAmount, setDepositAmount] = useState('');
+  const [txHash, setTxHash] = useState('');
+  const [proofFile, setProofFile] = useState<File | null>(null);
+  const [withdrawAmount, setWithdrawAmount] = useState('');
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      navigate("/");
+  // Fetch wallet balance
+  const { data: walletData, isLoading: walletLoading } = useQuery<WalletData>({
+    queryKey: ['/api/wallet-module/wallet'],
+    queryFn: async () => {
+      const response = await fetch('/api/wallet-module/wallet', {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        },
+      });
+      const result = await response.json();
+      return result.data;
+    },
+  });
+
+  // Fetch deposit history
+  const { data: deposits = [], isLoading: depositsLoading } = useQuery<DepositData[]>({
+    queryKey: ['/api/wallet-module/user/deposits'],
+    queryFn: async () => {
+      const response = await fetch('/api/wallet-module/user/deposits', {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        },
+      });
+      const result = await response.json();
+      return result.data;
+    },
+  });
+
+  // Fetch withdrawal history
+  const { data: withdrawals = [], isLoading: withdrawalsLoading } = useQuery<WithdrawalData[]>({
+    queryKey: ['/api/wallet-module/user/withdrawals'],
+    queryFn: async () => {
+      const response = await fetch('/api/wallet-module/user/withdrawals', {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        },
+      });
+      const result = await response.json();
+      return result.data;
+    },
+  });
+
+  // Deposit mutation
+  const depositMutation = useMutation({
+    mutationFn: async (formData: FormData) => {
+      const response = await fetch('/api/wallet-module/deposit', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        },
+        body: formData,
+      });
+      const result = await response.json();
+      if (!result.success) {
+        throw new Error(result.error);
+      }
+      return result;
+    },
+    onSuccess: () => {
+      toast({
+        title: "Deposit Submitted",
+        description: "Your deposit has been submitted and is pending admin approval.",
+      });
+      setDepositAmount('');
+      setTxHash('');
+      setProofFile(null);
+      queryClient.invalidateQueries({ queryKey: ['/api/wallet-module/user/deposits'] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Deposit Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Withdrawal mutation
+  const withdrawalMutation = useMutation({
+    mutationFn: async (amount: number) => {
+      const response = await fetch('/api/wallet-module/withdraw', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ amount }),
+      });
+      const result = await response.json();
+      if (!result.success) {
+        throw new Error(result.error);
+      }
+      return result;
+    },
+    onSuccess: () => {
+      toast({
+        title: "Withdrawal Requested",
+        description: "Your withdrawal request has been submitted for admin approval.",
+      });
+      setWithdrawAmount('');
+      queryClient.invalidateQueries({ queryKey: ['/api/wallet-module/user/withdrawals'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/wallet-module/wallet'] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Withdrawal Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleDeposit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!depositAmount || !txHash || !proofFile) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in all fields and upload proof image.",
+        variant: "destructive",
+      });
       return;
     }
-    fetchWalletData();
-    fetchDeposits();
-  }, [navigate]);
 
-  const fetchWalletData = async () => {
-    try {
-      const token = localStorage.getItem("token");
-      const res = await fetch("/api/wallet", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setWallet(data);
-      }
-    } catch {
-      setMessage("Failed to fetch wallet data");
-    } finally {
-      setLoading(false);
-    }
+    const formData = new FormData();
+    formData.append('amount', depositAmount);
+    formData.append('txHash', txHash);
+    formData.append('proofImage', proofFile);
+
+    depositMutation.mutate(formData);
   };
 
-  const fetchDeposits = async () => {
-    try {
-      const token = localStorage.getItem("token");
-      const res = await fetch("/api/deposit/my", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setDeposits(data);
-      }
-    } catch {
-      console.error("Failed to fetch deposits");
-    }
-  };
-
-  const makeDeposit = async (e: React.FormEvent) => {
+  const handleWithdraw = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!depositAmount || !walletAddress || !txHash) return;
-    setActionLoading(true);
-
-    try {
-      const token = localStorage.getItem("token");
-      const res = await fetch("/api/deposit", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          walletAddress,
-          txHash,
-          amountUSDT: parseFloat(depositAmount),
-        }),
+    const amount = parseFloat(withdrawAmount);
+    if (!amount || amount <= 0) {
+      toast({
+        title: "Invalid Amount",
+        description: "Please enter a valid withdrawal amount.",
+        variant: "destructive",
       });
+      return;
+    }
 
-      const data = await res.json();
-      if (res.ok) {
-        setMessage("Deposit submitted! Awaiting admin approval.");
-        setDepositAmount("");
-        setWalletAddress("");
-        setTxHash("");
-        fetchDeposits();
-      } else {
-        setMessage(data.message || "Deposit failed");
-      }
-    } catch {
-      setMessage("Network error occurred");
-    } finally {
-      setActionLoading(false);
+    withdrawalMutation.mutate(amount);
+  };
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'approved':
+        return <CheckCircle className="h-4 w-4 text-green-500" />;
+      case 'rejected':
+        return <AlertCircle className="h-4 w-4 text-red-500" />;
+      default:
+        return <Clock className="h-4 w-4 text-yellow-500" />;
     }
   };
 
-  if (loading) {
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'approved':
+        return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
+      case 'rejected':
+        return 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200';
+      default:
+        return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200';
+    }
+  };
+
+  if (walletLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-lg">Loading...</div>
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 p-4">
+        <div className="max-w-6xl mx-auto">
+          <div className="animate-pulse">
+            <div className="h-8 bg-gray-300 rounded w-1/4 mb-8"></div>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="h-48 bg-gray-300 rounded"></div>
+              <div className="h-48 bg-gray-300 rounded"></div>
+              <div className="h-48 bg-gray-300 rounded"></div>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-white shadow">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <h1 className="text-2xl font-bold text-gray-900">Wallet</h1>
-            <Link to="/dashboard" className="text-blue-600 hover:text-blue-500">
-              ← Back to Dashboard
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-4xl mx-auto py-6 sm:px-6 lg:px-8">
-        <div className="px-4 py-6 sm:px-0">
-          {message && (
-            <div className="mb-4 p-3 bg-blue-100 border border-blue-400 text-blue-700 rounded">
-              {message}
-            </div>
-          )}
-
-          {/* Wallet Balance */}
-          <div className="bg-white shadow rounded-lg p-6 mb-6">
-            <h2 className="text-xl font-semibold mb-4">Wallet Balance</h2>
-            <div className="bg-gradient-to-r from-blue-500 to-purple-600 text-white p-6 rounded-lg">
-              <h3 className="text-2xl font-bold mb-2">XNRT Balance</h3>
-              <p className="text-4xl font-bold">{wallet?.balance || 0}</p>
-              <p className="text-sm opacity-90 mt-2">XNRT Tokens</p>
-            </div>
-          </div>
-
-          {/* Make Deposit */}
-          <div className="bg-white shadow rounded-lg p-6 mb-6">
-            <h2 className="text-xl font-semibold mb-4">Make Deposit</h2>
-            <p className="text-gray-600 mb-4">
-              Convert USDT to XNRT tokens. Exchange rate: 1 USDT = 100 XNRT
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 p-4">
+      <div className="max-w-6xl mx-auto space-y-8">
+        {/* Header */}
+        <div className="flex items-center gap-3">
+          <WalletIcon className="h-8 w-8 text-purple-400" />
+          <div>
+            <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+              XNRT Wallet
+            </h1>
+            <p className="text-gray-300 text-lg">
+              Manage your XNRT tokens and transactions
             </p>
-
-            <form onSubmit={makeDeposit} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Wallet Address
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={walletAddress}
-                  onChange={(e) => setWalletAddress(e.target.value)}
-                  className="input-style"
-                  placeholder="Enter your wallet address"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Transaction Hash
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={txHash}
-                  onChange={(e) => setTxHash(e.target.value)}
-                  className="input-style"
-                  placeholder="Enter transaction hash"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  USDT Amount
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  step="1"
-                  required
-                  value={depositAmount}
-                  onChange={(e) => setDepositAmount(e.target.value)}
-                  className="input-style"
-                  placeholder="Enter USDT amount"
-                />
-                {depositAmount && (
-                  <p className="text-sm text-gray-600 mt-1">
-                    You will receive:{" "}
-                    {(parseFloat(depositAmount) * 100).toFixed(0)} XNRT
-                  </p>
-                )}
-              </div>
-              <button
-                type="submit"
-                disabled={actionLoading}
-                className="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700 disabled:opacity-50"
-              >
-                {actionLoading ? "Processing..." : "Make Deposit"}
-              </button>
-            </form>
-          </div>
-
-          {/* Deposit History */}
-          <div className="bg-white shadow rounded-lg p-6">
-            <h2 className="text-xl font-semibold mb-4">Deposit History</h2>
-            {deposits.length === 0 ? (
-              <p className="text-gray-600">No deposits found.</p>
-            ) : (
-              <div className="space-y-3">
-                {deposits.map((deposit) => (
-                  <div
-                    key={deposit.id}
-                    className="flex justify-between items-center p-3 border rounded-lg"
-                  >
-                    <div>
-                      <p className="font-medium text-gray-900">
-                        {deposit.amountUSDT} USDT
-                        {deposit.status === "approved" &&
-                          ` → ${deposit.xnrtCredited} XNRT`}
-                      </p>
-                      <p className="text-sm text-gray-500">
-                        {new Date(deposit.createdAt).toLocaleString()}
-                      </p>
-                      <p className="text-xs text-gray-400">
-                        Hash: {deposit.txHash.slice(0, 10)}...
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <div
-                        className={`text-sm font-medium px-2 py-1 rounded ${
-                          deposit.status === "approved"
-                            ? "bg-green-100 text-green-800"
-                            : deposit.status === "rejected"
-                              ? "bg-red-100 text-red-800"
-                              : "bg-yellow-100 text-yellow-800"
-                        }`}
-                      >
-                        {deposit.status.toUpperCase()}
-                      </div>
-                      {deposit.status === "approved" && (
-                        <div className="text-green-600 font-medium mt-1">
-                          +{deposit.xnrtCredited} XNRT
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
         </div>
+
+        {/* Balance Card */}
+        <Card className="glass-effect border-purple-500/20">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-white">
+              <DollarSign className="h-5 w-5 text-green-400" />
+              Current Balance
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-4xl font-bold text-green-400 mb-2">
+              {walletData?.balance?.toLocaleString() || '0'} XNRT
+            </div>
+            <p className="text-gray-400 text-sm">
+              Last updated: {walletData?.updatedAt ? new Date(walletData.updatedAt).toLocaleString() : 'Never'}
+            </p>
+          </CardContent>
+        </Card>
+
+        {/* Main Tabs */}
+        <Tabs defaultValue="deposit" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="deposit" className="flex items-center gap-2">
+              <ArrowUpRight className="h-4 w-4" />
+              Deposit
+            </TabsTrigger>
+            <TabsTrigger value="withdraw" className="flex items-center gap-2">
+              <ArrowDownLeft className="h-4 w-4" />
+              Withdraw
+            </TabsTrigger>
+            <TabsTrigger value="history" className="flex items-center gap-2">
+              <History className="h-4 w-4" />
+              History
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Deposit Tab */}
+          <TabsContent value="deposit">
+            <Card className="glass-effect border-green-500/20">
+              <CardHeader>
+                <CardTitle className="text-white flex items-center gap-2">
+                  <Upload className="h-5 w-5 text-green-400" />
+                  Deposit USDT
+                </CardTitle>
+                <CardDescription className="text-gray-400">
+                  Convert USDT to XNRT tokens (1 USDT = 100 XNRT)
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleDeposit} className="space-y-4">
+                  <div>
+                    <Label htmlFor="depositAmount" className="text-white">USDT Amount</Label>
+                    <Input
+                      id="depositAmount"
+                      type="number"
+                      step="0.01"
+                      min="1"
+                      placeholder="Enter USDT amount"
+                      value={depositAmount}
+                      onChange={(e) => setDepositAmount(e.target.value)}
+                      className="bg-slate-800/50 border-slate-700 text-white"
+                    />
+                    {depositAmount && (
+                      <p className="text-sm text-green-400 mt-1">
+                        You will receive: {(parseFloat(depositAmount) * 100).toLocaleString()} XNRT
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <Label htmlFor="txHash" className="text-white">Transaction Hash</Label>
+                    <Input
+                      id="txHash"
+                      placeholder="Enter transaction hash"
+                      value={txHash}
+                      onChange={(e) => setTxHash(e.target.value)}
+                      className="bg-slate-800/50 border-slate-700 text-white"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="proofImage" className="text-white">Proof of Payment</Label>
+                    <Input
+                      id="proofImage"
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => setProofFile(e.target.files?.[0] || null)}
+                      className="bg-slate-800/50 border-slate-700 text-white file:bg-purple-600 file:text-white file:border-0 file:rounded file:px-3 file:py-1"
+                    />
+                    <p className="text-sm text-gray-400 mt-1">
+                      Upload screenshot or photo of payment confirmation
+                    </p>
+                  </div>
+
+                  <Button 
+                    type="submit" 
+                    disabled={depositMutation.isPending}
+                    className="w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800"
+                  >
+                    {depositMutation.isPending ? 'Submitting...' : 'Submit Deposit'}
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Withdraw Tab */}
+          <TabsContent value="withdraw">
+            <Card className="glass-effect border-red-500/20">
+              <CardHeader>
+                <CardTitle className="text-white flex items-center gap-2">
+                  <Download className="h-5 w-5 text-red-400" />
+                  Withdraw XNRT
+                </CardTitle>
+                <CardDescription className="text-gray-400">
+                  Request withdrawal of your XNRT tokens (1.25% fee applies)
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleWithdraw} className="space-y-4">
+                  <div>
+                    <Label htmlFor="withdrawAmount" className="text-white">XNRT Amount</Label>
+                    <Input
+                      id="withdrawAmount"
+                      type="number"
+                      step="1"
+                      min="1"
+                      placeholder="Enter XNRT amount"
+                      value={withdrawAmount}
+                      onChange={(e) => setWithdrawAmount(e.target.value)}
+                      className="bg-slate-800/50 border-slate-700 text-white"
+                    />
+                    {withdrawAmount && (
+                      <div className="text-sm text-gray-400 mt-1 space-y-1">
+                        <p>Fee (1.25%): {Math.floor(parseFloat(withdrawAmount) * 0.0125)} XNRT</p>
+                        <p className="text-red-400">
+                          Total deduction: {parseFloat(withdrawAmount) + Math.floor(parseFloat(withdrawAmount) * 0.0125)} XNRT
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <Alert>
+                    <AlertCircle className="h-4 w-4" />
+                    <AlertDescription className="text-gray-300">
+                      Withdrawal requests require admin approval and may take 24-48 hours to process.
+                    </AlertDescription>
+                  </Alert>
+
+                  <Button 
+                    type="submit" 
+                    disabled={withdrawalMutation.isPending}
+                    variant="destructive"
+                    className="w-full"
+                  >
+                    {withdrawalMutation.isPending ? 'Submitting...' : 'Request Withdrawal'}
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* History Tab */}
+          <TabsContent value="history">
+            <div className="space-y-6">
+              {/* Deposits History */}
+              <Card className="glass-effect border-blue-500/20">
+                <CardHeader>
+                  <CardTitle className="text-white">Deposit History</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {depositsLoading ? (
+                    <div className="animate-pulse space-y-3">
+                      {[1, 2, 3].map((i) => (
+                        <div key={i} className="h-16 bg-gray-700 rounded"></div>
+                      ))}
+                    </div>
+                  ) : deposits.length === 0 ? (
+                    <p className="text-gray-400 text-center py-8">No deposits found</p>
+                  ) : (
+                    <div className="space-y-3">
+                      {deposits.map((deposit) => (
+                        <div key={deposit.id} className="flex items-center justify-between p-4 bg-slate-800/30 rounded-lg border border-slate-700">
+                          <div className="flex items-center gap-3">
+                            {getStatusIcon(deposit.status)}
+                            <div>
+                              <p className="text-white font-medium">${deposit.amount} USDT</p>
+                              <p className="text-sm text-gray-400">
+                                {new Date(deposit.createdAt).toLocaleDateString()}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <Badge className={getStatusColor(deposit.status)}>
+                              {deposit.status}
+                            </Badge>
+                            <p className="text-sm text-green-400 mt-1">
+                              +{deposit.xnrtIssued} XNRT
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Withdrawals History */}
+              <Card className="glass-effect border-orange-500/20">
+                <CardHeader>
+                  <CardTitle className="text-white">Withdrawal History</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {withdrawalsLoading ? (
+                    <div className="animate-pulse space-y-3">
+                      {[1, 2, 3].map((i) => (
+                        <div key={i} className="h-16 bg-gray-700 rounded"></div>
+                      ))}
+                    </div>
+                  ) : withdrawals.length === 0 ? (
+                    <p className="text-gray-400 text-center py-8">No withdrawals found</p>
+                  ) : (
+                    <div className="space-y-3">
+                      {withdrawals.map((withdrawal) => (
+                        <div key={withdrawal.id} className="flex items-center justify-between p-4 bg-slate-800/30 rounded-lg border border-slate-700">
+                          <div className="flex items-center gap-3">
+                            {getStatusIcon(withdrawal.status)}
+                            <div>
+                              <p className="text-white font-medium">{withdrawal.amount} XNRT</p>
+                              <p className="text-sm text-gray-400">
+                                {new Date(withdrawal.createdAt).toLocaleDateString()}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <Badge className={getStatusColor(withdrawal.status)}>
+                              {withdrawal.status}
+                            </Badge>
+                            <p className="text-sm text-red-400 mt-1">
+                              Fee: {withdrawal.fee} XNRT
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

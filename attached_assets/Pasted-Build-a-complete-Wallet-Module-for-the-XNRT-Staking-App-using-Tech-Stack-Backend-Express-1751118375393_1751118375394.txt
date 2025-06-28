@@ -1,0 +1,54 @@
+Build a complete Wallet Module for the XNRT Staking App using:
+
+🔧 Tech Stack:
+- Backend: Express.js + Drizzle ORM + PostgreSQL
+- Frontend: React + Tailwind CSS + Axios
+- Blockchain Integration: Manual deposits to BEP-20 wallet (BNB Smart Chain)
+
+📦 1. Database Schema
+Define and migrate the following tables:
+
+- wallets (id, userId [FK], balance, updatedAt)
+- deposits (id, userId, amount, txHash, proofImage, xnrtIssued, status, createdAt, approvedAt)
+- withdrawals (id, userId, amount, fee, status, createdAt)
+- referral_rewards (depositId, level1Id, level2Id, level3Id, level1Reward, level2Reward, level3Reward, companyCatch, createdAt)
+
+🔐 2. Backend API (Express + Drizzle)
+Implement these routes:
+
+- `GET /api/wallet` — Get current user's XNRT balance
+- `POST /api/deposit` — User submits deposit (USDT, txHash, proof image)
+- `POST /api/withdraw` — User requests XNRT withdrawal (with 1.25% fee)
+- `PATCH /api/admin/deposit/:id/approve` — Admin approves deposit → updates wallet + triggers referral rewards
+- `GET /api/admin/deposits` — Get pending deposits (add filters: userId, date range)
+- `GET /api/user/deposits` — Get user’s deposit history
+- `GET /api/user/withdrawals` — Get user’s withdrawal history
+- `GET /api/referrals/my-summary` — Return current user's referral reward summary
+
+📊 3. Business Logic
+- Deposit: `xnrtIssued = amount * 100`
+- Withdrawal: `fee = amount * 0.0125`
+- Referral: Level1 = 6%, Level2 = 3%, Level3 = 1%, companyCatch = 10% - total
+- Deposit approval triggers:
+  - wallet balance update
+  - referral reward creation
+  - deposit status → approved
+
+🎨 4. Frontend (React + Tailwind)
+Create the following components:
+
+- `DepositForm.tsx` — User enters amount, txHash, uploads proof image
+- `WalletHistory.tsx` — Tabbed history table for deposits and withdrawals with status + dates
+- `ReferralEarnings.tsx` — Display referral reward summary (level breakdown + total)
+- `AdminDepositPanel.tsx` — Admin can filter, view, and approve pending deposits (with image preview)
+- `DepositInstructions.tsx` — QR code + address display for manual wallet deposit
+
+📁 5. Assets & Config
+- Show QR + address (0x715C32deC9534d2fB34e0B567288AF8d895efB5)
+- Store images via `multer` and serve securely
+- Use `.env` for wallet address
+
+🧪 6. Enhancements
+- Add `toast` notifications (e.g. react-toastify or sonner)
+- Add admin search filters: userId, fromDate, toDate
+- Optional: Add BSCScan API integration to auto-verify txHash

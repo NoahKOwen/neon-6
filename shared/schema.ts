@@ -34,13 +34,24 @@ export const deposits = pgTable("deposits", {
   userId: integer("user_id")
     .notNull()
     .references(() => users.id),
-  walletAddress: text("wallet_address"), // removed .notNull()
-  txHash: text("tx_hash"), // removed .notNull()
-  amountUSDT: integer("amount_usdt").notNull(),
-  xnrtIssued: integer("xnrt_issued").default(0), // KEEP OLD NAME FOR NOW
-  isFirstDeposit: boolean("is_first_deposit"),
-  status: text("status").notNull().default("pending"),
+  amount: integer("amount").notNull(), // USDT amount
+  txHash: text("tx_hash"), // transaction hash
+  proofImage: text("proof_image"), // uploaded proof image URL
+  xnrtIssued: integer("xnrt_issued").default(0), // amount * 100
+  status: text("status").notNull().default("pending"), // pending, approved, rejected
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  approvedAt: timestamp("approved_at"), // when admin approved
+});
+
+// Main wallet table for the Wallet Module
+export const wallets = pgTable("wallets", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id")
+    .notNull()
+    .unique()
+    .references(() => users.id),
+  balance: integer("balance").default(0), // XNRT balance
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const xnrtWallets = pgTable("xnrt_wallets", {
@@ -137,8 +148,9 @@ export const withdrawals = pgTable("withdrawals", {
   userId: integer("user_id")
     .notNull()
     .references(() => users.id),
-  amount: integer("amount").notNull(),
-  status: text("status").notNull().default("pending"),
+  amount: integer("amount").notNull(), // XNRT amount
+  fee: integer("fee").notNull(), // 1.25% fee in XNRT
+  status: text("status").notNull().default("pending"), // pending, approved, rejected
   adminNote: text("admin_note"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -276,6 +288,10 @@ export const usersRelations = relations(users, ({ one, many }) => ({
 
 export const depositsRelations = relations(deposits, ({ one }) => ({
   user: one(users, { fields: [deposits.userId], references: [users.id] }),
+}));
+
+export const walletsRelations = relations(wallets, ({ one }) => ({
+  user: one(users, { fields: [wallets.userId], references: [users.id] }),
 }));
 
 export const xnrtWalletsRelations = relations(xnrtWallets, ({ one }) => ({
@@ -446,10 +462,16 @@ export const insertStakingPositionSchema = createInsertSchema(stakingPositions).
   createdAt: true,
 });
 
+export const insertWalletSchema = createInsertSchema(wallets).omit({
+  id: true,
+  updatedAt: true,
+});
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Deposit = typeof deposits.$inferSelect;
+export type Wallet = typeof wallets.$inferSelect;
 export type XnrtWallet = typeof xnrtWallets.$inferSelect;
 export type StakingTier = typeof stakingTiers.$inferSelect;
 export type Stake = typeof stakes.$inferSelect;

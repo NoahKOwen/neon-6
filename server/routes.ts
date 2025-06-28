@@ -5,6 +5,7 @@ import { authenticateToken, AuthenticatedRequest } from "./middleware/auth";
 import { generalLimiter } from "./middleware/rateLimiter";
 // Import available route modules
 import walletRoutes from "./routes/wallet";
+import walletSimpleRoutes from "./routes/wallet-simple.routes";
 import checkinRoutes from "./routes/checkin";
 import roleManagementRoutes from "./routes/roleManagement";
 import userRoutes from "./routes/user.routes";
@@ -21,6 +22,9 @@ import stakingTiersRoutes from "./routes/staking-tiers";
 // import newStakingRoutes from "./routes/newStaking.routes"; // Temporarily disabled
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // New wallet module routes (must be before general /api routes)
+  app.use("/api/wallet-module", generalLimiter, walletSimpleRoutes);
+  
   // Core API routes
   app.use("/api/wallet", generalLimiter, walletRoutes);
   app.use("/api/checkin", generalLimiter, checkinRoutes);
