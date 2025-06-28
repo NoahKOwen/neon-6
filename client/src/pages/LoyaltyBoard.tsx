@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { Trophy, Star, TrendingUp, Calendar, Gift, Zap, ChevronRight } from "lucide-react";
-import { apiRequest } from "@/lib/queryClient";
+import api from "../api";
 
 interface LoyaltyData {
   loyalty: {
@@ -51,30 +51,41 @@ export default function LoyaltyBoard() {
 
   // Fetch user loyalty data
   const { data: loyaltyData, isLoading: loyaltyLoading } = useQuery<{ success: boolean; data: LoyaltyData }>({
-    queryKey: ["/api/loyalty"],
+    queryKey: ["loyalty"],
+    queryFn: async () => {
+      const response = await api.get("/loyalty");
+      return response.data;
+    },
   });
 
   // Fetch leaderboard
   const { data: leaderboardData, isLoading: leaderboardLoading } = useQuery<{ success: boolean; data: LeaderboardEntry[] }>({
-    queryKey: ["/api/loyalty/leaderboard"],
+    queryKey: ["loyalty-leaderboard"],
+    queryFn: async () => {
+      const response = await api.get("/loyalty/leaderboard");
+      return response.data;
+    },
   });
 
   // Daily check-in mutation
   const dailyCheckinMutation = useMutation({
-    mutationFn: () => apiRequest("/api/loyalty/daily-checkin", "POST"),
+    mutationFn: async () => {
+      const response = await api.post("/loyalty/daily-checkin");
+      return response.data;
+    },
     onSuccess: (data: any) => {
       if (data.success) {
         toast({
           title: "Daily Check-in Complete!",
           description: `You earned ${data.data.xpGained} XP!`,
         });
-        queryClient.invalidateQueries({ queryKey: ["/api/loyalty"] });
+        queryClient.invalidateQueries({ queryKey: ["loyalty"] });
       }
     },
     onError: (error: any) => {
       toast({
         title: "Check-in Failed",
-        description: error.message || "Already checked in today",
+        description: error.response?.data?.message || "Already checked in today",
         variant: "destructive",
       });
     },
