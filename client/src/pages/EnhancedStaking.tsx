@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import StakingTierCard from "@/components/StakingTierCard";
+import { triggerAchievementConfetti, triggerEpicConfetti } from "@/components/ConfettiAnimation";
 import {
   DollarSign,
   Clock,
@@ -72,7 +73,15 @@ const EnhancedStaking: React.FC = () => {
       const response = await api.post("/api/stake", data);
       return response.data;
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
+      // Trigger confetti based on stake amount
+      const isLargeStake = variables.amount >= 100000; // 100K XNRT or more
+      if (isLargeStake) {
+        triggerEpicConfetti();
+      } else {
+        triggerAchievementConfetti();
+      }
+      
       toast({
         title: "Success",
         description: "Stake created successfully!",

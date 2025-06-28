@@ -4,6 +4,7 @@ import API from "../api";
 import AchievementShowcase from "../components/AchievementShowcase";
 import { Link } from "wouter";
 import { ArrowLeft } from "lucide-react";
+import { triggerAchievementConfetti, triggerEpicConfetti } from "../components/ConfettiAnimation";
 
 interface Achievement {
   id: number;
@@ -134,6 +135,17 @@ export default function StakingDashboard() {
       setClaiming(achievementId);
       
       const response = await API.post(`/achievements/claim/${achievementId}`);
+      
+      // Find the achievement to determine confetti type
+      const achievement = dashboardData?.achievements.find(a => a.id === achievementId);
+      const isEpic = achievement?.badgeColor === 'mythic' || achievement?.badgeColor === 'diamond' || response.data.reward >= 5000;
+      
+      // Trigger confetti animation
+      if (isEpic) {
+        triggerEpicConfetti();
+      } else {
+        triggerAchievementConfetti();
+      }
       
       toast({
         title: "Achievement claimed!",

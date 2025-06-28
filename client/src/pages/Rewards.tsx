@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Trophy, Medal, Star, Gift, Target, Award, Sparkles, TrendingUp } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { queryClient } from '@/lib/queryClient';
+import { triggerAchievementConfetti, triggerEpicConfetti } from '@/components/ConfettiAnimation';
 
 interface Achievement {
   id: number;
@@ -104,7 +105,18 @@ export default function Rewards() {
       const response = await API.post(`/api/achievements/claim/${achievementId}`);
       return response.data;
     },
-    onSuccess: (data) => {
+    onSuccess: (data, achievementId) => {
+      // Find the achievement to determine confetti type
+      const achievement = achievements.find(a => a.id === achievementId);
+      const isEpic = achievement?.badgeColor === 'mythic' || achievement?.badgeColor === 'diamond' || data.reward >= 5000;
+      
+      // Trigger confetti animation
+      if (isEpic) {
+        triggerEpicConfetti();
+      } else {
+        triggerAchievementConfetti();
+      }
+      
       toast({
         title: 'Achievement Claimed!',
         description: `You earned ${data.reward} XNRT!`,

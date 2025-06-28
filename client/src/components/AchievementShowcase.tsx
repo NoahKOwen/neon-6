@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { Progress } from './ui/progress';
+import ConfettiAnimation, { triggerAchievementConfetti, triggerEpicConfetti } from './ConfettiAnimation';
 
 interface Achievement {
   id: number;
@@ -122,6 +123,15 @@ const AchievementCard = ({
     setShowParticles(true);
     try {
       await onClaim(achievement.id);
+      
+      // Trigger confetti based on achievement rarity
+      const isEpic = achievement.badgeColor === 'mythic' || achievement.badgeColor === 'diamond' || achievement.rewardXnrt >= 5000;
+      if (isEpic) {
+        triggerEpicConfetti();
+      } else {
+        triggerAchievementConfetti();
+      }
+      
       setTimeout(() => setShowParticles(false), 3000);
     } catch (error) {
       console.error('Failed to claim achievement:', error);
