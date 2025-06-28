@@ -79,6 +79,10 @@ export default function StakingDashboard() {
       const achievementsResponse = await API.get('/achievements/user');
       const achievements = achievementsResponse.data || [];
 
+      // Fetch actual staking data
+      const stakingResponse = await API.get('/staking');
+      const stakes = stakingResponse.data || [];
+
       // Calculate achievement stats
       const totalAchievements = achievements.length;
       const unlockedAchievements = achievements.filter((a: Achievement) => a.isUnlocked).length;
@@ -98,18 +102,50 @@ export default function StakingDashboard() {
         completionPercentage,
       };
 
-      // Mock user stats and recent stakes for now
+      // Calculate real user stats from actual stakes
+      const totalStaked = stakes.reduce((sum: number, stake: any) => sum + (stake.amount || 0), 0);
+      const totalStakesCount = stakes.length;
+      const totalRoiEarned = stakes.reduce((sum: number, stake: any) => {
+        // Calculate potential ROI based on current progress
+        const roi = (stake.amount * (stake.roiPercent / 100)) || 0;
+        return sum + roi;
+      }, 0);
+
+      // Calculate days active (days since first stake)
+      const firstStakeDate = stakes.length > 0 
+        ? new Date(Math.min(...stakes.map((s: any) => new Date(s.startDate).getTime())))
+        : new Date();
+      const daysActive = Math.max(0, Math.floor((Date.now() - firstStakeDate.getTime()) / (1000 * 60 * 60 * 24)));
+
+      // Find longest stake duration
+      const longestStakeDays = stakes.length > 0
+        ? Math.max(...stakes.map((s: any) => s.durationDays || 0))
+        : 0;
+
+      // Calculate current streak (consecutive days with active stakes)
+      const currentStreakDays = stakes.filter((s: any) => s.status === 'active').length > 0 ? daysActive : 0;
+
+      // Find highest tier reached
+      const tierOrder = ['Elite', 'Master', 'Legend', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Emerald', 'Ruby', 'Sapphire', 'Mythic'];
+      const highestTierReached = stakes.length > 0
+        ? stakes.reduce((highest: string, stake: any) => {
+            const currentTierIndex = tierOrder.indexOf(stake.tierName);
+            const highestTierIndex = tierOrder.indexOf(highest);
+            return currentTierIndex > highestTierIndex ? stake.tierName : highest;
+          }, 'Elite')
+        : "None";
+
       const userStats: StakingStats = {
-        totalStaked: 0,
-        totalStakesCount: 0,
-        totalRoiEarned: 0,
-        daysActive: 0,
-        longestStakeDays: 0,
-        currentStreakDays: 0,
-        highestTierReached: "None"
+        totalStaked,
+        totalStakesCount,
+        totalRoiEarned,
+        daysActive,
+        longestStakeDays,
+        currentStreakDays,
+        highestTierReached
       };
 
-      const recentStakes: UserStake[] = [];
+      const recentStakes: UserStake[] = stakes.slice(0, 5); // Show 5 most recent stakes
 
       setDashboardData({
         achievements,

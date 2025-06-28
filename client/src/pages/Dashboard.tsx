@@ -244,6 +244,30 @@ function Dashboard() {
 
         {/* Quick Actions */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {/* Wallet Management */}
+          <Card className="border-0 shadow-xl bg-gradient-to-br from-cyan-50 via-cyan-100 to-blue-50 hover:shadow-2xl transition-all duration-500 hover:scale-[1.02] group overflow-hidden relative">
+            <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 to-blue-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <CardHeader className="relative z-10">
+              <CardTitle className="flex items-center gap-3 text-cyan-900 text-xl">
+                <div className="p-2 bg-cyan-500/20 rounded-xl group-hover:bg-cyan-500/30 transition-colors animate-float">
+                  <Shield className="h-6 w-6" />
+                </div>
+                Wallet Module
+              </CardTitle>
+              <CardDescription className="text-cyan-700 text-base">
+                Deposit USDT, withdraw XNRT, and manage your crypto wallet with BEP-20 network support
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="relative z-10">
+              <Link to="/wallet">
+                <Button className="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white font-semibold py-3 shadow-lg hover:shadow-xl transition-all duration-300">
+                  Manage Wallet
+                  <ArrowUpRight className="ml-2 h-4 w-4" />
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+
           {/* Start Staking */}
           <Card className="border-0 shadow-xl bg-gradient-to-br from-blue-50 via-blue-100 to-purple-50 hover:shadow-2xl transition-all duration-500 hover:scale-[1.02] group overflow-hidden relative">
             <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />

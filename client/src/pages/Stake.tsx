@@ -62,7 +62,7 @@ const Stake: React.FC = () => {
       
       const [tiersResponse, stakesResponse] = await Promise.all([
         API.get("/staking-tiers"),
-        API.get("/stakes").catch(() => ({ data: [] })) // Graceful fallback for stakes
+        API.get("/staking").catch(() => ({ data: [] })) // Use correct staking endpoint
       ]);
 
       // Handle different response formats
@@ -112,7 +112,7 @@ const Stake: React.FC = () => {
   const refreshStakes = async () => {
     try {
       setLoading(prev => ({ ...prev, refreshing: true }));
-      const response = await API.get("/stakes");
+      const response = await API.get("/staking");
       const stakesData = response.data?.stakes || response.data || [];
       
       if (Array.isArray(stakesData)) {
