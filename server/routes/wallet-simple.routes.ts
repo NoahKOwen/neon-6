@@ -95,6 +95,7 @@ router.get("/wallet", authenticateToken, async (req: AuthenticatedRequest, res: 
       success: true,
       data: {
         balance: wallet.balance || 0,
+        xnrtBalance: wallet.balance || 0,
         updatedAt: wallet.updatedAt,
       },
     });
