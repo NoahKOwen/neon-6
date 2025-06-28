@@ -19,7 +19,10 @@ import {
   Clock,
   DollarSign,
   ArrowUpRight,
-  ArrowDownLeft
+  ArrowDownLeft,
+  Copy,
+  ExternalLink,
+  Info
 } from 'lucide-react';
 
 interface WalletData {
@@ -43,6 +46,19 @@ interface WithdrawalData {
   fee: number;
   status: 'pending' | 'approved' | 'rejected';
   createdAt: string;
+}
+
+interface CompanyInfo {
+  walletAddress: string;
+  supportedNetworks: {
+    [key: string]: {
+      name: string;
+      symbol: string;
+      contractAddress: string;
+    };
+  };
+  defaultNetwork: string;
+  instructions: string;
 }
 
 export default function Wallet() {
@@ -94,6 +110,26 @@ export default function Wallet() {
       return result.data;
     },
   });
+
+  // Fetch company wallet information
+  const { data: companyInfo } = useQuery<CompanyInfo>({
+    queryKey: ['/api/wallet-module/company-info'],
+    queryFn: async () => {
+      const response = await fetch('/api/wallet-module/company-info');
+      const result = await response.json();
+      return result.data;
+    },
+    staleTime: 1000 * 60 * 60, // Cache for 1 hour since this rarely changes
+  });
+
+  // Helper function to copy wallet address
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    toast({
+      title: "Copied!",
+      description: "Wallet address copied to clipboard",
+    });
+  };
 
   // Deposit mutation
   const depositMutation = useMutation({
@@ -302,6 +338,44 @@ export default function Wallet() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
+                {/* Company Wallet Address Display */}
+                {companyInfo && (
+                  <div className="mb-6 p-4 bg-slate-800/30 rounded-lg border border-blue-500/20">
+                    <div className="flex items-center gap-2 mb-3">
+                      <Info className="h-5 w-5 text-blue-400" />
+                      <h3 className="text-white font-medium">Payment Instructions</h3>
+                    </div>
+                    <p className="text-gray-300 text-sm mb-3">
+                      {companyInfo.instructions}
+                    </p>
+                    <div className="space-y-3">
+                      <div>
+                        <Label className="text-gray-300 text-sm">Company Wallet Address ({companyInfo.supportedNetworks[companyInfo.defaultNetwork]?.name})</Label>
+                        <div className="flex items-center gap-2 mt-1">
+                          <div className="flex-1 p-3 bg-slate-900/50 rounded border border-slate-600 font-mono text-sm text-white break-all">
+                            {companyInfo.walletAddress}
+                          </div>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => copyToClipboard(companyInfo.walletAddress)}
+                            className="shrink-0 border-blue-500/50 text-blue-400 hover:bg-blue-500/10"
+                          >
+                            <Copy className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                      <div className="text-xs text-gray-400 space-y-1">
+                        <p>• Send USDT on {companyInfo.supportedNetworks[companyInfo.defaultNetwork]?.name} network only</p>
+                        <p>• After sending, submit the transaction hash and proof below</p>
+                        <p>• Admin approval required before XNRT tokens are credited</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <Separator className="mb-6 bg-slate-700" />
                 <form onSubmit={handleDeposit} className="space-y-4">
                   <div>
                     <Label htmlFor="depositAmount" className="text-white">USDT Amount</Label>

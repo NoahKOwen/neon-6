@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db } from "../db";
 import { wallets, deposits, withdrawals } from "../../shared/schema";
 import { authenticateToken } from "../middleware/auth";
+import { COMPANY_WALLET_ADDRESS, SUPPORTED_NETWORKS } from "../constants";
 import multer from 'multer';
 import path from 'path';
 
@@ -52,6 +53,24 @@ const depositSchema = z.object({
 
 const withdrawSchema = z.object({
   amount: z.number().min(1, "Amount must be at least 1 XNRT"),
+});
+
+// GET /api/wallet-module/company-info - Get company wallet address and networks
+router.get("/company-info", (req: Request, res: Response) => {
+  try {
+    res.json({
+      success: true,
+      data: {
+        walletAddress: COMPANY_WALLET_ADDRESS,
+        supportedNetworks: SUPPORTED_NETWORKS,
+        defaultNetwork: "TRON",
+        instructions: "Send USDT to the wallet address above and submit your transaction hash with proof of payment."
+      },
+    });
+  } catch (error) {
+    console.error("Get company info error:", error);
+    res.status(500).json({ success: false, error: "Internal server error" });
+  }
 });
 
 // GET /api/wallet - Get current user's XNRT balance

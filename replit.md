@@ -220,6 +220,13 @@ A complete Express.js backend API with TypeScript, PostgreSQL, JWT authenticatio
 
 ## Recent Changes
 
+- June 28, 2025: Company Wallet Address Integration Implementation
+  - Added configurable company wallet address with default Tron TRC20 address (TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE)
+  - Enhanced server constants with supported networks (Tron TRC20, Ethereum ERC20) and USDT contract addresses
+  - Created `/api/wallet-module/company-info` endpoint for fetching wallet information and payment instructions
+  - Integrated company wallet display in Wallet Module deposit interface with copy-to-clipboard functionality
+  - Added professional payment instructions UI with network information and step-by-step guidance
+  - Enhanced deposit workflow with clear visual separation between payment instructions and deposit form
 - June 28, 2025: Celebratory Confetti Animation System Implementation
   - Created comprehensive ConfettiAnimation component with multiple animation types (achievement, epic, celebration, success)
   - Integrated confetti animations into achievement claim system with tiered effects based on rarity and reward value
