@@ -33,6 +33,8 @@ import Mining from "./pages/Mining";
 import StakingDashboard from "./pages/StakingDashboard";
 import ConfettiDemo from "./pages/ConfettiDemo";
 import SocialShareDemo from "./pages/SocialShareDemo";
+import TaskList from "./pages/TaskList";
+import AdminTaskPanel from "./pages/AdminTaskPanel";
 
 function App() {
   return (
@@ -49,7 +51,7 @@ function App() {
               {/* Authenticated User Routes */}
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/mining" element={<Mining />} />
-              <Route path="/tasks" element={<Tasks />} />
+              <Route path="/tasks" element={<TaskList />} />
               <Route path="/stake" element={<Stake />} />
               <Route path="/staking-dashboard" element={<StakingDashboard />} />
               <Route path="/enhanced-stake" element={<EnhancedStaking />} />
@@ -113,6 +115,11 @@ function App() {
               <Route path="/admin/withdrawals" element={
                 <RoleGuard requiredPermission="MANAGE_WITHDRAWALS">
                   <AdminWithdrawals />
+                </RoleGuard>
+              } />
+              <Route path="/admin/tasks" element={
+                <RoleGuard requiredRoles={["admin", "moderator"]}>
+                  <AdminTaskPanel />
                 </RoleGuard>
               } />
               <Route path="/referrals" element={<Referrals />} />

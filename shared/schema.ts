@@ -208,6 +208,35 @@ export const loans = pgTable("loans", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+// Task templates (admin creates these)
+export const taskTemplates = pgTable("task_templates", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  link: text("link").notNull(), // External link users must visit
+  rewardAmount: integer("reward_amount").notNull().default(10),
+  rewardType: text("reward_type").notNull().default("XNRT"), // 'XNRT' or 'loyalty'
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// User task submissions
+export const taskSubmissions = pgTable("task_submissions", {
+  id: serial("id").primaryKey(),
+  taskId: integer("task_id")
+    .notNull()
+    .references(() => taskTemplates.id),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id),
+  submittedAt: timestamp("submitted_at").defaultNow().notNull(),
+  status: text("status").notNull().default("pending"), // 'pending' | 'approved' | 'rejected'
+  adminNote: text("admin_note"),
+  processedAt: timestamp("processed_at"),
+  processedBy: integer("processed_by").references(() => users.id),
+});
+
+// Legacy tasks table (keeping for backward compatibility)
 export const tasks = pgTable("tasks", {
   id: serial("id").primaryKey(),
   userId: integer("user_id")
@@ -294,6 +323,7 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   loyaltyScore: one(loyaltyScores),
   loans: many(loans),
   tasks: many(tasks),
+  taskSubmissions: many(taskSubmissions),
   dailyCheckins: many(dailyCheckins),
   userAchievements: many(userAchievements),
   userStats: one(userStats),
@@ -382,6 +412,23 @@ export const loansRelations = relations(loans, ({ one }) => ({
   user: one(users, { fields: [loans.userId], references: [users.id] }),
 }));
 
+// Task template relations
+export const taskTemplatesRelations = relations(taskTemplates, ({ many }) => ({
+  submissions: many(taskSubmissions),
+}));
+
+// Task submission relations
+export const taskSubmissionsRelations = relations(taskSubmissions, ({ one }) => ({
+  task: one(taskTemplates, { fields: [taskSubmissions.taskId], references: [taskTemplates.id] }),
+  user: one(users, { fields: [taskSubmissions.userId], references: [users.id] }),
+  processedByUser: one(users, { 
+    fields: [taskSubmissions.processedBy], 
+    references: [users.id],
+    relationName: "processedByUser"
+  }),
+}));
+
+// Legacy tasks relations
 export const tasksRelations = relations(tasks, ({ one }) => ({
   user: one(users, { fields: [tasks.userId], references: [users.id] }),
 }));
@@ -457,6 +504,20 @@ export const insertLoanSchema = createInsertSchema(loans).omit({
   updatedAt: true,
 });
 
+// Task template schemas
+export const insertTaskTemplateSchema = createInsertSchema(taskTemplates).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Task submission schemas
+export const insertTaskSubmissionSchema = createInsertSchema(taskSubmissions).omit({
+  id: true,
+  submittedAt: true,
+  processedAt: true,
+});
+
+// Legacy task schema
 export const insertTaskSchema = createInsertSchema(tasks).omit({
   id: true,
   createdAt: true,
@@ -504,6 +565,8 @@ export type MiningSession = typeof miningSessions.$inferSelect;
 export type KycSubmission = typeof kycSubmissions.$inferSelect;
 export type LoyaltyScore = typeof loyaltyScores.$inferSelect;
 export type Loan = typeof loans.$inferSelect;
+export type TaskTemplate = typeof taskTemplates.$inferSelect;
+export type TaskSubmission = typeof taskSubmissions.$inferSelect;
 export type Task = typeof tasks.$inferSelect;
 export type DailyCheckin = typeof dailyCheckins.$inferSelect;
 export type StakingPlan = typeof stakingPlans.$inferSelect;
