@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
-import { Clock, DollarSign, Target, TrendingUp, Zap, Play, Gift } from "lucide-react";
+import { Clock, DollarSign, Target, TrendingUp, Zap, Play, Gift, Sparkles, Timer, Coins } from "lucide-react";
 
 interface MiningSession {
   id: number;
@@ -176,9 +176,12 @@ export default function Mining() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-lg flex items-center gap-2">
-          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
+        <div className="text-lg flex items-center gap-3 text-white">
+          <div className="relative">
+            <div className="animate-spin rounded-full h-8 w-8 border-4 border-purple-500 border-t-transparent"></div>
+            <div className="absolute inset-0 rounded-full h-8 w-8 border-4 border-blue-500 border-t-transparent animate-spin" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }}></div>
+          </div>
           Loading mining status...
         </div>
       </div>
@@ -186,146 +189,221 @@ export default function Mining() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-white shadow">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+      {/* Animated Background Elements */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-purple-500 rounded-full opacity-20 animate-pulse"></div>
+        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-blue-500 rounded-full opacity-20 animate-pulse" style={{ animationDelay: '1s' }}></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-indigo-500 rounded-full opacity-10 animate-pulse" style={{ animationDelay: '2s' }}></div>
+      </div>
+
+      {/* Header */}
+      <div className="relative bg-black/20 backdrop-blur-sm border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              ⛏️ Free Mining
+          <div className="flex justify-between items-center py-6">
+            <h1 className="text-3xl font-bold text-white flex items-center gap-3">
+              <div className="relative">
+                <div className="absolute inset-0 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-lg blur-lg opacity-75 animate-pulse"></div>
+                <div className="relative bg-gradient-to-r from-yellow-400 to-orange-500 p-2 rounded-lg">
+                  ⛏️
+                </div>
+              </div>
+              <span className="bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text text-transparent">
+                XNRT Mining Hub
+              </span>
             </h1>
-            <Link to="/dashboard" className="text-blue-600 hover:text-blue-500">
+            <Link 
+              to="/dashboard" 
+              className="text-purple-300 hover:text-white transition-all duration-300 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-lg border border-white/20 hover:bg-white/20"
+            >
               ← Back to Dashboard
             </Link>
           </div>
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto py-6 sm:px-6 lg:px-8">
-        <div className="px-4 py-6 sm:px-0 space-y-6">
+      <div className="relative max-w-4xl mx-auto py-8 sm:px-6 lg:px-8">
+        <div className="px-4 py-6 sm:px-0 space-y-8">
           
           {/* Message/Toast Area */}
           {message && (
-            <div className="mb-4 p-4 bg-blue-50 border border-blue-200 text-blue-800 rounded-lg shadow-sm">
-              {message}
+            <div className="relative">
+              <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-500 rounded-xl blur-lg opacity-75"></div>
+              <div className="relative bg-black/40 backdrop-blur-sm border border-white/20 text-white rounded-xl p-4 shadow-2xl">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-yellow-400" />
+                  {message}
+                </div>
+              </div>
             </div>
           )}
 
           {/* Main Mining Card */}
-          <Card className="shadow-lg border-0 bg-white">
-            <CardHeader className="bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-t-lg">
-              <CardTitle className="text-xl flex items-center gap-2">
-                <Zap className="w-6 h-6" />
-                Mining Status
+          <Card className="relative shadow-2xl border-0 bg-black/40 backdrop-blur-sm border border-white/20 overflow-hidden">
+            {/* Animated Border */}
+            <div className="absolute inset-0 bg-gradient-to-r from-purple-500 via-blue-500 to-purple-500 rounded-lg opacity-50 blur-sm animate-pulse"></div>
+            
+            <CardHeader className="relative bg-gradient-to-r from-purple-600/90 via-blue-600/90 to-purple-600/90 backdrop-blur-sm text-white rounded-t-lg border-b border-white/20">
+              <CardTitle className="text-2xl flex items-center gap-3">
+                <div className="relative">
+                  <Zap className="w-8 h-8 text-yellow-400 animate-pulse" />
+                  <div className="absolute inset-0 bg-yellow-400 rounded-full blur-md opacity-50"></div>
+                </div>
+                Mining Operations Center
               </CardTitle>
             </CardHeader>
-            <CardContent className="p-6">
+            
+            <CardContent className="relative p-8 bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm">
               
               {/* No Active Session */}
               {!status?.hasActiveMining && (
-                <div className="text-center space-y-6">
-                  <div className="bg-gray-50 p-6 rounded-lg">
-                    <h3 className="text-lg font-semibold text-gray-800 mb-2">Ready to Mine XNRT</h3>
-                    <p className="text-gray-600 mb-4">
-                      Start a 3-hour mining session to earn 2.5 XNRT base reward + ad boosts
-                    </p>
-                    <div className="flex justify-center items-center gap-4 text-sm text-gray-500">
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-4 h-4" />
-                        3 hours
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <DollarSign className="w-4 h-4" />
-                        2.5 XNRT base
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Gift className="w-4 h-4" />
-                        +50% max boost
-                      </span>
+                <div className="text-center space-y-8">
+                  <div className="relative bg-gradient-to-br from-slate-800/80 to-slate-900/80 backdrop-blur-sm p-8 rounded-2xl border border-white/20">
+                    <div className="absolute inset-0 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-2xl animate-pulse"></div>
+                    <div className="relative">
+                      <div className="mb-6">
+                        <div className="w-24 h-24 mx-auto bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full flex items-center justify-center mb-4 animate-bounce">
+                          <Coins className="w-12 h-12 text-white" />
+                        </div>
+                      </div>
+                      <h3 className="text-2xl font-bold text-white mb-3">Ready to Mine XNRT</h3>
+                      <p className="text-slate-300 mb-6 text-lg">
+                        Start a 3-hour mining session to earn 2.5 XNRT base reward + ad boosts
+                      </p>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                        <div className="flex flex-col items-center gap-2 bg-black/40 p-4 rounded-lg border border-white/10">
+                          <Clock className="w-6 h-6 text-blue-400" />
+                          <span className="text-blue-300 font-medium">3 Hours</span>
+                          <span className="text-slate-400">Duration</span>
+                        </div>
+                        <div className="flex flex-col items-center gap-2 bg-black/40 p-4 rounded-lg border border-white/10">
+                          <DollarSign className="w-6 h-6 text-green-400" />
+                          <span className="text-green-300 font-medium">2.5 XNRT</span>
+                          <span className="text-slate-400">Base Reward</span>
+                        </div>
+                        <div className="flex flex-col items-center gap-2 bg-black/40 p-4 rounded-lg border border-white/10">
+                          <Gift className="w-6 h-6 text-purple-400" />
+                          <span className="text-purple-300 font-medium">+50%</span>
+                          <span className="text-slate-400">Max Boost</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
 
                   <button
                     onClick={startMining}
                     disabled={actionLoading}
-                    className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-4 rounded-lg hover:from-blue-700 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center gap-2 mx-auto text-lg font-semibold shadow-lg"
+                    className="relative group bg-gradient-to-r from-blue-600 to-purple-600 text-white px-12 py-6 rounded-2xl hover:from-blue-700 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 flex items-center gap-3 mx-auto text-xl font-bold shadow-2xl transform hover:scale-105"
                   >
-                    {actionLoading ? (
-                      <>
-                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                        Starting...
-                      </>
-                    ) : (
-                      <>
-                        <Play className="w-5 h-5" />
-                        Start Mining Session
-                      </>
-                    )}
+                    {/* Button Glow Effect */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl blur-lg opacity-75 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    
+                    <div className="relative flex items-center gap-3">
+                      {actionLoading ? (
+                        <>
+                          <div className="animate-spin rounded-full h-6 w-6 border-3 border-white border-t-transparent"></div>
+                          Starting Mining...
+                        </>
+                      ) : (
+                        <>
+                          <Play className="w-6 h-6" />
+                          Start Mining Session
+                          <Sparkles className="w-6 h-6" />
+                        </>
+                      )}
+                    </div>
                   </button>
                 </div>
               )}
 
               {/* Active Mining Session */}
               {status?.hasActiveMining && status.session && (
-                <div className="space-y-6">
+                <div className="space-y-8">
                   
-                  {/* Session Info */}
-                  <div className="bg-green-50 border border-green-200 p-4 rounded-lg">
-                    <div className="flex items-center gap-2 mb-2">
-                      <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-                      <h3 className="font-semibold text-green-800">Mining Session Active</h3>
+                  {/* Session Status */}
+                  <div className="relative bg-gradient-to-r from-green-500/20 to-emerald-500/20 border border-green-500/30 p-6 rounded-2xl backdrop-blur-sm">
+                    <div className="absolute inset-0 bg-gradient-to-r from-green-500/10 to-emerald-500/10 rounded-2xl animate-pulse"></div>
+                    <div className="relative flex items-center gap-3 mb-3">
+                      <div className="w-4 h-4 bg-green-500 rounded-full animate-pulse shadow-lg shadow-green-500/50"></div>
+                      <h3 className="font-bold text-green-300 text-xl">Mining Session Active</h3>
+                      <div className="ml-auto flex items-center gap-2">
+                        <Timer className="w-5 h-5 text-green-400" />
+                        <span className="text-green-300 font-medium">Live</span>
+                      </div>
                     </div>
-                    <p className="text-green-700 text-sm">
+                    <p className="text-green-200 ml-7">
                       Started: {new Date(status.session.startTime).toLocaleString()}
                     </p>
                   </div>
 
-                  {/* Progress Bar */}
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm text-gray-600">
-                      <span>Progress</span>
-                      <span>{Math.round(getProgressPercentage())}%</span>
+                  {/* Enhanced Progress Bar */}
+                  <div className="space-y-4">
+                    <div className="flex justify-between text-sm text-slate-300">
+                      <span className="flex items-center gap-2">
+                        <TrendingUp className="w-4 h-4" />
+                        Mining Progress
+                      </span>
+                      <span className="font-bold text-lg">{Math.round(getProgressPercentage())}%</span>
                     </div>
-                    <div className="w-full bg-gray-200 rounded-full h-3">
+                    <div className="relative w-full bg-slate-700 rounded-full h-6 border border-white/20 overflow-hidden">
+                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-pulse"></div>
                       <div 
-                        className="bg-gradient-to-r from-blue-500 to-purple-500 h-3 rounded-full transition-all duration-300"
-                        style={{ width: `${getProgressPercentage()}%` }}
-                      ></div>
-                    </div>
-                  </div>
-
-                  {/* Countdown Timer */}
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-gray-800 mb-2">
-                      {timeLeft > 0 ? formatTime(timeLeft) : "00:00:00"}
-                    </div>
-                    <p className="text-gray-600">
-                      {timeLeft > 0 ? "Time remaining" : "Session completed!"}
-                    </p>
-                  </div>
-
-                  {/* Reward Preview */}
-                  <div className="bg-yellow-50 border border-yellow-200 p-4 rounded-lg">
-                    <h4 className="font-semibold text-yellow-800 mb-2">Reward Breakdown</h4>
-                    <div className="space-y-2 text-sm">
-                      <div className="flex justify-between">
-                        <span className="text-yellow-700">Base reward:</span>
-                        <span className="font-medium">{status.session.baseReward} XNRT</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-yellow-700">Ad boosts ({getAdBoostCount(status.session.adBoostPercent || 0)}/5):</span>
-                        <span className="font-medium">+{status.session.adBoostPercent || 0}%</span>
-                      </div>
-                      <hr className="border-yellow-300" />
-                      <div className="flex justify-between font-semibold">
-                        <span className="text-yellow-800">Total reward:</span>
-                        <span className="text-yellow-800">
-                          {calculateTotalReward(status.session.baseReward, status.session.adBoostPercent || 0).toFixed(2)} XNRT
-                        </span>
+                        className="h-6 rounded-full transition-all duration-500 relative overflow-hidden"
+                        style={{ 
+                          width: `${getProgressPercentage()}%`,
+                          background: 'linear-gradient(90deg, #3B82F6, #8B5CF6, #06B6D4)'
+                        }}
+                      >
+                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-pulse"></div>
                       </div>
                     </div>
                   </div>
 
-                  {/* Action Buttons */}
+                  {/* Enhanced Countdown Timer */}
+                  <div className="text-center relative">
+                    <div className="relative inline-block">
+                      <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-500 rounded-2xl blur-lg opacity-75 animate-pulse"></div>
+                      <div className="relative bg-black/60 backdrop-blur-sm p-8 rounded-2xl border border-white/20">
+                        <div className="text-5xl font-mono font-bold text-white mb-2 tracking-wider">
+                          {timeLeft > 0 ? formatTime(timeLeft) : "00:00:00"}
+                        </div>
+                        <p className="text-slate-300 text-lg">
+                          {timeLeft > 0 ? "Time remaining" : "🎉 Session completed!"}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Enhanced Reward Preview */}
+                  <div className="relative bg-gradient-to-br from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 p-6 rounded-2xl backdrop-blur-sm">
+                    <div className="absolute inset-0 bg-gradient-to-br from-yellow-500/10 to-orange-500/10 rounded-2xl animate-pulse"></div>
+                    <div className="relative">
+                      <h4 className="font-bold text-yellow-300 mb-4 text-xl flex items-center gap-2">
+                        <Coins className="w-6 h-6" />
+                        Reward Breakdown
+                      </h4>
+                      <div className="space-y-3">
+                        <div className="flex justify-between items-center bg-black/40 p-3 rounded-lg">
+                          <span className="text-yellow-200">Base reward:</span>
+                          <span className="font-bold text-yellow-300">{status.session.baseReward} XNRT</span>
+                        </div>
+                        <div className="flex justify-between items-center bg-black/40 p-3 rounded-lg">
+                          <span className="text-yellow-200">Ad boosts ({getAdBoostCount(status.session.adBoostPercent || 0)}/5):</span>
+                          <span className="font-bold text-yellow-300">+{status.session.adBoostPercent || 0}%</span>
+                        </div>
+                        <div className="border-t border-yellow-500/30 pt-3">
+                          <div className="flex justify-between items-center bg-gradient-to-r from-yellow-500/20 to-orange-500/20 p-4 rounded-lg border border-yellow-500/30">
+                            <span className="font-bold text-yellow-200 text-lg">Total reward:</span>
+                            <span className="font-bold text-yellow-300 text-xl">
+                              {calculateTotalReward(status.session.baseReward, status.session.adBoostPercent || 0).toFixed(2)} XNRT
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Enhanced Action Buttons */}
                   <div className="flex flex-col sm:flex-row gap-4">
                     
                     {/* Ad Boost Button */}
@@ -333,19 +411,22 @@ export default function Mining() {
                       <button
                         onClick={watchAdBoost}
                         disabled={actionLoading}
-                        className="flex-1 bg-yellow-500 text-white px-6 py-3 rounded-lg hover:bg-yellow-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-2 font-medium"
+                        className="relative group flex-1 bg-gradient-to-r from-yellow-500 to-orange-500 text-white px-6 py-4 rounded-xl hover:from-yellow-600 hover:to-orange-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 flex items-center justify-center gap-3 font-medium text-lg transform hover:scale-105"
                       >
-                        {actionLoading ? (
-                          <>
-                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                            Processing...
-                          </>
-                        ) : (
-                          <>
-                            <Gift className="w-4 h-4" />
-                            Watch Ad (+10% Boost) - {getAdBoostCount(status.session.adBoostPercent || 0)}/5
-                          </>
-                        )}
+                        <div className="absolute inset-0 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-xl blur-lg opacity-75 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        <div className="relative flex items-center gap-3">
+                          {actionLoading ? (
+                            <>
+                              <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
+                              Processing...
+                            </>
+                          ) : (
+                            <>
+                              <Gift className="w-5 h-5" />
+                              Watch Ad (+10% Boost) - {getAdBoostCount(status.session.adBoostPercent || 0)}/5
+                            </>
+                          )}
+                        </div>
                       </button>
                     )}
 
@@ -354,26 +435,30 @@ export default function Mining() {
                       <button
                         onClick={claimRewards}
                         disabled={actionLoading}
-                        className="flex-1 bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-2 font-medium shadow-lg"
+                        className="relative group flex-1 bg-gradient-to-r from-green-600 to-emerald-600 text-white px-6 py-4 rounded-xl hover:from-green-700 hover:to-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 flex items-center justify-center gap-3 font-medium text-lg shadow-2xl transform hover:scale-105"
                       >
-                        {actionLoading ? (
-                          <>
-                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                            Claiming...
-                          </>
-                        ) : (
-                          <>
-                            <DollarSign className="w-4 h-4" />
-                            Claim {calculateTotalReward(status.session.baseReward, status.session.adBoostPercent || 0).toFixed(2)} XNRT
-                          </>
-                        )}
+                        <div className="absolute inset-0 bg-gradient-to-r from-green-600 to-emerald-600 rounded-xl blur-lg opacity-75 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        <div className="relative flex items-center gap-3">
+                          {actionLoading ? (
+                            <>
+                              <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
+                              Claiming...
+                            </>
+                          ) : (
+                            <>
+                              <DollarSign className="w-5 h-5" />
+                              Claim {calculateTotalReward(status.session.baseReward, status.session.adBoostPercent || 0).toFixed(2)} XNRT
+                              <Sparkles className="w-5 h-5" />
+                            </>
+                          )}
+                        </div>
                       </button>
                     )}
 
                     {/* Max Boosts Reached */}
                     {getAdBoostCount(status.session.adBoostPercent || 0) >= 5 && !status.session.canClaim && (
-                      <div className="flex-1 bg-gray-100 text-gray-600 px-6 py-3 rounded-lg text-center font-medium">
-                        Maximum boosts reached (5/5)
+                      <div className="flex-1 bg-slate-700/50 text-slate-300 px-6 py-4 rounded-xl text-center font-medium border border-white/20 backdrop-blur-sm">
+                        ✨ Maximum boosts reached (5/5)
                       </div>
                     )}
                   </div>
@@ -382,43 +467,44 @@ export default function Mining() {
             </CardContent>
           </Card>
 
-          {/* Information Card */}
-          <Card className="shadow-lg border-0">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-blue-600" />
+          {/* Enhanced Information Card */}
+          <Card className="relative shadow-2xl border-0 bg-black/40 backdrop-blur-sm border border-white/20">
+            <div className="absolute inset-0 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-lg opacity-50 blur-sm"></div>
+            <CardHeader className="relative">
+              <CardTitle className="flex items-center gap-3 text-white text-xl">
+                <TrendingUp className="w-6 h-6 text-blue-400" />
                 Mining Information
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="relative">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-blue-600" />
-                    <h3 className="font-medium text-gray-800">Session Duration</h3>
+                <div className="space-y-3 bg-black/40 p-4 rounded-lg border border-white/10">
+                  <div className="flex items-center gap-3">
+                    <Clock className="w-5 h-5 text-blue-400" />
+                    <h3 className="font-medium text-white">Session Duration</h3>
                   </div>
-                  <p className="text-gray-600 ml-6">3 hours per session</p>
+                  <p className="text-slate-300 ml-8 text-lg">3 hours per session</p>
                 </div>
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <DollarSign className="w-4 h-4 text-green-600" />
-                    <h3 className="font-medium text-gray-800">Base Reward</h3>
+                <div className="space-y-3 bg-black/40 p-4 rounded-lg border border-white/10">
+                  <div className="flex items-center gap-3">
+                    <DollarSign className="w-5 h-5 text-green-400" />
+                    <h3 className="font-medium text-white">Base Reward</h3>
                   </div>
-                  <p className="text-gray-600 ml-6">2.5 XNRT tokens</p>
+                  <p className="text-slate-300 ml-8 text-lg">2.5 XNRT tokens</p>
                 </div>
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <Gift className="w-4 h-4 text-purple-600" />
-                    <h3 className="font-medium text-gray-800">Ad Boost</h3>
+                <div className="space-y-3 bg-black/40 p-4 rounded-lg border border-white/10">
+                  <div className="flex items-center gap-3">
+                    <Gift className="w-5 h-5 text-purple-400" />
+                    <h3 className="font-medium text-white">Ad Boost</h3>
                   </div>
-                  <p className="text-gray-600 ml-6">+10% per ad (max 5 ads)</p>
+                  <p className="text-slate-300 ml-8 text-lg">+10% per ad (max 5 ads)</p>
                 </div>
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <Target className="w-4 h-4 text-orange-600" />
-                    <h3 className="font-medium text-gray-800">Max Reward</h3>
+                <div className="space-y-3 bg-black/40 p-4 rounded-lg border border-white/10">
+                  <div className="flex items-center gap-3">
+                    <Target className="w-5 h-5 text-orange-400" />
+                    <h3 className="font-medium text-white">Max Reward</h3>
                   </div>
-                  <p className="text-gray-600 ml-6">3.75 XNRT (with all boosts)</p>
+                  <p className="text-slate-300 ml-8 text-lg">3.75 XNRT (with all boosts)</p>
                 </div>
               </div>
             </CardContent>
