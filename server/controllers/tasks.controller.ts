@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { db } from '../db';
-import { taskTemplates, taskSubmissions, xnrtWallets, loyaltyScores, users } from '../../shared/schema';
-import { eq, and, desc } from 'drizzle-orm';
+import { taskTemplates, taskSubmissions, xnrtWallets, loyaltyScores, users, dailyTaskSubmissions, userStats } from '../../shared/schema';
+import { eq, and, desc, gte, lte, sql, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 
 interface AuthenticatedRequest extends Request {
@@ -72,21 +72,65 @@ export async function submitTask(req: AuthenticatedRequest, res: Response) {
       });
     }
 
-    // Check if user already submitted this task
-    const existingSubmission = await db
+    const taskData = task[0];
+    const now = new Date();
+
+    // Check if task is within the allowed date range
+    if (taskData.startDate && new Date(taskData.startDate) > now) {
+      return res.status(400).json({
+        success: false,
+        error: 'Task has not started yet'
+      });
+    }
+
+    if (taskData.endDate && new Date(taskData.endDate) < now) {
+      return res.status(400).json({
+        success: false,
+        error: 'Task deadline has passed'
+      });
+    }
+
+    // Check daily submission limit
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
+    const todaySubmissions = await db
       .select()
       .from(taskSubmissions)
       .where(and(
         eq(taskSubmissions.taskId, taskId),
-        eq(taskSubmissions.userId, userId)
-      ))
-      .limit(1);
+        eq(taskSubmissions.userId, userId),
+        gte(taskSubmissions.submittedAt, today),
+        lte(taskSubmissions.submittedAt, tomorrow)
+      ));
 
-    if (existingSubmission.length > 0) {
+    const dailyLimit = taskData.dailyLimit || 1;
+    if (todaySubmissions.length >= dailyLimit) {
       return res.status(400).json({
         success: false,
-        error: 'Task already submitted'
+        error: `Daily limit reached. You can only submit this task ${dailyLimit} time(s) per day.`
       });
+    }
+
+    // Check if user already submitted this task (for tasks with dailyLimit = 1)
+    if (dailyLimit === 1) {
+      const existingSubmission = await db
+        .select()
+        .from(taskSubmissions)
+        .where(and(
+          eq(taskSubmissions.taskId, taskId),
+          eq(taskSubmissions.userId, userId)
+        ))
+        .limit(1);
+
+      if (existingSubmission.length > 0) {
+        return res.status(400).json({
+          success: false,
+          error: 'Task already submitted'
+        });
+      }
     }
 
     // Create task submission
@@ -277,31 +321,69 @@ export async function processTaskSubmission(req: AuthenticatedRequest, res: Resp
       })
       .where(eq(taskSubmissions.id, submissionId));
 
-    // If approved, distribute rewards
-    if (status === 'approved' && submissionData.rewardType === 'XNRT') {
-      // Add XNRT to user's wallet
-      const existingWallet = await db
+    // If approved, distribute rewards and update loyalty points
+    if (status === 'approved') {
+      // Get task details for loyalty points
+      const taskDetails = await db
         .select()
-        .from(xnrtWallets)
-        .where(eq(xnrtWallets.userId, submissionData.userId))
+        .from(taskTemplates)
+        .where(eq(taskTemplates.id, submissionData.taskId))
         .limit(1);
 
-      if (existingWallet.length === 0) {
-        // Create new wallet
+      const loyaltyPointsToAdd = taskDetails[0]?.loyaltyPoints || 5;
+
+      // Distribute XNRT rewards
+      if (submissionData.rewardType === 'XNRT') {
+        const existingWallet = await db
+          .select()
+          .from(xnrtWallets)
+          .where(eq(xnrtWallets.userId, submissionData.userId))
+          .limit(1);
+
+        if (existingWallet.length === 0) {
+          await db
+            .insert(xnrtWallets)
+            .values({
+              userId: submissionData.userId,
+              balance: submissionData.rewardAmount
+            });
+        } else {
+          await db
+            .update(xnrtWallets)
+            .set({
+              balance: (existingWallet[0]?.balance || 0) + submissionData.rewardAmount
+            })
+            .where(eq(xnrtWallets.userId, submissionData.userId));
+        }
+      }
+
+      // Update user stats with loyalty points and task completion
+      const existingStats = await db
+        .select()
+        .from(userStats)
+        .where(eq(userStats.userId, submissionData.userId))
+        .limit(1);
+
+      if (existingStats.length === 0) {
         await db
-          .insert(xnrtWallets)
+          .insert(userStats)
           .values({
             userId: submissionData.userId,
-            balance: submissionData.rewardAmount
+            loyaltyPoints: loyaltyPointsToAdd,
+            totalTasksCompleted: 1,
+            lastActivityDate: new Date(),
+            updatedAt: new Date()
           });
       } else {
-        // Update existing wallet
         await db
-          .update(xnrtWallets)
+          .update(userStats)
           .set({
-            balance: (existingWallet[0]?.balance || 0) + submissionData.rewardAmount
+            loyaltyPoints: (existingStats[0].loyaltyPoints || 0) + loyaltyPointsToAdd,
+            totalTasksCompleted: (existingStats[0].totalTasksCompleted || 0) + 1,
+            lastActivityDate: new Date(),
+            updatedAt: new Date()
           })
-          .where(eq(xnrtWallets.userId, submissionData.userId));
+          .where(eq(userStats.userId, submissionData.userId));
       }
     }
 
@@ -359,6 +441,172 @@ export async function createTaskTemplate(req: Request, res: Response) {
     res.status(500).json({
       success: false,
       error: 'Failed to create task template'
+    });
+  }
+}
+
+// Admin: Bulk approve multiple task submissions
+export async function bulkApproveTaskSubmissions(req: AuthenticatedRequest, res: Response) {
+  try {
+    const { submissionIds, adminNote } = req.body;
+    const adminId = req.user?.userId || req.user?.id;
+
+    if (!adminId) {
+      return res.status(401).json({
+        success: false,
+        error: 'Admin not authenticated'
+      });
+    }
+
+    if (!submissionIds || !Array.isArray(submissionIds) || submissionIds.length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'submissionIds must be a non-empty array'
+      });
+    }
+
+    // Validate submission IDs are numbers
+    const validIds = submissionIds.filter(id => Number.isInteger(id) && id > 0);
+    if (validIds.length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'No valid submission IDs provided'
+      });
+    }
+
+    // Get all pending submissions
+    const submissions = await db
+      .select({
+        id: taskSubmissions.id,
+        taskId: taskSubmissions.taskId,
+        userId: taskSubmissions.userId,
+        status: taskSubmissions.status,
+        rewardAmount: taskTemplates.rewardAmount,
+        rewardType: taskTemplates.rewardType,
+        loyaltyPoints: taskTemplates.loyaltyPoints
+      })
+      .from(taskSubmissions)
+      .innerJoin(taskTemplates, eq(taskSubmissions.taskId, taskTemplates.id))
+      .where(and(
+        inArray(taskSubmissions.id, validIds),
+        eq(taskSubmissions.status, 'pending')
+      ));
+
+    if (submissions.length === 0) {
+      return res.status(404).json({
+        success: false,
+        error: 'No pending submissions found for the provided IDs'
+      });
+    }
+
+    const results = [];
+    const processedIds = [];
+
+    // Process each submission
+    for (const submission of submissions) {
+      try {
+        // Update submission status
+        await db
+          .update(taskSubmissions)
+          .set({
+            status: 'approved',
+            adminNote: adminNote || 'Bulk approved',
+            processedAt: new Date(),
+            processedBy: adminId
+          })
+          .where(eq(taskSubmissions.id, submission.id));
+
+        // Distribute XNRT rewards
+        if (submission.rewardType === 'XNRT') {
+          const existingWallet = await db
+            .select()
+            .from(xnrtWallets)
+            .where(eq(xnrtWallets.userId, submission.userId))
+            .limit(1);
+
+          if (existingWallet.length === 0) {
+            await db
+              .insert(xnrtWallets)
+              .values({
+                userId: submission.userId,
+                balance: submission.rewardAmount
+              });
+          } else {
+            await db
+              .update(xnrtWallets)
+              .set({
+                balance: (existingWallet[0]?.balance || 0) + submission.rewardAmount
+              })
+              .where(eq(xnrtWallets.userId, submission.userId));
+          }
+        }
+
+        // Update user stats with loyalty points
+        const loyaltyPointsToAdd = submission.loyaltyPoints || 5;
+        const existingStats = await db
+          .select()
+          .from(userStats)
+          .where(eq(userStats.userId, submission.userId))
+          .limit(1);
+
+        if (existingStats.length === 0) {
+          await db
+            .insert(userStats)
+            .values({
+              userId: submission.userId,
+              loyaltyPoints: loyaltyPointsToAdd,
+              totalTasksCompleted: 1,
+              lastActivityDate: new Date(),
+              updatedAt: new Date()
+            });
+        } else {
+          await db
+            .update(userStats)
+            .set({
+              loyaltyPoints: (existingStats[0].loyaltyPoints || 0) + loyaltyPointsToAdd,
+              totalTasksCompleted: (existingStats[0].totalTasksCompleted || 0) + 1,
+              lastActivityDate: new Date(),
+              updatedAt: new Date()
+            })
+            .where(eq(userStats.userId, submission.userId));
+        }
+
+        processedIds.push(submission.id);
+        results.push({
+          submissionId: submission.id,
+          userId: submission.userId,
+          status: 'approved',
+          rewardAmount: submission.rewardAmount,
+          rewardType: submission.rewardType,
+          loyaltyPoints: loyaltyPointsToAdd
+        });
+
+      } catch (error) {
+        console.error(`Error processing submission ${submission.id}:`, error);
+        results.push({
+          submissionId: submission.id,
+          status: 'error',
+          error: 'Failed to process submission'
+        });
+      }
+    }
+
+    res.json({
+      success: true,
+      message: `Bulk approved ${processedIds.length} submissions`,
+      data: {
+        processedCount: processedIds.length,
+        totalRequested: validIds.length,
+        processedIds,
+        results
+      }
+    });
+
+  } catch (error) {
+    console.error('Error bulk approving task submissions:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to bulk approve task submissions'
     });
   }
 }

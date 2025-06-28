@@ -6,7 +6,8 @@ import {
   getUserTaskHistory,
   getAllTaskSubmissions,
   processTaskSubmission,
-  createTaskTemplate
+  createTaskTemplate,
+  bulkApproveTaskSubmissions
 } from '../controllers/tasks.controller';
 
 const router = Router();
@@ -22,5 +23,6 @@ router.get('/my-history', authenticateToken, getUserTaskHistory);
 router.get('/admin/submissions', authenticateToken, getAllTaskSubmissions);
 router.patch('/admin/submissions/:id', authenticateToken, processTaskSubmission);
 router.post('/admin/create', authenticateToken, createTaskTemplate);
+router.post('/admin/bulk-approve', authenticateToken, bulkApproveTaskSubmissions);
 
 export default router;

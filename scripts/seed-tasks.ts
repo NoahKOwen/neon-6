@@ -8,6 +8,10 @@ interface TaskTemplate {
   rewardAmount: number;
   rewardType: 'XNRT' | 'loyalty';
   isActive: boolean;
+  startDate?: Date;
+  endDate?: Date;
+  dailyLimit?: number;
+  loyaltyPoints?: number;
 }
 
 const sampleTasks: TaskTemplate[] = [
@@ -17,7 +21,9 @@ const sampleTasks: TaskTemplate[] = [
     link: "https://twitter.com/xnrt_official",
     rewardAmount: 10,
     rewardType: "XNRT",
-    isActive: true
+    isActive: true,
+    dailyLimit: 1,
+    loyaltyPoints: 5
   },
   {
     title: "Join our Telegram group",
@@ -25,7 +31,9 @@ const sampleTasks: TaskTemplate[] = [
     link: "https://t.me/xnrt_community",
     rewardAmount: 15,
     rewardType: "XNRT",
-    isActive: true
+    isActive: true,
+    dailyLimit: 1,
+    loyaltyPoints: 8
   },
   {
     title: "Subscribe to YouTube channel",
@@ -33,7 +41,9 @@ const sampleTasks: TaskTemplate[] = [
     link: "https://youtube.com/@xnrt",
     rewardAmount: 20,
     rewardType: "XNRT",
-    isActive: true
+    isActive: true,
+    dailyLimit: 1,
+    loyaltyPoints: 10
   },
   {
     title: "Share on Facebook",
@@ -41,7 +51,9 @@ const sampleTasks: TaskTemplate[] = [
     link: "https://facebook.com/xnrt",
     rewardAmount: 25,
     rewardType: "XNRT",
-    isActive: true
+    isActive: true,
+    dailyLimit: 1,
+    loyaltyPoints: 12
   },
   {
     title: "Write a review",
@@ -49,7 +61,42 @@ const sampleTasks: TaskTemplate[] = [
     link: "https://trustpilot.com",
     rewardAmount: 50,
     rewardType: "XNRT",
-    isActive: true
+    isActive: true,
+    dailyLimit: 1,
+    loyaltyPoints: 20
+  },
+  {
+    title: "🎉 LIMITED: New Year Launch Bonus",
+    description: "Complete this special launch task to celebrate our platform launch! Available for limited time only.",
+    link: "https://xnrt.platform/launch-event",
+    rewardAmount: 100,
+    rewardType: "XNRT",
+    isActive: true,
+    startDate: new Date(),
+    endDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days from now
+    dailyLimit: 1,
+    loyaltyPoints: 30
+  },
+  {
+    title: "📱 Daily Check-in Bonus",
+    description: "Visit our platform daily and claim your attendance reward. Can be done multiple times per day!",
+    link: "https://xnrt.platform/daily-checkin",
+    rewardAmount: 5,
+    rewardType: "XNRT",
+    isActive: true,
+    dailyLimit: 3,
+    loyaltyPoints: 2
+  },
+  {
+    title: "🚀 Early Adopter Reward",
+    description: "Be among the first 1000 users to join our platform and get exclusive rewards",
+    link: "https://xnrt.platform/early-adopter",
+    rewardAmount: 75,
+    rewardType: "XNRT",
+    isActive: true,
+    endDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000), // 14 days from now
+    dailyLimit: 1,
+    loyaltyPoints: 25
   }
 ];
 

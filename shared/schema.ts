@@ -9,6 +9,7 @@ import {
   boolean,
   varchar,
   json,
+  unique,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -216,7 +217,11 @@ export const taskTemplates = pgTable("task_templates", {
   link: text("link").notNull(), // External link users must visit
   rewardAmount: integer("reward_amount").notNull().default(10),
   rewardType: text("reward_type").notNull().default("XNRT"), // 'XNRT' or 'loyalty'
+  loyaltyPoints: integer("loyalty_points").default(5), // Points awarded for loyalty score
   isActive: boolean("is_active").notNull().default(true),
+  startDate: timestamp("start_date").defaultNow().notNull(),
+  endDate: timestamp("end_date"), // null means no end date
+  dailyLimit: integer("daily_limit").default(1), // How many times per day a user can submit
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -234,6 +239,19 @@ export const taskSubmissions = pgTable("task_submissions", {
   adminNote: text("admin_note"),
   processedAt: timestamp("processed_at"),
   processedBy: integer("processed_by").references(() => users.id),
+});
+
+// Track daily task submissions to enforce daily limits
+export const dailyTaskSubmissions = pgTable("daily_task_submissions", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id),
+  taskId: integer("task_id")
+    .notNull()
+    .references(() => taskTemplates.id),
+  submissionDate: timestamp("submission_date").defaultNow().notNull(),
+  submissionCount: integer("submission_count").notNull().default(1),
 });
 
 // Legacy tasks table (keeping for backward compatibility)
@@ -289,6 +307,8 @@ export const userStats = pgTable("user_stats", {
   totalStaked: integer("total_staked").default(0),
   totalStakesCount: integer("total_stakes_count").default(0),
   totalRoiEarned: integer("total_roi_earned").default(0),
+  loyaltyPoints: integer("loyalty_points").default(0), // Points from tasks and activities
+  totalTasksCompleted: integer("total_tasks_completed").default(0),
   daysActive: integer("days_active").default(0),
   longestStakeDays: integer("longest_stake_days").default(0),
   currentStreakDays: integer("current_streak_days").default(0),
@@ -426,6 +446,12 @@ export const taskSubmissionsRelations = relations(taskSubmissions, ({ one }) => 
     references: [users.id],
     relationName: "processedByUser"
   }),
+}));
+
+// Daily task submissions relations
+export const dailyTaskSubmissionsRelations = relations(dailyTaskSubmissions, ({ one }) => ({
+  user: one(users, { fields: [dailyTaskSubmissions.userId], references: [users.id] }),
+  task: one(taskTemplates, { fields: [dailyTaskSubmissions.taskId], references: [taskTemplates.id] }),
 }));
 
 // Legacy tasks relations

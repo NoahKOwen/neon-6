@@ -17,6 +17,10 @@ interface TaskTemplate {
   rewardType: string;
   isActive: boolean;
   createdAt: string;
+  startDate?: string;
+  endDate?: string;
+  dailyLimit?: number;
+  loyaltyPoints?: number;
 }
 
 interface TaskSubmission {
@@ -177,13 +181,13 @@ export default function TaskList() {
             </div>
             <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-2xl px-6 py-4 shadow-xl border border-white/20 dark:border-gray-700/20">
               <div className="text-center">
-                <div className="text-2xl font-bold text-green-600 dark:text-green-400">{submissions?.filter(s => s.status === 'approved').length || 0}</div>
+                <div className="text-2xl font-bold text-green-600 dark:text-green-400">{submissions?.filter((s: TaskSubmission) => s.status === 'approved').length || 0}</div>
                 <div className="text-sm text-gray-600 dark:text-gray-300">Completed</div>
               </div>
             </div>
             <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-2xl px-6 py-4 shadow-xl border border-white/20 dark:border-gray-700/20">
               <div className="text-center">
-                <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">{submissions?.filter(s => s.status === 'pending').length || 0}</div>
+                <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">{submissions?.filter((s: TaskSubmission) => s.status === 'pending').length || 0}</div>
                 <div className="text-sm text-gray-600 dark:text-gray-300">Pending</div>
               </div>
             </div>
@@ -289,21 +293,80 @@ export default function TaskList() {
                 </CardHeader>
 
                 <CardContent className="relative z-10 pt-0">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-6">
-                      {/* Reward Info */}
+                  {/* Task Info Row */}
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+                    {/* Reward Info */}
+                    <div className={`flex items-center gap-2 bg-gradient-to-r ${currentTheme.rewardBg} rounded-2xl px-4 py-3 border ${currentTheme.rewardBorder}`}>
+                      {getRewardIcon(task.rewardType)}
+                      <div>
+                        <div className="font-bold text-gray-900 dark:text-white text-lg">
+                          {task.rewardAmount} {task.rewardType}
+                        </div>
+                        <div className="text-xs text-gray-500 dark:text-gray-400">
+                          Reward
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Loyalty Points */}
+                    {task.loyaltyPoints && (
                       <div className={`flex items-center gap-2 bg-gradient-to-r ${currentTheme.rewardBg} rounded-2xl px-4 py-3 border ${currentTheme.rewardBorder}`}>
-                        {getRewardIcon(task.rewardType)}
+                        <Star className="h-5 w-5 text-yellow-500" />
                         <div>
                           <div className="font-bold text-gray-900 dark:text-white text-lg">
-                            {task.rewardAmount} {task.rewardType}
+                            +{task.loyaltyPoints}
                           </div>
                           <div className="text-xs text-gray-500 dark:text-gray-400">
-                            Reward
+                            Loyalty Points
                           </div>
                         </div>
                       </div>
+                    )}
 
+                    {/* Daily Limit */}
+                    {task.dailyLimit && task.dailyLimit > 1 && (
+                      <div className={`flex items-center gap-2 bg-gradient-to-r ${currentTheme.rewardBg} rounded-2xl px-4 py-3 border ${currentTheme.rewardBorder}`}>
+                        <Clock className="h-5 w-5 text-blue-500" />
+                        <div>
+                          <div className="font-bold text-gray-900 dark:text-white text-lg">
+                            {task.dailyLimit}x/day
+                          </div>
+                          <div className="text-xs text-gray-500 dark:text-gray-400">
+                            Daily Limit
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Deadline Info */}
+                  {(task.endDate || task.startDate) && (
+                    <div className="mb-4">
+                      <div className={`p-3 rounded-xl border ${currentTheme.rewardBorder} bg-gradient-to-r ${currentTheme.rewardBg}`}>
+                        <div className="flex items-center gap-2 text-sm">
+                          <AlertCircle className="h-4 w-4 text-orange-500" />
+                          {task.endDate && new Date(task.endDate) > new Date() && (
+                            <span className="text-gray-700 dark:text-gray-300">
+                              <strong>Deadline:</strong> {new Date(task.endDate).toLocaleDateString()} at {new Date(task.endDate).toLocaleTimeString()}
+                            </span>
+                          )}
+                          {task.endDate && new Date(task.endDate) <= new Date() && (
+                            <span className="text-red-600 dark:text-red-400 font-semibold">
+                              ⏰ Deadline Passed
+                            </span>
+                          )}
+                          {task.startDate && new Date(task.startDate) > new Date() && (
+                            <span className="text-blue-600 dark:text-blue-400">
+                              <strong>Starts:</strong> {new Date(task.startDate).toLocaleDateString()}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-6">
                       {/* External Link */}
                       <a
                         href={task.link}
