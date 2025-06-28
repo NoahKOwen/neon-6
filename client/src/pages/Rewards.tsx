@@ -83,18 +83,18 @@ export default function Rewards() {
 
   // Fetch user achievement progress
   const { data: progressData, isLoading: progressLoading } = useQuery({
-    queryKey: ['/api/achievements/my-progress'],
+    queryKey: ['/achievements/my-progress'],
     queryFn: async () => {
-      const response = await API.get('/api/achievements/my-progress');
+      const response = await API.get('/achievements/my-progress');
       return response.data;
     },
   });
 
   // Fetch achievement statistics
   const { data: statsData, isLoading: statsLoading } = useQuery({
-    queryKey: ['/api/achievements/stats'],
+    queryKey: ['/achievements/stats'],
     queryFn: async () => {
-      const response = await API.get('/api/achievements/stats');
+      const response = await API.get('/achievements/stats');
       return response.data;
     },
   });
@@ -102,7 +102,7 @@ export default function Rewards() {
   // Claim achievement mutation
   const claimMutation = useMutation({
     mutationFn: async (achievementId: number) => {
-      const response = await API.post(`/api/achievements/claim/${achievementId}`);
+      const response = await API.post(`/achievements/claim/${achievementId}`);
       return response.data;
     },
     onSuccess: (data, achievementId) => {
@@ -122,9 +122,9 @@ export default function Rewards() {
         description: `You earned ${data.reward} XNRT!`,
         variant: 'default',
       });
-      queryClient.invalidateQueries({ queryKey: ['/api/achievements/my-progress'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/achievements/stats'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/wallet'] });
+      queryClient.invalidateQueries({ queryKey: ['/achievements/my-progress'] });
+      queryClient.invalidateQueries({ queryKey: ['/achievements/stats'] });
+      queryClient.invalidateQueries({ queryKey: ['/wallet'] });
     },
     onError: (error: any) => {
       toast({
@@ -137,7 +137,13 @@ export default function Rewards() {
 
   const achievements: Achievement[] = progressData?.achievements || [];
   const userStats: UserStats = progressData?.userStats || {};
-  const achievementStats: AchievementStats = statsData || {};
+  const achievementStats: AchievementStats = statsData || {
+    totalAchievements: 0,
+    unlockedAchievements: 0,
+    claimedAchievements: 0,
+    totalRewardsClaimed: 0,
+    completionPercentage: 0
+  };
 
   const categories = ['all', 'beginner', 'staking', 'earnings', 'commitment', 'activity', 'streak', 'tier'];
   
@@ -145,7 +151,8 @@ export default function Rewards() {
     (achievement) => selectedCategory === 'all' || achievement.category === selectedCategory
   );
 
-  const formatNumber = (num: number) => {
+  const formatNumber = (num: number | undefined | null) => {
+    if (!num || typeof num !== 'number') return '0';
     if (num >= 1000000) return `${(num / 1000000).toFixed(1)}M`;
     if (num >= 1000) return `${(num / 1000).toFixed(1)}K`;
     return num.toString();

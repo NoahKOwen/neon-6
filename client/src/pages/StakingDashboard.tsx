@@ -80,7 +80,7 @@ export default function StakingDashboard() {
       const achievements = achievementsResponse.data || [];
 
       // Fetch actual staking data
-      const stakingResponse = await API.get('/api/staking');
+      const stakingResponse = await API.get('/staking');
       const stakes = stakingResponse.data || [];
 
       // Calculate achievement stats
