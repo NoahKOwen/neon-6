@@ -9,22 +9,6 @@ const router = Router();
 // ✅ Public: Get all staking tiers
 router.get("/tiers", stakingController.getStakingTiers);
 
-// ✅ Admin: Create staking tier
-router.post(
-  "/tiers",
-  authenticateToken,
-  requirePermission("MANAGE_STAKING_TIERS"),
-  stakingController.createStakingTier,
-);
-
-// ✅ Admin: Delete staking tier
-router.delete(
-  "/tiers/:id",
-  authenticateToken,
-  requirePermission("MANAGE_STAKING_TIERS"),
-  stakingController.deleteStakingTier,
-);
-
 // ✅ Authenticated user: Create stake
 router.post(
   "/",

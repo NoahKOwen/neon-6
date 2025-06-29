@@ -61,13 +61,13 @@ const Stake: React.FC = () => {
       setLoading(prev => ({ ...prev, initial: true }));
       
       const [tiersResponse, stakesResponse] = await Promise.all([
-        API.get("/staking-tiers"),
-        API.get("/staking").catch(() => ({ data: [] })) // Use correct staking endpoint
+        API.get("/unified/staking-tiers"),
+        API.get("/unified/staking").catch(() => ({ data: [] }))
       ]);
 
-      // Handle different response formats
-      const tiersData = tiersResponse.data?.tiers || tiersResponse.data || [];
-      const stakesData = stakesResponse.data?.stakes || stakesResponse.data || [];
+      // Handle unified API response format
+      const tiersData = tiersResponse.data?.success ? tiersResponse.data.data.tiers : (tiersResponse.data?.tiers || tiersResponse.data || []);
+      const stakesData = stakesResponse.data?.success ? stakesResponse.data.data.positions : (stakesResponse.data?.stakes || stakesResponse.data || []);
 
       // Validate and set tiers
       if (Array.isArray(tiersData)) {
@@ -112,7 +112,7 @@ const Stake: React.FC = () => {
   const refreshStakes = async () => {
     try {
       setLoading(prev => ({ ...prev, refreshing: true }));
-      const response = await API.get("/staking");
+      const response = await API.get("/unified/staking");
       const stakesData = response.data?.stakes || response.data || [];
       
       if (Array.isArray(stakesData)) {
@@ -165,7 +165,7 @@ const Stake: React.FC = () => {
       setLoading(prev => ({ ...prev, submitting: true }));
       setErrors({});
 
-      const response = await API.post("/staking", {
+      const response = await API.post("/unified/stake", {
         tierId: formData.tierId,
         amount: formData.amount,
       });
