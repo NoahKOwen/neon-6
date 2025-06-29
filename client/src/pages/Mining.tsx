@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useSoundContext } from "../hooks/useSoundContext";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { Clock, DollarSign, Target, TrendingUp, Zap, Play, Gift, Sparkles, Timer, Coins } from "lucide-react";
 
@@ -28,6 +29,7 @@ interface WalletBalance {
 }
 
 export default function Mining() {
+  const { playSound } = useSoundContext();
   const [status, setStatus] = useState<MiningStatus | null>(null);
   const [walletBalance, setWalletBalance] = useState<number>(0);
   const [loading, setLoading] = useState(true);
@@ -123,9 +125,11 @@ export default function Mining() {
       const data = await res.json();
       if (res.ok) {
         setMessage("Mining session started! 🚀");
+        playSound('mining');
         fetchMiningStatus();
       } else {
         setMessage(data.error || "Failed to start mining");
+        playSound('error');
       }
     } catch (error) {
       setMessage("Network error occurred");
@@ -146,9 +150,11 @@ export default function Mining() {
       const data = await res.json();
       if (res.ok) {
         setMessage("Ad watched! +10% mining boost applied 🎯");
+        playSound('reward');
         fetchMiningStatus();
       } else {
         setMessage(data.error || "Failed to watch ad");
+        playSound('error');
       }
     } catch (error) {
       setMessage("Network error occurred");

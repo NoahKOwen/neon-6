@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { useSoundContext } from '../hooks/useSoundContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -16,6 +17,7 @@ function Login() {
   const [error, setError] = useState('');
 
   const { login } = useAuth();
+  const { playSound } = useSoundContext();
   const navigate = useNavigate();
 
   // Clear error when inputs change
@@ -32,6 +34,7 @@ function Login() {
 
     try {
       await login(email, password);
+      playSound('login');
       navigate('/dashboard');
     } catch (err: any) {
       console.error('Login error:', err);
@@ -39,6 +42,7 @@ function Login() {
                           err.message || 
                           'Login failed. Please check your credentials.';
       setError(errorMessage);
+      playSound('error');
     } finally {
       setIsLoading(false);
     }

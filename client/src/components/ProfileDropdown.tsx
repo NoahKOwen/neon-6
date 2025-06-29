@@ -11,11 +11,14 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { User, Settings, LogOut, Shield } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
+import { useSoundContext } from "../hooks/useSoundContext";
 
 export const ProfileDropdown = () => {
   const { userInfo, isLoading, logout } = useAuth();
+  const { playSound } = useSoundContext();
 
   const handleLogout = () => {
+    playSound('logout');
     logout();
   };
 

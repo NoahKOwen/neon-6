@@ -3,6 +3,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from "./contexts/AuthContext";
+import { SoundProvider } from "./hooks/useSoundContext";
 import { RoleGuard } from "./components/RoleGuard";
 
 // Pages
@@ -40,14 +41,16 @@ import LoyaltyBoard from "./pages/LoyaltyBoard";
 import OnboardingDemo from "./pages/OnboardingDemo";
 import Loan from "./pages/Loan";
 import MicroInteractionsDemo from "./pages/MicroInteractionsDemo";
+import SoundEffectsDemo from "./pages/SoundEffectsDemo";
 
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <div className="min-h-screen bg-background text-foreground">
         <BrowserRouter>
-          <AuthProvider>
-            <Routes>
+          <SoundProvider>
+            <AuthProvider>
+              <Routes>
               {/* Public Routes */}
               <Route path="/" element={<Login />} />
               <Route path="/login" element={<Login />} />
@@ -72,6 +75,7 @@ function App() {
               <Route path="/social-share-demo" element={<SocialShareDemo />} />
               <Route path="/onboarding-demo" element={<OnboardingDemo />} />
               <Route path="/micro-interactions-demo" element={<MicroInteractionsDemo />} />
+              <Route path="/sound-effects-demo" element={<SoundEffectsDemo />} />
 
               {/* Admin Routes */}
               <Route
@@ -138,8 +142,9 @@ function App() {
               <Route path="*" element={<NotFound />} />
               <Route path="/enhanced-staking" element={<EnhancedStaking />} />
               <Route path="/admin/staking-plans" element={<AdminStakingPlans />} />
-            </Routes>
-          </AuthProvider>
+              </Routes>
+            </AuthProvider>
+          </SoundProvider>
         </BrowserRouter>
         <Toaster />
       </div>
