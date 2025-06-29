@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { db } from "../db";
-import { users, stakes, stakingTiers, deposits } from "@shared/schema";
+import { users, stakingPlans, stakingPositions, deposits } from "@shared/schema";
 import { count, eq, sum, desc, sql } from "drizzle-orm";
 import { AuthenticatedRequest } from "../middleware/auth";
 

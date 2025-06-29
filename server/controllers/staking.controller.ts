@@ -1,6 +1,6 @@
 // server/controllers/staking.controller.ts
 import { db } from "../db";
-import { stakes, stakingTiers, xnrtWallets } from "../../shared/schema";
+import { stakingPlans, stakingPositions, xnrtWallets } from "../../shared/schema";
 import { eq } from "drizzle-orm";
 import { Request, Response } from "express";
 // Removed dayjs dependency - using native Date methods instead

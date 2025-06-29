@@ -1,7 +1,7 @@
 import { Router, Response } from "express";
 import { authenticateToken, AuthenticatedRequest } from "../middleware/auth";
 import { db } from "../db";
-import { stakingTiers } from "@shared/schema";
+import { stakingPlans } from "@shared/schema";
 import { z } from "zod";
 
 const router = Router();

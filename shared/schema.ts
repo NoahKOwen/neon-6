@@ -13,6 +13,7 @@ import {
   date,
   numeric,
   jsonb,
+  index,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -47,7 +48,13 @@ export const deposits = pgTable("deposits", {
   status: text("status").notNull().default("pending"), // pending, approved, rejected
   createdAt: timestamp("created_at").defaultNow().notNull(),
   approvedAt: timestamp("approved_at"), // when admin approved
-});
+}, (table) => ({
+  // Database indexes for performance
+  userIdx: index("deposits_user_idx").on(table.userId),
+  statusIdx: index("deposits_status_idx").on(table.status),
+  createdAtIdx: index("deposits_created_at_idx").on(table.createdAt),
+  txHashIdx: index("deposits_tx_hash_idx").on(table.txHash),
+}));
 
 // Main wallet table for the Wallet Module
 export const wallets = pgTable("wallets", {
@@ -67,29 +74,24 @@ export const xnrtWallets = pgTable("xnrt_wallets", {
   balance: integer("balance").default(0),
 });
 
-export const stakingTiers = pgTable("staking_tiers", {
-  id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  minAmount: integer("min_amount").notNull(),
-  maxAmount: integer("max_amount").notNull(),
-  durationDays: integer("duration_days").notNull(),
-  roiPercent: decimal("roi_percent", { precision: 10, scale: 6 }).notNull(),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
+// Unified Staking System - Using staking_plans as the single source of truth
 export const stakingPlans = pgTable("staking_plans", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   tier: text("tier").notNull(),
   name: text("name").notNull(),
   durationDays: integer("duration_days").notNull(),
   dailyRate: integer("daily_rate").notNull(), // XNRT per 10K
+  roiPercent: decimal("roi_percent", { precision: 10, scale: 6 }).notNull(), // Total ROI for compatibility
   minXNRT: integer("min_xnrt").notNull(),
   maxXNRT: integer("max_xnrt").notNull(),
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => ({
+  // Database indexes for performance
+  tierIdx: index("staking_plans_tier_idx").on(table.tier),
+  activeIdx: index("staking_plans_active_idx").on(table.isActive),
+}));
 
 export const stakingPositions = pgTable("staking_positions", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
@@ -98,24 +100,19 @@ export const stakingPositions = pgTable("staking_positions", {
   amount: integer("amount").notNull(),
   startDate: timestamp("start_date").defaultNow().notNull(),
   endDate: timestamp("end_date").notNull(),
+  expectedReward: integer("expected_reward").notNull(), // Calculated at creation
+  actualReward: integer("actual_reward").default(0), // Actual earned reward
   status: text("status", { enum: ["active", "completed", "cancelled"] }).default("active"),
+  claimStatus: text("claim_status", { enum: ["pending", "claimed"] }).default("pending"),
   createdAt: timestamp("created_at").defaultNow(),
-});
-
-export const stakes = pgTable("stakes", {
-  id: serial("id").primaryKey(),
-  userId: integer("user_id")
-    .notNull()
-    .references(() => users.id),
-  tierId: integer("tier_id")
-    .notNull()
-    .references(() => stakingTiers.id),
-  amount: integer("amount").notNull(),
-  startDate: timestamp("start_date").defaultNow().notNull(),
-  endDate: timestamp("end_date").notNull(),
-  status: text("status").default("active"), // active, matured, completed
-  claimStatus: text("claim_status").default("pending"), // pending, claimed
-});
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  // Database indexes for performance
+  userIdx: index("staking_positions_user_idx").on(table.userId),
+  statusIdx: index("staking_positions_status_idx").on(table.status),
+  planIdx: index("staking_positions_plan_idx").on(table.planId),
+  endDateIdx: index("staking_positions_end_date_idx").on(table.endDate),
+}));
 
 export const referralRewards = pgTable("referral_rewards", {
   id: serial("id").primaryKey(),
@@ -129,7 +126,14 @@ export const referralRewards = pgTable("referral_rewards", {
   companyCatch: integer("company_catch").default(0),
   totalDepositAmount: integer("total_deposit_amount").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => ({
+  // Database indexes for performance
+  depositIdx: index("referral_rewards_deposit_idx").on(table.depositId),
+  level1Idx: index("referral_rewards_level1_idx").on(table.level1Id),
+  level2Idx: index("referral_rewards_level2_idx").on(table.level2Id),
+  level3Idx: index("referral_rewards_level3_idx").on(table.level3Id),
+  createdAtIdx: index("referral_rewards_created_at_idx").on(table.createdAt),
+}));
 
 export const referralConfig = pgTable("referral_config", {
   id: serial("id").primaryKey(),
@@ -160,7 +164,12 @@ export const withdrawals = pgTable("withdrawals", {
   adminNote: text("admin_note"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+}, (table) => ({
+  // Database indexes for performance
+  userIdx: index("withdrawals_user_idx").on(table.userId),
+  statusIdx: index("withdrawals_status_idx").on(table.status),
+  createdAtIdx: index("withdrawals_created_at_idx").on(table.createdAt),
+}));
 
 export const miningSessions = pgTable("mining_sessions", {
   id: serial("id").primaryKey(),
@@ -421,11 +430,11 @@ export const streakMilestones = pgTable("streak_milestones", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// RELATIONS (unchanged)
+// RELATIONS - Updated for unified staking system
 export const usersRelations = relations(users, ({ one, many }) => ({
   wallet: one(xnrtWallets),
   deposits: many(deposits),
-  stakes: many(stakes),
+  stakingPositions: many(stakingPositions),
   withdrawals: many(withdrawals),
   miningSessions: many(miningSessions),
   kycSubmissions: many(kycSubmissions),
@@ -444,6 +453,7 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   streakActivities: many(streakActivities),
   streakRewards: many(streakRewards),
   xpLogs: many(xpLogs),
+  userNotifications: many(userNotifications),
 }));
 
 export const depositsRelations = relations(deposits, ({ one }) => ({
@@ -813,6 +823,36 @@ export const userTutorialProgress = pgTable("user_tutorial_progress", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }, (table) => ({
   userModuleUnique: unique().on(table.userId, table.moduleKey),
+}));
+
+// Notification System Tables
+export const notifications = pgTable("notifications", {
+  id: serial("id").primaryKey(),
+  type: text("type").notNull(), // notification type enum
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  data: jsonb("data").default({}), // additional data payload
+  priority: text("priority", { enum: ["low", "medium", "high"] }).default("medium"),
+  category: text("category", { enum: ["financial", "reward", "system", "kyc", "loan"] }).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => ({
+  typeIdx: index("notifications_type_idx").on(table.type),
+  categoryIdx: index("notifications_category_idx").on(table.category),
+  createdAtIdx: index("notifications_created_at_idx").on(table.createdAt),
+}));
+
+export const userNotifications = pgTable("user_notifications", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  notificationId: integer("notification_id").notNull().references(() => notifications.id, { onDelete: 'cascade' }),
+  isRead: boolean("is_read").default(false),
+  readAt: timestamp("read_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => ({
+  userIdx: index("user_notifications_user_idx").on(table.userId),
+  notificationIdx: index("user_notifications_notification_idx").on(table.notificationId),
+  readIdx: index("user_notifications_read_idx").on(table.isRead),
+  userReadIdx: index("user_notifications_user_read_idx").on(table.userId, table.isRead),
 }));
 
 // Gamification Tables
