@@ -99,7 +99,10 @@ export default function Mining() {
       if (res.ok) {
         const data = await res.json();
         console.log("Wallet balance data:", data);
-        setWalletBalance(data.data?.balance || 0);
+        // Try multiple possible balance field locations
+        const balance = data.data?.xnrtBalance || data.data?.balance || data.balance || 0;
+        console.log("Setting wallet balance to:", balance);
+        setWalletBalance(balance);
       } else {
         console.error("Failed to fetch wallet balance - status:", res.status);
       }

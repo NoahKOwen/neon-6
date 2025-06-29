@@ -24,6 +24,7 @@ import streaksRoutes from "./routes/streaks.routes";
 import loyaltyRoutes from "./routes/loyalty.routes";
 import onboardingRoutes from "./routes/onboarding.routes";
 import loanRoutes from "./routes/loan.routes";
+import userStatsRoutes from "./routes/userStats.routes";
 // import newStakingRoutes from "./routes/newStaking.routes"; // Temporarily disabled
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -138,6 +139,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   app.use("/api/user", userRoutes);
+  app.use("/api/user", userStatsRoutes);
   app.use("/api/admin", adminUserRoutes);
   app.use("/api/admin", adminStatsRoutes);
   app.use("/api/referrals", referralRoutes);

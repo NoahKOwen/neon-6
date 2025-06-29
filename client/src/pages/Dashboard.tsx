@@ -36,8 +36,15 @@ import OnboardingCard from "../components/OnboardingCard";
 interface UserStats {
   totalBalance: number;
   activeStakes: number;
+  totalStaked: number;
   totalEarnings: number;
   referralCount: number;
+  earningsBreakdown: {
+    referralEarnings: number;
+    taskEarnings: number;
+    miningEarnings: number;
+    achievementEarnings: number;
+  };
 }
 
 function Dashboard() {
@@ -48,20 +55,8 @@ function Dashboard() {
   const { data: stats } = useQuery<UserStats>({
     queryKey: ["userStats"],
     queryFn: async () => {
-      const [walletRes, stakingRes] = await Promise.all([
-        api.get("/wallet-module/wallet"),
-        api.get("/staking"),
-      ]);
-
-      return {
-        totalBalance: walletRes.data.data.xnrtBalance || walletRes.data.data.balance || 0,
-        activeStakes: stakingRes.data?.length || 0,
-        totalEarnings: stakingRes.data?.reduce(
-          (sum: number, stake: any) => sum + (stake.amount || 0),
-          0,
-        ) || 0,
-        referralCount: 0,
-      };
+      const response = await api.get("/user/stats");
+      return response.data.data;
     },
     enabled: !!userInfo,
   });
