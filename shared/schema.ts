@@ -14,6 +14,7 @@ import {
   numeric,
   jsonb,
   index,
+  uuid,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -452,7 +453,7 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   streakActivities: many(streakActivities),
   streakRewards: many(streakRewards),
   xpLogs: many(xpLogs),
-  userNotifications: many(userNotifications),
+  notifications: many(notifications),
 }));
 
 export const depositsRelations = relations(deposits, ({ one }) => ({
@@ -810,34 +811,26 @@ export const userTutorialProgress = pgTable("user_tutorial_progress", {
   userModuleUnique: unique().on(table.userId, table.moduleKey),
 }));
 
-// Notification System Tables
+// Enhanced Notification System as requested
 export const notifications = pgTable("notifications", {
-  id: serial("id").primaryKey(),
-  type: text("type").notNull(), // notification type enum
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
   title: text("title").notNull(),
   message: text("message").notNull(),
-  data: jsonb("data").default({}), // additional data payload
-  priority: text("priority", { enum: ["low", "medium", "high"] }).default("medium"),
-  category: text("category", { enum: ["financial", "reward", "system", "kyc", "loan"] }).notNull(),
+  type: text("type").notNull(), // 'deposit', 'reward', 'stake', 'kyc', 'loan', 'achievement', 'mining', 'admin'
+  category: text("category").notNull(), // 'info', 'alert', 'success', 'warning', 'error'
+  isRead: boolean("read").default(false),
+  priority: text("priority").default("normal"), // 'normal', 'high', 'urgent'
+  data: jsonb("data"), // Additional metadata as JSON
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 }, (table) => ({
+  userIdIdx: index("notifications_user_id_idx").on(table.userId),
   typeIdx: index("notifications_type_idx").on(table.type),
   categoryIdx: index("notifications_category_idx").on(table.category),
   createdAtIdx: index("notifications_created_at_idx").on(table.createdAt),
-}));
-
-export const userNotifications = pgTable("user_notifications", {
-  id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
-  notificationId: integer("notification_id").notNull().references(() => notifications.id, { onDelete: 'cascade' }),
-  isRead: boolean("is_read").default(false),
-  readAt: timestamp("read_at"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-}, (table) => ({
-  userIdx: index("user_notifications_user_idx").on(table.userId),
-  notificationIdx: index("user_notifications_notification_idx").on(table.notificationId),
-  readIdx: index("user_notifications_read_idx").on(table.isRead),
-  userReadIdx: index("user_notifications_user_read_idx").on(table.userId, table.isRead),
+  isReadIdx: index("notifications_read_idx").on(table.isRead),
+  userReadIdx: index("notifications_user_read_idx").on(table.userId, table.isRead),
 }));
 
 // Gamification Tables
@@ -907,6 +900,13 @@ export const insertUserBadgeSchema = createInsertSchema(userBadges).omit({
   earnedAt: true,
 });
 
+// Notification system insert schemas
+export const insertNotificationSchema = createInsertSchema(notifications).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -946,3 +946,7 @@ export type InsertUserStreak = z.infer<typeof insertUserStreakSchema>;
 export type InsertStreakActivity = z.infer<typeof insertStreakActivitySchema>;
 export type InsertStreakReward = z.infer<typeof insertStreakRewardSchema>;
 export type InsertStreakMilestone = z.infer<typeof insertStreakMilestoneSchema>;
+
+// Notification System Types
+export type Notification = typeof notifications.$inferSelect;
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;

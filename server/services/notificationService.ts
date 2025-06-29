@@ -1,360 +1,334 @@
-import { WebSocket, WebSocketServer } from 'ws';
+import { WebSocketServer } from 'ws';
 import { db } from '../db';
-import { notifications, userNotifications } from '@shared/schema';
-import { AuthenticatedRequest } from '../middleware/auth';
-import { eq, desc, and } from 'drizzle-orm';
+import { notifications, type InsertNotification, type Notification } from '@shared/schema';
+import { eq, desc, count, and } from 'drizzle-orm';
+import { Server } from 'http';
 
-export interface NotificationData {
-  type: 'deposit_approved' | 'deposit_rejected' | 'stake_created' | 'stake_matured' | 'withdrawal_approved' | 'withdrawal_rejected' | 'reward_earned' | 'kyc_approved' | 'kyc_rejected' | 'loan_approved' | 'loan_rejected' | 'mining_complete' | 'referral_earned';
+export interface NotificationParams {
+  userId: number;
   title: string;
   message: string;
-  data?: Record<string, any>;
-  userId: number;
-  priority: 'low' | 'medium' | 'high';
-  category: 'financial' | 'reward' | 'system' | 'kyc' | 'loan';
+  type: 'deposit' | 'reward' | 'stake' | 'kyc' | 'loan' | 'achievement' | 'mining' | 'admin';
+  category: 'info' | 'alert' | 'success' | 'warning' | 'error';
+  priority?: 'normal' | 'high' | 'urgent';
+  data?: any;
 }
 
 class NotificationService {
   private wss: WebSocketServer | null = null;
-  private connectedClients = new Map<number, WebSocket[]>();
+  private connections = new Map<number, Set<any>>(); // userId -> WebSocket connections
 
-  public initializeWebSocket(server: any) {
+  async initializeWebSocket(server: Server): Promise<void> {
     this.wss = new WebSocketServer({ 
       server, 
-      path: '/notifications' 
+      path: '/ws/notifications'
     });
 
-    this.wss.on('connection', (ws: WebSocket, req) => {
-      console.log('[NOTIFICATION] New WebSocket connection');
+    this.wss.on('connection', (ws, req) => {
+      console.log('[NotificationService] WebSocket connection established');
       
-      ws.on('message', (message) => {
-        try {
-          const data = JSON.parse(message.toString());
-          
-          if (data.type === 'auth' && data.userId) {
-            this.addClient(data.userId, ws);
-            ws.send(JSON.stringify({
-              type: 'auth_success',
-              message: 'Authenticated successfully'
-            }));
-          }
-        } catch (error) {
-          console.error('[NOTIFICATION] Error parsing WebSocket message:', error);
-        }
-      });
+      // Extract user ID from token or query params
+      const urlParams = new URL(req.url!, `http://${req.headers.host}`);
+      const userId = urlParams.searchParams.get('userId');
+      
+      if (!userId) {
+        ws.close(1000, 'Missing user ID');
+        return;
+      }
+
+      const userIdNum = parseInt(userId, 10);
+      if (isNaN(userIdNum)) {
+        ws.close(1000, 'Invalid user ID');
+        return;
+      }
+
+      // Add connection to user's connection set
+      if (!this.connections.has(userIdNum)) {
+        this.connections.set(userIdNum, new Set());
+      }
+      this.connections.get(userIdNum)!.add(ws);
+
+      console.log(`[NotificationService] User ${userIdNum} connected. Total connections: ${this.connections.get(userIdNum)?.size}`);
 
       ws.on('close', () => {
-        this.removeClient(ws);
-        console.log('[NOTIFICATION] WebSocket connection closed');
+        // Remove connection from user's set
+        const userConnections = this.connections.get(userIdNum);
+        if (userConnections) {
+          userConnections.delete(ws);
+          if (userConnections.size === 0) {
+            this.connections.delete(userIdNum);
+          }
+        }
+        console.log(`[NotificationService] User ${userIdNum} disconnected`);
       });
 
       ws.on('error', (error) => {
-        console.error('[NOTIFICATION] WebSocket error:', error);
-        this.removeClient(ws);
+        console.error(`[NotificationService] WebSocket error for user ${userIdNum}:`, error);
       });
     });
 
-    console.log('[NOTIFICATION] WebSocket server initialized on /notifications');
+    console.log('[NotificationService] WebSocket server initialized on /ws/notifications');
   }
 
-  private addClient(userId: number, ws: WebSocket) {
-    if (!this.connectedClients.has(userId)) {
-      this.connectedClients.set(userId, []);
+  private broadcastToUser(userId: number, notification: Notification): void {
+    const userConnections = this.connections.get(userId);
+    if (!userConnections || userConnections.size === 0) {
+      console.log(`[NotificationService] No active connections for user ${userId}`);
+      return;
     }
-    this.connectedClients.get(userId)!.push(ws);
-    console.log(`[NOTIFICATION] User ${userId} connected`);
-  }
 
-  private removeClient(ws: WebSocket) {
-    for (const [userId, clients] of this.connectedClients.entries()) {
-      const index = clients.indexOf(ws);
-      if (index !== -1) {
-        clients.splice(index, 1);
-        if (clients.length === 0) {
-          this.connectedClients.delete(userId);
-        }
-        console.log(`[NOTIFICATION] User ${userId} disconnected`);
-        break;
+    const message = JSON.stringify({
+      type: 'notification',
+      payload: notification
+    });
+
+    // Broadcast to all user connections
+    for (const [userIdKey, connections] of this.connections.entries()) {
+      if (userIdKey === userId) {
+        connections.forEach(ws => {
+          if (ws.readyState === 1) { // WebSocket.OPEN
+            try {
+              ws.send(message);
+              console.log(`[NotificationService] Sent notification to user ${userId}`);
+            } catch (error) {
+              console.error(`[NotificationService] Failed to send to user ${userId}:`, error);
+            }
+          }
+        });
       }
     }
   }
 
-  public async createNotification(notificationData: NotificationData) {
+  async createNotification(params: NotificationParams): Promise<Notification> {
     try {
-      // Save notification to database
+      const notificationData: InsertNotification = {
+        userId: params.userId,
+        title: params.title,
+        message: params.message,
+        type: params.type,
+        category: params.category,
+        priority: params.priority || 'normal',
+        data: params.data || null,
+        isRead: false
+      };
+
       const [notification] = await db
         .insert(notifications)
-        .values({
-          type: notificationData.type,
-          title: notificationData.title,
-          message: notificationData.message,
-          data: notificationData.data || {},
-          priority: notificationData.priority,
-          category: notificationData.category,
-        })
+        .values(notificationData)
         .returning();
 
-      // Create user notification
-      await db.insert(userNotifications).values({
-        userId: notificationData.userId,
-        notificationId: notification.id,
-        isRead: false,
-      });
+      console.log(`[NotificationService] Created notification for user ${params.userId}: ${params.title}`);
 
-      // Send real-time notification via WebSocket
-      this.sendToUser(notificationData.userId, {
-        id: notification.id,
-        ...notificationData,
-        timestamp: notification.createdAt,
-      });
+      // Broadcast to connected clients
+      this.broadcastToUser(params.userId, notification);
 
-      console.log(`[NOTIFICATION] Created notification for user ${notificationData.userId}: ${notificationData.title}`);
       return notification;
     } catch (error) {
-      console.error('[NOTIFICATION] Error creating notification:', error);
+      console.error('[NotificationService] Error creating notification:', error);
       throw error;
     }
   }
 
-  private sendToUser(userId: number, data: any) {
-    const clients = this.connectedClients.get(userId);
-    if (clients && clients.length > 0) {
-      const message = JSON.stringify({
-        type: 'notification',
-        ...data,
-      });
-
-      clients.forEach((client) => {
-        if (client.readyState === WebSocket.OPEN) {
-          client.send(message);
-        }
-      });
+  async getUserNotifications(userId: number, limit = 50, offset = 0): Promise<Notification[]> {
+    try {
+      return await db
+        .select()
+        .from(notifications)
+        .where(eq(notifications.userId, userId))
+        .orderBy(desc(notifications.createdAt))
+        .limit(limit)
+        .offset(offset);
+    } catch (error) {
+      console.error('[NotificationService] Error fetching user notifications:', error);
+      throw error;
     }
   }
 
-  // Predefined notification templates
-  public async notifyDepositApproved(userId: number, amount: number, xnrtIssued: number) {
+  async getUnreadCount(userId: number): Promise<number> {
+    try {
+      const [result] = await db
+        .select({ count: count() })
+        .from(notifications)
+        .where(and(
+          eq(notifications.userId, userId),
+          eq(notifications.isRead, false)
+        ));
+
+      return result?.count || 0;
+    } catch (error) {
+      console.error('[NotificationService] Error getting unread count:', error);
+      throw error;
+    }
+  }
+
+  async markAsRead(notificationId: string, userId: number): Promise<boolean> {
+    try {
+      const [updated] = await db
+        .update(notifications)
+        .set({ 
+          isRead: true,
+          updatedAt: new Date()
+        })
+        .where(and(
+          eq(notifications.id, notificationId),
+          eq(notifications.userId, userId)
+        ))
+        .returning();
+
+      return !!updated;
+    } catch (error) {
+      console.error('[NotificationService] Error marking notification as read:', error);
+      throw error;
+    }
+  }
+
+  async markAllAsRead(userId: number): Promise<number> {
+    try {
+      const result = await db
+        .update(notifications)
+        .set({ 
+          isRead: true,
+          updatedAt: new Date()
+        })
+        .where(and(
+          eq(notifications.userId, userId),
+          eq(notifications.isRead, false)
+        ));
+
+      return result.rowCount || 0;
+    } catch (error) {
+      console.error('[NotificationService] Error marking all notifications as read:', error);
+      throw error;
+    }
+  }
+
+  // Convenience methods for common notification types
+  async notifyStakeCreated(userId: number, stakePlan: string, amount: number): Promise<Notification> {
     return this.createNotification({
-      type: 'deposit_approved',
+      userId,
+      title: 'Stake Created Successfully',
+      message: `Your ${stakePlan} stake of ${amount.toLocaleString()} XNRT has been created.`,
+      type: 'stake',
+      category: 'success',
+      priority: 'normal',
+      data: { stakePlan, amount }
+    });
+  }
+
+  async notifyStakeMatured(userId: number, stakePlan: string, reward: number): Promise<Notification> {
+    return this.createNotification({
+      userId,
+      title: 'Stake Matured!',
+      message: `Your ${stakePlan} stake has matured. You earned ${reward.toLocaleString()} XNRT!`,
+      type: 'stake',
+      category: 'success',
+      priority: 'high',
+      data: { stakePlan, reward }
+    });
+  }
+
+  async notifyDepositApproved(userId: number, amount: number, xnrtReceived: number): Promise<Notification> {
+    return this.createNotification({
+      userId,
       title: 'Deposit Approved',
-      message: `Your deposit of $${amount} has been approved. ${xnrtIssued.toLocaleString()} XNRT has been credited to your wallet.`,
-      data: { amount, xnrtIssued },
-      userId,
+      message: `Your deposit of $${amount} USDT has been approved. ${xnrtReceived.toLocaleString()} XNRT added to your wallet.`,
+      type: 'deposit',
+      category: 'success',
       priority: 'high',
-      category: 'financial',
+      data: { amount, xnrtReceived }
     });
   }
 
-  public async notifyDepositRejected(userId: number, amount: number, reason?: string) {
+  async notifyRewardEarned(userId: number, rewardType: string, amount: number): Promise<Notification> {
     return this.createNotification({
-      type: 'deposit_rejected',
-      title: 'Deposit Rejected',
-      message: `Your deposit of $${amount} has been rejected.${reason ? ` Reason: ${reason}` : ''}`,
-      data: { amount, reason },
       userId,
+      title: 'Reward Earned!',
+      message: `You earned ${amount.toLocaleString()} XNRT from ${rewardType}.`,
+      type: 'reward',
+      category: 'success',
+      priority: 'normal',
+      data: { rewardType, amount }
+    });
+  }
+
+  async notifyKYCUpdate(userId: number, status: 'approved' | 'rejected', reason?: string): Promise<Notification> {
+    return this.createNotification({
+      userId,
+      title: `KYC ${status === 'approved' ? 'Approved' : 'Rejected'}`,
+      message: status === 'approved' 
+        ? 'Your KYC verification has been approved. You now have full platform access.'
+        : `Your KYC verification was rejected. ${reason || 'Please resubmit with correct documents.'}`,
+      type: 'kyc',
+      category: status === 'approved' ? 'success' : 'warning',
       priority: 'high',
-      category: 'financial',
+      data: { status, reason }
     });
   }
 
-  public async notifyStakeCreated(userId: number, amount: number, planName: string, expectedReward: number) {
+  async notifyLoanUpdate(userId: number, status: 'approved' | 'rejected', amount?: number): Promise<Notification> {
     return this.createNotification({
-      type: 'stake_created',
-      title: 'Stake Created',
-      message: `You've successfully staked ${amount.toLocaleString()} XNRT in ${planName}. Expected reward: ${expectedReward.toLocaleString()} XNRT.`,
-      data: { amount, planName, expectedReward },
       userId,
-      priority: 'medium',
-      category: 'financial',
-    });
-  }
-
-  public async notifyStakeMatured(userId: number, amount: number, reward: number, planName: string) {
-    return this.createNotification({
-      type: 'stake_matured',
-      title: 'Stake Matured',
-      message: `Your ${planName} stake has matured! ${reward.toLocaleString()} XNRT has been credited to your wallet.`,
-      data: { amount, reward, planName },
-      userId,
+      title: `Loan ${status === 'approved' ? 'Approved' : 'Rejected'}`,
+      message: status === 'approved'
+        ? `Your loan request for ${amount?.toLocaleString()} XNRT has been approved.`
+        : 'Your loan request has been rejected. Please check eligibility requirements.',
+      type: 'loan',
+      category: status === 'approved' ? 'success' : 'warning',
       priority: 'high',
-      category: 'reward',
+      data: { status, amount }
     });
   }
 
-  public async notifyWithdrawalApproved(userId: number, amount: number) {
+  async notifyAchievementUnlocked(userId: number, achievementName: string, reward: number): Promise<Notification> {
     return this.createNotification({
-      type: 'withdrawal_approved',
-      title: 'Withdrawal Approved',
-      message: `Your withdrawal request for ${amount.toLocaleString()} XNRT has been approved and processed.`,
-      data: { amount },
       userId,
-      priority: 'high',
-      category: 'financial',
+      title: 'Achievement Unlocked!',
+      message: `Congratulations! You unlocked "${achievementName}" and earned ${reward.toLocaleString()} XNRT.`,
+      type: 'achievement',
+      category: 'success',
+      priority: 'normal',
+      data: { achievementName, reward }
     });
   }
 
-  public async notifyWithdrawalRejected(userId: number, amount: number, reason?: string) {
+  async notifyMiningComplete(userId: number, earnedAmount: number, bonusAmount?: number): Promise<Notification> {
+    const totalEarned = earnedAmount + (bonusAmount || 0);
     return this.createNotification({
-      type: 'withdrawal_rejected',
-      title: 'Withdrawal Rejected',
-      message: `Your withdrawal request for ${amount.toLocaleString()} XNRT has been rejected.${reason ? ` Reason: ${reason}` : ''}`,
-      data: { amount, reason },
       userId,
-      priority: 'high',
-      category: 'financial',
-    });
-  }
-
-  public async notifyRewardEarned(userId: number, amount: number, source: string) {
-    return this.createNotification({
-      type: 'reward_earned',
-      title: 'Reward Earned',
-      message: `You've earned ${amount.toLocaleString()} XNRT from ${source}!`,
-      data: { amount, source },
-      userId,
-      priority: 'medium',
-      category: 'reward',
-    });
-  }
-
-  public async notifyKYCApproved(userId: number) {
-    return this.createNotification({
-      type: 'kyc_approved',
-      title: 'KYC Approved',
-      message: 'Your KYC verification has been approved. You now have access to all platform features.',
-      userId,
-      priority: 'high',
-      category: 'kyc',
-    });
-  }
-
-  public async notifyKYCRejected(userId: number, reason?: string) {
-    return this.createNotification({
-      type: 'kyc_rejected',
-      title: 'KYC Rejected',
-      message: `Your KYC verification has been rejected.${reason ? ` Reason: ${reason}` : ' Please resubmit with correct documents.'}`,
-      data: { reason },
-      userId,
-      priority: 'high',
-      category: 'kyc',
-    });
-  }
-
-  public async notifyLoanApproved(userId: number, amount: number) {
-    return this.createNotification({
-      type: 'loan_approved',
-      title: 'Loan Approved',
-      message: `Your loan request for ${amount.toLocaleString()} XNRT has been approved and credited to your wallet.`,
-      data: { amount },
-      userId,
-      priority: 'high',
-      category: 'loan',
-    });
-  }
-
-  public async notifyLoanRejected(userId: number, amount: number, reason?: string) {
-    return this.createNotification({
-      type: 'loan_rejected',
-      title: 'Loan Rejected',
-      message: `Your loan request for ${amount.toLocaleString()} XNRT has been rejected.${reason ? ` Reason: ${reason}` : ''}`,
-      data: { amount, reason },
-      userId,
-      priority: 'medium',
-      category: 'loan',
-    });
-  }
-
-  public async notifyMiningComplete(userId: number, reward: number, sessionDuration: number) {
-    return this.createNotification({
-      type: 'mining_complete',
       title: 'Mining Session Complete',
-      message: `Your ${sessionDuration}-hour mining session is complete! Claim your ${reward.toLocaleString()} XNRT reward.`,
-      data: { reward, sessionDuration },
-      userId,
-      priority: 'medium',
-      category: 'reward',
+      message: `Mining session completed! You earned ${totalEarned.toLocaleString()} XNRT${bonusAmount ? ` (${bonusAmount} bonus)` : ''}.`,
+      type: 'mining',
+      category: 'success',
+      priority: 'normal',
+      data: { earnedAmount, bonusAmount, totalEarned }
     });
   }
 
-  public async notifyReferralEarned(userId: number, amount: number, level: number, referredUser: string) {
+  async notifyAdminAlert(userId: number, title: string, message: string): Promise<Notification> {
     return this.createNotification({
-      type: 'referral_earned',
-      title: 'Referral Reward',
-      message: `You've earned ${amount.toLocaleString()} XNRT from a Level ${level} referral (${referredUser}).`,
-      data: { amount, level, referredUser },
       userId,
-      priority: 'medium',
-      category: 'reward',
+      title,
+      message,
+      type: 'admin',
+      category: 'alert',
+      priority: 'urgent',
+      data: { isAdminNotification: true }
     });
   }
 
-  // Get user notifications with pagination
-  public async getUserNotifications(userId: number, page = 1, limit = 20) {
-    const offset = (page - 1) * limit;
-
-    const userNotifs = await db
-      .select({
-        id: notifications.id,
-        type: notifications.type,
-        title: notifications.title,
-        message: notifications.message,
-        data: notifications.data,
-        priority: notifications.priority,
-        category: notifications.category,
-        createdAt: notifications.createdAt,
-        isRead: userNotifications.isRead,
-        readAt: userNotifications.readAt,
-      })
-      .from(userNotifications)
-      .innerJoin(notifications, eq(userNotifications.notificationId, notifications.id))
-      .where(eq(userNotifications.userId, userId))
-      .orderBy(desc(notifications.createdAt))
-      .limit(limit)
-      .offset(offset);
-
-    return userNotifs;
-  }
-
-  // Mark notification as read
-  public async markAsRead(userId: number, notificationId: number) {
-    await db
-      .update(userNotifications)
-      .set({ 
-        isRead: true, 
-        readAt: new Date() 
-      })
-      .where(
-        and(
-          eq(userNotifications.userId, userId),
-          eq(userNotifications.notificationId, notificationId)
-        )
-      );
-  }
-
-  // Mark all notifications as read
-  public async markAllAsRead(userId: number) {
-    await db
-      .update(userNotifications)
-      .set({ 
-        isRead: true, 
-        readAt: new Date() 
-      })
-      .where(eq(userNotifications.userId, userId));
-  }
-
-  // Get unread count
-  public async getUnreadCount(userId: number): Promise<number> {
-    const result = await db
-      .select({ count: db.$count() })
-      .from(userNotifications)
-      .where(
-        and(
-          eq(userNotifications.userId, userId),
-          eq(userNotifications.isRead, false)
-        )
-      );
-
-    return result[0]?.count || 0;
+  // Get connection stats
+  getConnectionStats() {
+    const totalConnections = Array.from(this.connections.values())
+      .reduce((sum, connections) => sum + connections.size, 0);
+    
+    return {
+      connectedUsers: this.connections.size,
+      totalConnections,
+      connections: Array.from(this.connections.entries()).map(([userId, connections]) => ({
+        userId,
+        connectionCount: connections.size
+      }))
+    };
   }
 }
 

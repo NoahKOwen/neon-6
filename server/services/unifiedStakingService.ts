@@ -83,13 +83,18 @@ export class UnifiedStakingService {
       return position;
     });
 
-    // Send notification (temporarily disabled for testing)
-    // await notificationService.notifyStakeCreated(
-    //   userId,
-    //   amount,
-    //   stakingPlan.name,
-    //   expectedReward
-    // );
+    // Send notification about stake creation
+    try {
+      const { notificationService } = await import('./notificationService');
+      await notificationService.notifyStakeCreated(
+        userId,
+        stakingPlan.name,
+        amount
+      );
+    } catch (notificationError) {
+      console.error('[UnifiedStakingService] Failed to send stake creation notification:', notificationError);
+      // Don't fail the stake creation if notification fails
+    }
 
     return result;
   }
@@ -154,13 +159,18 @@ export class UnifiedStakingService {
           .where(eq(stakingPositions.id, stake.position.id));
       });
 
-      // Send notification
-      await notificationService.notifyStakeMatured(
-        stake.position.userId,
-        stake.position.amount,
-        stake.position.expectedReward,
-        stake.plan.name
-      );
+      // Send notification about stake maturity
+      try {
+        const { notificationService } = await import('./notificationService');
+        await notificationService.notifyStakeMatured(
+          stake.position.userId,
+          stake.plan.name,
+          stake.position.expectedReward
+        );
+      } catch (notificationError) {
+        console.error('[UnifiedStakingService] Failed to send stake maturity notification:', notificationError);
+        // Don't fail the processing if notification fails
+      }
     }
 
     return maturedStakes.length;
