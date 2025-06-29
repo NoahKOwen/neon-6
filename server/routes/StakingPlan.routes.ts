@@ -2,7 +2,7 @@ import { Router } from "express";
 import { authenticateToken } from "../middleware/auth";
 import { requirePermission } from "../middleware/rbac";
 import { financialLimiter } from "../middleware/rateLimiter";
-import * as stakingPlanController from "../controllers/stakingPlan.controller";
+import * as stakingPlanController from "../controllers/StakingPlan.controller";
 
 const router = Router();
 

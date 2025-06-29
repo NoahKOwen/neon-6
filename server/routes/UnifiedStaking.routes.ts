@@ -8,7 +8,7 @@ import {
   getUserStakingPositions,
   getStakingStats,
   processMaturedStakes
-} from '../controllers/unifiedStaking.controller';
+} from '../controllers/UnifiedStaking.controller';
 
 const router = Router();
 

@@ -19,7 +19,7 @@ import depositRoutesNew from "./routes/deposit.routes"; // Corrected import
 import achievementsRoutes from "./routes/achievements.routes";
 import stakingRoutes from "./routes/staking.routes";
 import stakingTiersRoutes from "./routes/staking-tiers";
-import unifiedStakingRoutes from "./routes/unifiedStaking.routes";
+import unifiedStakingRoutes from "./routes/UnifiedStaking.routes";
 import notificationRoutes from "./routes/notifications.routes";
 import tasksRoutes from "./routes/tasks.routes";
 import streaksRoutes from "./routes/streaks.routes";

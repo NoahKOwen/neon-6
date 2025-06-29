@@ -79,9 +79,17 @@ export default function StakingDashboard() {
       const achievementsResponse = await API.get('/achievements/my-progress');
       const achievements = achievementsResponse.data || [];
 
-      // Fetch actual staking data
-      const stakingResponse = await API.get('/staking');
-      const stakes = stakingResponse.data || [];
+      // Fetch actual staking data using unified API
+      const stakingResponse = await API.get('/unified/staking');
+      let stakes = [];
+      
+      if (stakingResponse.data?.success && stakingResponse.data?.data?.stakes) {
+        stakes = stakingResponse.data.data.stakes;
+      } else if (stakingResponse.data?.success && stakingResponse.data?.data) {
+        stakes = stakingResponse.data.data;
+      } else if (Array.isArray(stakingResponse.data)) {
+        stakes = stakingResponse.data;
+      }
 
       // Calculate achievement stats
       const totalAchievements = achievements.length;
