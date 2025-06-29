@@ -22,6 +22,7 @@ import {
 
   Eye,
   EyeOff,
+  Sparkles,
   Zap,
   Shield,
   ArrowRight,
