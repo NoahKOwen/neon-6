@@ -27,7 +27,7 @@ export default function Loan() {
 
   const { data: eligibilityData, isLoading: eligibilityLoading } = useQuery({
     queryKey: ['/api/loan/eligibility'],
-    queryFn: () => apiRequest('/api/loan/eligibility'),
+    queryFn: () => apiRequest('GET', '/api/loan/eligibility'),
   }) as { data: LoanEligibilityData | undefined, isLoading: boolean };
 
   const requirements = [

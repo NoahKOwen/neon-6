@@ -55,7 +55,7 @@ export const getLoanEligibility = async (req: AuthenticatedRequest, res: Respons
         eq(loanRequests.status, 'pending')
       ));
 
-    return res.json({
+    res.json({
       success: true,
       data: {
         currentXP,
@@ -72,7 +72,7 @@ export const getLoanEligibility = async (req: AuthenticatedRequest, res: Respons
     });
   } catch (error) {
     console.error('Error checking loan eligibility:', error);
-    return res.status(500).json({
+    res.status(500).json({
       success: false,
       error: 'Failed to check loan eligibility'
     });
@@ -102,10 +102,11 @@ export const requestLoan = async (req: AuthenticatedRequest, res: Response) => {
 
     // Validation checks
     if (requestedAmount > eligibleAmount) {
-      return res.status(400).json({
+      res.status(400).json({
         success: false,
         error: `Requested amount exceeds eligible amount. You can borrow up to ${eligibleAmount} XNRT with your current XP.`
       });
+      return;
     }
 
     // Check for existing active loan
@@ -118,10 +119,11 @@ export const requestLoan = async (req: AuthenticatedRequest, res: Response) => {
       ));
 
     if (existingLoan) {
-      return res.status(400).json({
+      res.status(400).json({
         success: false,
         error: 'You already have an active loan. Please repay it before requesting a new one.'
       });
+      return;
     }
 
     // Check for pending request
@@ -134,10 +136,11 @@ export const requestLoan = async (req: AuthenticatedRequest, res: Response) => {
       ));
 
     if (pendingRequest) {
-      return res.status(400).json({
+      res.status(400).json({
         success: false,
         error: 'You already have a pending loan request. Please wait for admin review.'
       });
+      return;
     }
 
     // Create loan request
@@ -150,14 +153,14 @@ export const requestLoan = async (req: AuthenticatedRequest, res: Response) => {
       })
       .returning();
 
-    return res.json({
+    res.json({
       success: true,
       data: loanRequest,
       message: 'Loan request submitted successfully. Waiting for admin approval.'
     });
   } catch (error) {
     console.error('Error requesting loan:', error);
-    return res.status(500).json({
+    res.status(500).json({
       success: false,
       error: 'Failed to submit loan request'
     });
@@ -190,7 +193,7 @@ export const getMyLoans = async (req: AuthenticatedRequest, res: Response) => {
       .where(eq(loans.userId, userId))
       .orderBy(desc(loans.createdAt));
 
-    return res.json({
+    res.json({
       success: true,
       data: {
         requests: loanRequestsList,
@@ -234,7 +237,7 @@ export const repayLoan = async (req: AuthenticatedRequest, res: Response) => {
       .from(xnrtWallets)
       .where(eq(xnrtWallets.userId, userId));
 
-    if (!wallet || wallet.balance < loan.totalOwed) {
+    if (!wallet || (wallet.balance || 0) < loan.totalOwed) {
       return res.status(400).json({
         success: false,
         error: `Insufficient balance. You need ${loan.totalOwed} XNRT to repay this loan.`
@@ -256,7 +259,7 @@ export const repayLoan = async (req: AuthenticatedRequest, res: Response) => {
       await tx
         .update(xnrtWallets)
         .set({
-          balance: wallet.balance - loan.totalOwed
+          balance: (wallet.balance || 0) - loan.totalOwed
         })
         .where(eq(xnrtWallets.userId, userId));
     });
@@ -266,7 +269,7 @@ export const repayLoan = async (req: AuthenticatedRequest, res: Response) => {
       message: 'Loan repaid successfully',
       data: {
         repaidAmount: loan.totalOwed,
-        remainingBalance: wallet.balance - loan.totalOwed
+        remainingBalance: (wallet.balance || 0) - loan.totalOwed
       }
     });
   } catch (error) {
@@ -283,6 +286,11 @@ export const getAllLoanRequests = async (req: Request, res: Response) => {
   try {
     const { status, limit = 50, offset = 0 } = req.query;
 
+    const whereConditions = [];
+    if (status && status !== 'all') {
+      whereConditions.push(eq(loanRequests.status, status as string));
+    }
+
     let query = db
       .select({
         id: loanRequests.id,
@@ -296,16 +304,16 @@ export const getAllLoanRequests = async (req: Request, res: Response) => {
         reviewedAt: loanRequests.reviewedAt
       })
       .from(loanRequests)
-      .leftJoin(users, eq(loanRequests.userId, users.id))
+      .leftJoin(users, eq(loanRequests.userId, users.id));
+
+    if (whereConditions.length > 0) {
+      query = query.where(whereConditions[0]);
+    }
+
+    const requests = await query
       .orderBy(desc(loanRequests.createdAt))
       .limit(parseInt(limit as string))
       .offset(parseInt(offset as string));
-
-    if (status && status !== 'all') {
-      query = query.where(eq(loanRequests.status, status as string));
-    }
-
-    const requests = await query;
 
     return res.json({
       success: true,
@@ -375,7 +383,7 @@ export const reviewLoanRequest = async (req: AuthenticatedRequest, res: Response
             userId: loanRequest.userId,
             loanRequestId: loanRequest.id,
             amount: loanRequest.requestedAmount,
-            interestRate: 5.00,
+            interestRate: "5.00",
             durationDays: 30,
             status: 'active',
             approvedAt: new Date(),
@@ -394,7 +402,7 @@ export const reviewLoanRequest = async (req: AuthenticatedRequest, res: Response
           await tx
             .update(xnrtWallets)
             .set({
-              balance: wallet.balance + loanRequest.requestedAmount
+              balance: (wallet.balance || 0) + loanRequest.requestedAmount
             })
             .where(eq(xnrtWallets.userId, loanRequest.userId));
         } else {
@@ -444,6 +452,11 @@ export const getAllLoans = async (req: Request, res: Response) => {
   try {
     const { status, limit = 50, offset = 0 } = req.query;
 
+    const whereConditions = [];
+    if (status && status !== 'all') {
+      whereConditions.push(eq(loans.status, status as string));
+    }
+
     let query = db
       .select({
         id: loans.id,
@@ -460,16 +473,16 @@ export const getAllLoans = async (req: Request, res: Response) => {
         totalOwed: loans.totalOwed
       })
       .from(loans)
-      .leftJoin(users, eq(loans.userId, users.id))
+      .leftJoin(users, eq(loans.userId, users.id));
+
+    if (whereConditions.length > 0) {
+      query = query.where(whereConditions[0]);
+    }
+
+    const loansList = await query
       .orderBy(desc(loans.createdAt))
       .limit(parseInt(limit as string))
       .offset(parseInt(offset as string));
-
-    if (status && status !== 'all') {
-      query = query.where(eq(loans.status, status as string));
-    }
-
-    const loansList = await query;
 
     return res.json({
       success: true,
@@ -477,7 +490,7 @@ export const getAllLoans = async (req: Request, res: Response) => {
     });
   } catch (error) {
     console.error('Error fetching loans:', error);
-    return res.status(500).json({
+    res.status(500).json({
       success: false,
       error: 'Failed to fetch loans'
     });
