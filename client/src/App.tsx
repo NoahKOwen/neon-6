@@ -3,8 +3,10 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from "./contexts/AuthContext";
+import { NotificationProvider } from "./contexts/NotificationContext";
 import { SoundProvider } from "./hooks/useSoundContext";
 import { RoleGuard } from "./components/RoleGuard";
+import { Layout } from "./components/Layout";
 
 // Pages
 import Login from "./pages/Login";
@@ -50,99 +52,124 @@ function App() {
         <BrowserRouter>
           <SoundProvider>
             <AuthProvider>
-              <Routes>
+              <NotificationProvider>
+                <Routes>
               {/* Public Routes */}
               <Route path="/" element={<Login />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
 
               {/* Authenticated User Routes */}
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/mining" element={<Mining />} />
-              <Route path="/tasks" element={<TaskList />} />
-              <Route path="/stake" element={<Stake />} />
-              <Route path="/staking-dashboard" element={<StakingDashboard />} />
-              <Route path="/enhanced-stake" element={<EnhancedStaking />} />
-              <Route path="/staking-app" element={<StakingApp />} />
-              <Route path="/wallet" element={<Wallet />} />
-              <Route path="/deposit" element={<Deposit />} />
-              <Route path="/rewards" element={<Rewards />} />
-              <Route path="/referrals" element={<Referrals />} />
-              <Route path="/streaks" element={<StreaksBoard />} />
-              <Route path="/loyalty" element={<LoyaltyBoard />} />
-              <Route path="/loan" element={<Loan />} />
-              <Route path="/confetti-demo" element={<ConfettiDemo />} />
-              <Route path="/social-share-demo" element={<SocialShareDemo />} />
-              <Route path="/onboarding-demo" element={<OnboardingDemo />} />
-              <Route path="/micro-interactions-demo" element={<MicroInteractionsDemo />} />
-              <Route path="/sound-effects-demo" element={<SoundEffectsDemo />} />
+              <Route path="/dashboard" element={<Layout><Dashboard /></Layout>} />
+              <Route path="/mining" element={<Layout><Mining /></Layout>} />
+              <Route path="/tasks" element={<Layout><TaskList /></Layout>} />
+              <Route path="/stake" element={<Layout><Stake /></Layout>} />
+              <Route path="/staking-dashboard" element={<Layout><StakingDashboard /></Layout>} />
+              <Route path="/enhanced-stake" element={<Layout><EnhancedStaking /></Layout>} />
+              <Route path="/staking-app" element={<Layout><StakingApp /></Layout>} />
+              <Route path="/wallet" element={<Layout><Wallet /></Layout>} />
+              <Route path="/deposit" element={<Layout><Deposit /></Layout>} />
+              <Route path="/rewards" element={<Layout><Rewards /></Layout>} />
+              <Route path="/referrals" element={<Layout><Referrals /></Layout>} />
+              <Route path="/streaks" element={<Layout><StreaksBoard /></Layout>} />
+              <Route path="/loyalty" element={<Layout><LoyaltyBoard /></Layout>} />
+              <Route path="/loan" element={<Layout><Loan /></Layout>} />
+              <Route path="/confetti-demo" element={<Layout><ConfettiDemo /></Layout>} />
+              <Route path="/social-share-demo" element={<Layout><SocialShareDemo /></Layout>} />
+              <Route path="/onboarding-demo" element={<Layout><OnboardingDemo /></Layout>} />
+              <Route path="/micro-interactions-demo" element={<Layout><MicroInteractionsDemo /></Layout>} />
+              <Route path="/sound-effects-demo" element={<Layout><SoundEffectsDemo /></Layout>} />
 
               {/* Admin Routes */}
               <Route
                 path="/admin"
                 element={
-                  <RoleGuard requiredRoles={["admin", "moderator"]}>
-                    <AdminDashboard />
-                  </RoleGuard>
+                  <Layout>
+                    <RoleGuard requiredRoles={["admin", "moderator"]}>
+                      <AdminDashboard />
+                    </RoleGuard>
+                  </Layout>
                 }
               />
               <Route path="/admin/panel" element={
-                <RoleGuard requiredPermission="MANAGE_STAKING_TIERS">
-                  <AdminPanel />
-                </RoleGuard>
+                <Layout>
+                  <RoleGuard requiredPermission="MANAGE_STAKING_TIERS">
+                    <AdminPanel />
+                  </RoleGuard>
+                </Layout>
               } />
               <Route path="/admin/roles" element={
-                <RoleGuard requiredPermission="MANAGE_USER_ROLES">
-                  <RoleManagement />
-                </RoleGuard>
+                <Layout>
+                  <RoleGuard requiredPermission="MANAGE_USER_ROLES">
+                    <RoleManagement />
+                  </RoleGuard>
+                </Layout>
               } />
               <Route path="/admin/analytics" element={
-                <RoleGuard requiredPermission="VIEW_ANALYTICS">
-                  <Analytics />
-                </RoleGuard>
+                <Layout>
+                  <RoleGuard requiredPermission="VIEW_ANALYTICS">
+                    <Analytics />
+                  </RoleGuard>
+                </Layout>
               } />
               <Route path="/admin/tiers" element={
-                <RoleGuard requiredPermission="MANAGE_STAKING_TIERS">
-                  <AdminTiers />
-                </RoleGuard>
+                <Layout>
+                  <RoleGuard requiredPermission="MANAGE_STAKING_TIERS">
+                    <AdminTiers />
+                  </RoleGuard>
+                </Layout>
               } />
               <Route path="/admin/users" element={
-                <RoleGuard requiredPermission="MANAGE_USER_ROLES">
-                  <AdminUsers />
-                </RoleGuard>
+                <Layout>
+                  <RoleGuard requiredPermission="MANAGE_USER_ROLES">
+                    <AdminUsers />
+                  </RoleGuard>
+                </Layout>
               } />
               <Route path="/admin/deposits" element={
-                <RoleGuard requiredPermission="MANAGE_DEPOSITS">
-                  <AdminDeposits />
-                </RoleGuard>
+                <Layout>
+                  <RoleGuard requiredPermission="MANAGE_DEPOSITS">
+                    <AdminDeposits />
+                  </RoleGuard>
+                </Layout>
               } />
               <Route path="/admin/referrals" element={
-                <RoleGuard requiredPermission="MANAGE_REFERRALS">
-                  <AdminReferrals />
-                </RoleGuard>
+                <Layout>
+                  <RoleGuard requiredPermission="MANAGE_REFERRALS">
+                    <AdminReferrals />
+                  </RoleGuard>
+                </Layout>
               } />
               <Route path="/admin/mining" element={
-                <RoleGuard requiredPermission="MANAGE_MINING">
-                  <AdminMining />
-                </RoleGuard>
+                <Layout>
+                  <RoleGuard requiredPermission="MANAGE_MINING">
+                    <AdminMining />
+                  </RoleGuard>
+                </Layout>
               } />
               <Route path="/admin/withdrawals" element={
-                <RoleGuard requiredPermission="MANAGE_WITHDRAWALS">
-                  <AdminWithdrawals />
-                </RoleGuard>
+                <Layout>
+                  <RoleGuard requiredPermission="MANAGE_WITHDRAWALS">
+                    <AdminWithdrawals />
+                  </RoleGuard>
+                </Layout>
               } />
               <Route path="/admin/tasks" element={
-                <RoleGuard requiredRoles={["admin", "moderator"]}>
-                  <AdminTaskPanel />
-                </RoleGuard>
+                <Layout>
+                  <RoleGuard requiredRoles={["admin", "moderator"]}>
+                    <AdminTaskPanel />
+                  </RoleGuard>
+                </Layout>
               } />
-              <Route path="/referrals" element={<Referrals />} />
+
+              {/* Miscellaneous Routes */}
+              <Route path="/enhanced-staking" element={<Layout><EnhancedStaking /></Layout>} />
+              <Route path="/admin/staking-plans" element={<Layout><AdminStakingPlans /></Layout>} />
 
               {/* 404 Page */}
               <Route path="*" element={<NotFound />} />
-              <Route path="/enhanced-staking" element={<EnhancedStaking />} />
-              <Route path="/admin/staking-plans" element={<AdminStakingPlans />} />
-              </Routes>
+                </Routes>
+              </NotificationProvider>
             </AuthProvider>
           </SoundProvider>
         </BrowserRouter>
