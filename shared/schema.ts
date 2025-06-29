@@ -214,17 +214,33 @@ export const xpLogs = pgTable("xp_logs", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const loans = pgTable("loans", {
+// Loan Requests
+export const loanRequests = pgTable("loan_requests", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id")
-    .notNull()
-    .references(() => users.id),
-  amountRequested: integer("amount_requested").notNull(),
-  status: text("status").notNull().default("pending"),
-  reason: text("reason"),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  requestedAmount: integer("requested_amount").notNull(),
+  loyaltySnapshot: integer("loyalty_snapshot").notNull(),
+  status: text("status").$type<'pending' | 'approved' | 'rejected'>().default('pending').notNull(),
   adminNote: text("admin_note"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  reviewedAt: timestamp("reviewed_at"),
+  reviewedBy: integer("reviewed_by").references(() => users.id),
+});
+
+// Active Loans
+export const loans = pgTable("loans", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: 'cascade' }),
+  loanRequestId: integer("loan_request_id").references(() => loanRequests.id),
+  amount: integer("amount").notNull(),
+  interestRate: decimal("interest_rate", { precision: 5, scale: 2 }).default("5.00").notNull(),
+  durationDays: integer("duration_days").default(30).notNull(),
+  status: text("status").$type<'active' | 'repaid' | 'overdue'>().default('active').notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  approvedAt: timestamp("approved_at"),
+  repaidAt: timestamp("repaid_at"),
+  dueDate: timestamp("due_date").notNull(),
+  totalOwed: integer("total_owed").notNull(), // amount + interest
 });
 
 // Task templates (admin creates these)
@@ -505,8 +521,15 @@ export const loyaltyScoresRelations = relations(loyaltyScores, ({ one }) => ({
   user: one(users, { fields: [loyaltyScores.userId], references: [users.id] }),
 }));
 
+export const loanRequestsRelations = relations(loanRequests, ({ one }) => ({
+  user: one(users, { fields: [loanRequests.userId], references: [users.id] }),
+  reviewedByUser: one(users, { fields: [loanRequests.reviewedBy], references: [users.id], relationName: "reviewedByUser" }),
+  loan: one(loans, { fields: [loanRequests.id], references: [loans.loanRequestId] }),
+}));
+
 export const loansRelations = relations(loans, ({ one }) => ({
   user: one(users, { fields: [loans.userId], references: [users.id] }),
+  loanRequest: one(loanRequests, { fields: [loans.loanRequestId], references: [loanRequests.id] }),
 }));
 
 // Task template relations
@@ -625,10 +648,18 @@ export const insertXpLogSchema = createInsertSchema(xpLogs).omit({
   createdAt: true,
 });
 
+export const insertLoanRequestSchema = createInsertSchema(loanRequests).omit({
+  id: true,
+  createdAt: true,
+  reviewedAt: true,
+  reviewedBy: true,
+});
+
 export const insertLoanSchema = createInsertSchema(loans).omit({
   id: true,
   createdAt: true,
-  updatedAt: true,
+  approvedAt: true,
+  repaidAt: true,
 });
 
 // Task template schemas
@@ -865,7 +896,10 @@ export type Withdrawal = typeof withdrawals.$inferSelect;
 export type MiningSession = typeof miningSessions.$inferSelect;
 export type KycSubmission = typeof kycSubmissions.$inferSelect;
 export type LoyaltyScore = typeof loyaltyScores.$inferSelect;
+export type LoanRequest = typeof loanRequests.$inferSelect;
 export type Loan = typeof loans.$inferSelect;
+export type InsertLoanRequest = z.infer<typeof insertLoanRequestSchema>;
+export type InsertLoan = z.infer<typeof insertLoanSchema>;
 export type TaskTemplate = typeof taskTemplates.$inferSelect;
 export type TaskSubmission = typeof taskSubmissions.$inferSelect;
 export type Task = typeof tasks.$inferSelect;
