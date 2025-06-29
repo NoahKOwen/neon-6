@@ -2,7 +2,7 @@ import { Router, Request, Response } from "express";
 import { eq, desc } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "../db";
-import { wallets, deposits, withdrawals } from "../../shared/schema";
+import { wallets, deposits, withdrawals, xnrtWallets } from "../../shared/schema";
 import { authenticateToken } from "../middleware/auth";
 import { COMPANY_WALLET_ADDRESS, SUPPORTED_NETWORKS } from "../constants";
 import multer from 'multer';
@@ -184,12 +184,12 @@ router.post("/withdraw", authenticateToken, async (req: AuthenticatedRequest, re
     const userId = req.user!.userId;
     const validatedData = withdrawSchema.parse(req.body);
 
-    // Check user's wallet balance
-    const wallet = await db.query.wallets.findFirst({
-      where: eq(wallets.userId, userId),
+    // Check user's XNRT wallet balance (using the correct table)
+    const xnrtWallet = await db.query.xnrtWallets.findFirst({
+      where: eq(xnrtWallets.userId, userId),
     });
 
-    if (!wallet || (wallet.balance || 0) < validatedData.amount) {
+    if (!xnrtWallet || (xnrtWallet.balance || 0) < validatedData.amount) {
       return res.status(400).json({
         success: false,
         error: "Insufficient XNRT balance",
@@ -200,7 +200,7 @@ router.post("/withdraw", authenticateToken, async (req: AuthenticatedRequest, re
     const fee = Math.floor(validatedData.amount * 0.0125);
     const totalDeduction = validatedData.amount + fee;
 
-    if ((wallet.balance || 0) < totalDeduction) {
+    if ((xnrtWallet.balance || 0) < totalDeduction) {
       return res.status(400).json({
         success: false,
         error: `Insufficient balance. You need ${totalDeduction} XNRT (${validatedData.amount} + ${fee} fee)`,
