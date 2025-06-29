@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNotifications } from "../contexts/NotificationContext";
+import { useNotifications } from "../contexts/SimpleNotificationContext";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";

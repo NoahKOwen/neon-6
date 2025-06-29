@@ -1,0 +1,32 @@
+[vite] connecting...
+[vite] failed to connect to websocket.
+your current setup:
+  (browser) 024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/ <--[HTTP]--> localhost:5173/ (server)
+  (browser) 024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev:/ <--[WebSocket (failing)]--> localhost:5173/ (server)
+Check out your Vite / network configuration and https://vite.dev/config/server-options.html#server-hmr .
+your current setup:
+(browser) 024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/ &lt;--[HTTP]--&gt; localhost:5173/ (server)
+(browser) 024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev:/ &lt;--[WebSocket (failing)]--&gt; localhost:5173/ (server)
+Check out your Vite / network configuration and https://vite.dev/config/server-options.html#server-hmr .
+at t.value (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:17465)
+at new t (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:12630)
+at t.value (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:32766)
+at https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:34400
+useNotifications must be used within a NotificationProvider
+at useNotifications (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/src/contexts/NotificationContext.tsx:174:11)
+at NotificationCenter (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/src/components/NotificationCenter.tsx:289:7)
+at renderWithHooks (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-SXRIVT2P.js?v=f4be4919:11596:26)
+at mountIndeterminateComponent (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-SXRIVT2P.js?v=f4be4919:14974:21)
+at beginWork (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-SXRIVT2P.js?v=f4be4919:15962:22)
+at HTMLUnknownElement.callCallback2 (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-SXRIVT2P.js?v=f4be4919:3680:22)
+at Object.invokeGuardedCallbackDev (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-SXRIVT2P.js?v=f4be4919:3705:24)
+at invokeGuardedCallback (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-SXRIVT2P.js?v=f4be4919:3739:39)
+at beginWork$1 (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-SXRIVT2P.js?v=f4be4919:19818:15)
+at performUnitOfWork (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-SXRIVT2P.js?v=f4be4919:19251:20)
+[vite] 
+TypeError {}
+
+at t.value (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:17465)
+at new t (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:12630)
+at t.value (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:32766)
+at https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:34400

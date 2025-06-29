@@ -1,0 +1,31 @@
+[vite] connecting...
+[vite] failed to connect to websocket.
+your current setup:
+  (browser) 024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/ <--[HTTP]--> localhost:5173/ (server)
+  (browser) 024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev:/ <--[WebSocket (failing)]--> localhost:5173/ (server)
+Check out your Vite / network configuration and https://vite.dev/config/server-options.html#server-hmr .
+useNotifications must be used within a NotificationProvider
+useNotifications must be used within a NotificationProvider
+The above error occurred in the <NotificationCenter> component:
+
+    at NotificationCenter (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/src/components/NotificationCenter.tsx:289:7)
+    at div
+    at div
+    at div
+    at header
+    at Header (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/src/components/Header.tsx:42:45)
+    at div
+    at Layout (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/src/components/Layout.tsx:18:26)
+    at RenderedRoute (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/react-router-dom.js?v=f4be4919:5455:26)
+    at Routes (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/react-router-dom.js?v=f4be4919:6188:3)
+    at NotificationProvider (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/src/contexts/SimpleNotificationContext.tsx:20:40)
+    at AuthProvider (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/src/contexts/AuthContext.tsx:22:32)
+    at SoundProvider (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/src/hooks/useSoundContext.tsx:21:33)
+    at Router (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/react-router-dom.js?v=f4be4919:6131:13)
+    at BrowserRouter (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/react-router-dom.js?v=f4be4919:9149:3)
+    at div
+    at QueryClientProvider (https://024d6f4e-c6ea-4e39-87aa-bee0e4a12c20-00-1tzgxq4whhw77.picard.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=f4be4919:2933:3)
+    at App
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
