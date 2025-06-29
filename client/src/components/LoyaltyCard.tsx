@@ -167,7 +167,7 @@ export default function LoyaltyCard() {
               {loyalty.recentXP.slice(0, 2).map((log) => (
                 <div key={log.id} className="flex justify-between items-center text-xs">
                   <span className="text-gray-600 truncate">{log.description}</span>
-                  <Badge variant="secondary" className="text-xs">+{log.points} XP</Badge>
+                  <Badge variant="secondary" className="text-xs bg-gradient-to-r from-purple-500 to-blue-600 text-white">+{log.points} XP</Badge>
                 </div>
               ))}
             </div>

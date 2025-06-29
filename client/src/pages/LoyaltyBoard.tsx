@@ -135,12 +135,13 @@ export default function LoyaltyBoard() {
 
   const getSourceColor = (source: string) => {
     switch (source) {
-      case "deposit": return "bg-green-100 text-green-800";
-      case "task": return "bg-blue-100 text-blue-800";
-      case "staking": return "bg-purple-100 text-purple-800";
-      case "referral": return "bg-yellow-100 text-yellow-800";
-      case "daily-login": return "bg-orange-100 text-orange-800";
-      default: return "bg-gray-100 text-gray-800";
+      case "deposit": return "bg-gradient-to-br from-green-400 to-green-600 text-white";
+      case "task": return "bg-gradient-to-br from-blue-400 to-blue-600 text-white";
+      case "staking": return "bg-gradient-to-br from-purple-400 to-purple-600 text-white";
+      case "referral": return "bg-gradient-to-br from-yellow-400 to-yellow-600 text-white";
+      case "dailyLogin": return "bg-gradient-to-br from-orange-400 to-orange-600 text-white";
+      case "daily-login": return "bg-gradient-to-br from-orange-400 to-orange-600 text-white";
+      default: return "bg-gradient-to-br from-gray-400 to-gray-600 text-white";
     }
   };
 
@@ -252,13 +253,13 @@ export default function LoyaltyBoard() {
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
                 {Object.entries(loyalty.xpBreakdown).map(([source, xp]) => (
-                  <div key={source} className="flex items-center space-x-3 p-4 rounded-lg bg-gray-50">
-                    <div className={`p-2 rounded-full ${getSourceColor(source)}`}>
+                  <div key={source} className="flex flex-col items-center space-y-3 p-6 rounded-2xl bg-gradient-to-br from-white to-gray-50 border border-gray-200 hover:shadow-lg transition-all duration-300">
+                    <div className={`p-3 rounded-full ${getSourceColor(source)} shadow-md`}>
                       {getSourceIcon(source)}
                     </div>
-                    <div>
-                      <p className="text-sm font-medium capitalize">{source.replace(/([A-Z])/g, ' $1')}</p>
-                      <p className="text-2xl font-bold">{xp}</p>
+                    <div className="text-center">
+                      <p className="text-sm font-medium text-gray-600 capitalize mb-1">{source.replace(/([A-Z])/g, ' $1')}</p>
+                      <p className="text-2xl font-bold text-gray-900">{xp} XP</p>
                     </div>
                   </div>
                 ))}
@@ -277,14 +278,14 @@ export default function LoyaltyBoard() {
               <div className="space-y-4">
                 {loyalty.recentXP.length > 0 ? (
                   loyalty.recentXP.map((log) => (
-                    <div key={log.id} className="flex items-center justify-between p-4 border rounded-lg">
+                    <div key={log.id} className="flex items-center justify-between p-4 border border-gray-200 rounded-xl bg-gradient-to-r from-white to-gray-50 hover:shadow-md transition-all duration-300">
                       <div className="flex items-center space-x-3">
-                        <div className={`p-2 rounded-full ${getSourceColor(log.source)}`}>
+                        <div className={`p-2 rounded-full ${getSourceColor(log.source)} shadow-sm`}>
                           {getSourceIcon(log.source)}
                         </div>
                         <div>
-                          <p className="font-medium">{log.description}</p>
-                          <p className="text-sm text-gray-600">
+                          <p className="font-medium text-gray-900">{log.description}</p>
+                          <p className="text-sm text-gray-500">
                             {new Date(log.createdAt).toLocaleDateString('en-US', {
                               month: 'short',
                               day: 'numeric',
@@ -294,7 +295,7 @@ export default function LoyaltyBoard() {
                           </p>
                         </div>
                       </div>
-                      <Badge variant="secondary" className="text-lg font-bold">
+                      <Badge variant="secondary" className="text-lg font-bold bg-gradient-to-r from-purple-500 to-blue-600 text-white">
                         +{log.points} XP
                       </Badge>
                     </div>
