@@ -78,14 +78,14 @@ router.get("/wallet", authenticateToken, async (req: AuthenticatedRequest, res: 
   try {
     const userId = req.user!.userId;
 
-    // Check if wallet exists, create if not
-    let wallet = await db.query.wallets.findFirst({
-      where: eq(wallets.userId, userId),
+    // Check XNRT wallet (the correct table for XNRT balance)
+    let xnrtWallet = await db.query.xnrtWallets.findFirst({
+      where: eq(xnrtWallets.userId, userId),
     });
 
-    if (!wallet) {
-      // Create wallet for user
-      [wallet] = await db.insert(wallets).values({
+    if (!xnrtWallet) {
+      // Create XNRT wallet for user if it doesn't exist
+      [xnrtWallet] = await db.insert(xnrtWallets).values({
         userId,
         balance: 0,
       }).returning();
@@ -94,9 +94,9 @@ router.get("/wallet", authenticateToken, async (req: AuthenticatedRequest, res: 
     res.json({
       success: true,
       data: {
-        balance: wallet.balance || 0,
-        xnrtBalance: wallet.balance || 0,
-        updatedAt: wallet.updatedAt,
+        balance: xnrtWallet.balance || 0,
+        xnrtBalance: xnrtWallet.balance || 0,
+        updatedAt: new Date(), // xnrt_wallets doesn't have updatedAt field
       },
     });
   } catch (error) {
