@@ -39,6 +39,7 @@ import StreaksBoard from "./pages/StreaksBoard";
 import LoyaltyBoard from "./pages/LoyaltyBoard";
 import OnboardingDemo from "./pages/OnboardingDemo";
 import Loan from "./pages/Loan";
+import MicroInteractionsDemo from "./pages/MicroInteractionsDemo";
 
 function App() {
   return (
@@ -70,6 +71,7 @@ function App() {
               <Route path="/confetti-demo" element={<ConfettiDemo />} />
               <Route path="/social-share-demo" element={<SocialShareDemo />} />
               <Route path="/onboarding-demo" element={<OnboardingDemo />} />
+              <Route path="/micro-interactions-demo" element={<MicroInteractionsDemo />} />
 
               {/* Admin Routes */}
               <Route
