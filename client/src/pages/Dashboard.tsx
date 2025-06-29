@@ -19,7 +19,7 @@ import {
   Users,
   Award,
   ArrowUpRight,
-
+  Calculator,
   Eye,
   EyeOff,
   Sparkles,
@@ -322,6 +322,33 @@ function Dashboard() {
                   className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold py-3 shadow-lg hover:shadow-xl transition-all duration-300"
                 >
                   View Achievements
+                  <ArrowUpRight className="ml-2 h-4 w-4" />
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+
+          {/* ROI Calculator */}
+          <Card className="border-0 shadow-xl bg-gradient-to-br from-blue-50 via-blue-100 to-cyan-50 hover:shadow-2xl transition-all duration-500 hover:scale-[1.02] group overflow-hidden relative">
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <CardHeader className="relative z-10">
+              <CardTitle className="flex items-center gap-3 text-blue-900 text-xl">
+                <div className="p-2 bg-blue-500/20 rounded-xl group-hover:bg-blue-500/30 transition-colors animate-float">
+                  <Calculator className="h-6 w-6" />
+                </div>
+                ROI Calculator
+              </CardTitle>
+              <CardDescription className="text-blue-700 text-base">
+                Calculate potential returns across all staking tiers with real-time rates and fees
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="relative z-10">
+              <Link to="/roi-calculator">
+                <Button 
+                  onClick={() => playSound('click')}
+                  className="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-semibold py-3 shadow-lg hover:shadow-xl transition-all duration-300"
+                >
+                  Open Calculator
                   <ArrowUpRight className="ml-2 h-4 w-4" />
                 </Button>
               </Link>
