@@ -86,19 +86,7 @@ function Dashboard() {
       <div className="absolute inset-0 bg-grid-slate-200/60 dark:bg-grid-slate-800/60 [mask-image:linear-gradient(0deg,white,rgba(255,255,255,0.6))] pointer-events-none"></div>
       <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-tr from-blue-500/5 via-transparent to-purple-500/5 pointer-events-none"></div>
       <div className="max-w-7xl mx-auto space-y-8">
-        {/* Admin Quick Access */}
-        {(userProfile?.role === "admin" || userInfo?.role === "admin") && (
-          <div className="flex justify-end mb-4">
-            <Link 
-              to="/admin"
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-6 py-3 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 font-semibold"
-            >
-              <Shield className="w-5 h-5" />
-              Admin Dashboard
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        )}
+        
 
 
 
