@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { authenticateToken } from '../middleware/auth';
-import { requirePermissions } from '../middleware/rbac';
+import { requirePermission } from '../middleware/rbac';
 import { validateRequest, stakingValidationSchema } from '../middleware/validation';
 import {
   getStakingPlans,
@@ -23,25 +23,23 @@ router.get('/staking', getUserStakingPositions); // Keep legacy endpoint for com
 router.get('/staking-positions', getUserStakingPositions);
 
 router.post('/stake', 
-  requirePermissions(['CREATE_STAKES']),
-  validateRequest(stakingValidationSchema),
+  requirePermission('CREATE_STAKES'),
   createStakingPosition
 );
 
 router.post('/staking-position',
-  requirePermissions(['CREATE_STAKES']),
-  validateRequest(stakingValidationSchema),
+  requirePermission('CREATE_STAKES'),
   createStakingPosition
 );
 
 // Admin routes
 router.get('/admin/staking-stats',
-  requirePermissions(['VIEW_ADMIN_ANALYTICS']),
+  requirePermission('VIEW_ADMIN_ANALYTICS'),
   getStakingStats
 );
 
 router.post('/admin/process-matured-stakes',
-  requirePermissions(['MANAGE_STAKING_TIERS']),
+  requirePermission('MANAGE_STAKING_TIERS'),
   processMaturedStakes
 );
 

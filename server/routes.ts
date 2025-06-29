@@ -19,6 +19,7 @@ import depositRoutesNew from "./routes/deposit.routes"; // Corrected import
 import achievementsRoutes from "./routes/achievements.routes";
 import stakingRoutes from "./routes/staking.routes";
 import stakingTiersRoutes from "./routes/staking-tiers";
+import unifiedStakingRoutes from "./routes/unifiedStaking.routes";
 import tasksRoutes from "./routes/tasks.routes";
 import streaksRoutes from "./routes/streaks.routes";
 import loyaltyRoutes from "./routes/loyalty.routes";
@@ -39,8 +40,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/user", generalLimiter, userRoutes);
   app.use("/api/referrals", generalLimiter, referralRoutes);
 
-  // Staking routes
-  app.use("/api", stakingRoutes);
+  // Staking routes (unified system)
+  app.use("/api/unified", unifiedStakingRoutes);
+  app.use("/api", stakingRoutes); // Keep legacy routes for compatibility
 
   // Auth routes
   app.post("/api/auth/register", async (req, res): Promise<void> => {

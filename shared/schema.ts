@@ -81,7 +81,6 @@ export const stakingPlans = pgTable("staking_plans", {
   name: text("name").notNull(),
   durationDays: integer("duration_days").notNull(),
   dailyRate: integer("daily_rate").notNull(), // XNRT per 10K
-  roiPercent: decimal("roi_percent", { precision: 10, scale: 6 }).notNull(), // Total ROI for compatibility
   minXNRT: integer("min_xnrt").notNull(),
   maxXNRT: integer("max_xnrt").notNull(),
   isActive: boolean("is_active").default(true),

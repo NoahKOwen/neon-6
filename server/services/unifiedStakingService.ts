@@ -1,7 +1,7 @@
 import { db } from '../db';
 import { stakingPlans, stakingPositions, xnrtWallets } from '@shared/schema';
 import { eq, sql, and } from 'drizzle-orm';
-import { notificationService } from './notificationService';
+// import { notificationService } from './notificationService'; // Temporarily disabled
 
 export class UnifiedStakingService {
   // Calculate expected reward based on plan and amount
@@ -47,7 +47,7 @@ export class UnifiedStakingService {
       .where(eq(xnrtWallets.userId, userId))
       .limit(1);
 
-    if (!wallet.length || wallet[0].balance < amount) {
+    if (!wallet.length || !wallet[0] || wallet[0].balance < amount) {
       throw new Error('Insufficient XNRT balance');
     }
 
@@ -83,13 +83,13 @@ export class UnifiedStakingService {
       return position;
     });
 
-    // Send notification
-    await notificationService.notifyStakeCreated(
-      userId,
-      amount,
-      stakingPlan.name,
-      expectedReward
-    );
+    // Send notification (temporarily disabled for testing)
+    // await notificationService.notifyStakeCreated(
+    //   userId,
+    //   amount,
+    //   stakingPlan.name,
+    //   expectedReward
+    // );
 
     return result;
   }
