@@ -100,14 +100,7 @@ function Dashboard() {
           </div>
         )}
 
-        {/* Debug Info - Remove this after testing */}
-        {process.env.NODE_ENV === 'development' && (
-          <div className="fixed top-0 left-0 bg-black text-white p-2 text-xs z-50">
-            UserProfile: {JSON.stringify(userProfile)}
-            <br />
-            UserInfo: {JSON.stringify(userInfo)}
-          </div>
-        )}
+
 
         {/* Header */}
         <div className="text-center space-y-8 relative">
@@ -130,7 +123,8 @@ function Dashboard() {
 
           <div className="space-y-4">
             <h1 className="text-6xl md:text-7xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent leading-tight">
-              Welcome back, {userInfo?.email?.split("@")[0]}!
+              Welcome back, {userProfile?.displayName || userProfile?.username || 
+                (userProfile?.role === 'admin' ? 'Admin' : userInfo?.email?.split("@")[0])}!
             </h1>
             <div className="w-24 h-1 bg-gradient-to-r from-blue-500 to-purple-500 mx-auto rounded-full"></div>
           </div>

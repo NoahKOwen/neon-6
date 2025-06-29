@@ -194,7 +194,7 @@ export const ROLE_PERMISSIONS = {
 export type Role = keyof typeof ROLE_PERMISSIONS;
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
 
-// Middleware to check if user has required permission
+// Middleware to check if user has required permission with admin enhancements
 export function requirePermission(permission: Permission) {
   return async (
     req: AuthenticatedRequest,
@@ -209,6 +209,13 @@ export function requirePermission(permission: Permission) {
       const user = await storage.getUser(req.user.userId);
       if (!user) {
         return res.status(404).json({ error: "User not found" });
+      }
+
+      // Admin bypass: Allow admin users full dashboard access regardless of KYC status
+      if (user.role === 'admin') {
+        console.log(`[ADMIN ACCESS] Admin ${user.email} accessing ${permission} at ${new Date().toISOString()}`);
+        next();
+        return;
       }
 
       if (!user.isActive) {

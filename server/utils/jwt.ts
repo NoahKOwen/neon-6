@@ -13,8 +13,15 @@ export interface JWTPayload {
 }
 
 export function generateToken(payload: Omit<JWTPayload, 'iat' | 'exp'>): string {
+  // Log admin login sessions for audit purposes
+  if (payload.role === 'admin') {
+    console.log(`[ADMIN LOGIN] Admin user ${payload.email} (ID: ${payload.userId}) logged in at ${new Date().toISOString()}`);
+  }
+  
   return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
 }
+
+
 
 export function verifyToken(token: string): JWTPayload {
   try {

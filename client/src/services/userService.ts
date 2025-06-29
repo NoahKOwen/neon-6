@@ -11,6 +11,11 @@ export interface UserProfile {
   referredBy: string | null;
   createdAt: string;
   updatedAt: string;
+  // Admin profile enhancements
+  displayName?: string;
+  isAdmin?: boolean;
+  hasElevatedPermissions?: boolean;
+  requiresWalletForFinancial?: boolean;
 }
 
 export interface UserStats {

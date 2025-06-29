@@ -10,7 +10,7 @@ export interface UpdateUserData {
 
 export class UserService {
   /**
-   * Get user by ID
+   * Get user by ID with admin profile enhancements
    */
   static async getUserById(userId: number) {
     try {
@@ -22,7 +22,22 @@ export class UserService {
 
       // Remove password from response
       const { password, ...userWithoutPassword } = user[0];
-      return userWithoutPassword;
+      
+      // Admin profile enhancements
+      const enhancedUser = {
+        ...userWithoutPassword,
+        // Fallback display name for admins
+        displayName: userWithoutPassword.username || 
+                    (userWithoutPassword.role === 'admin' ? 'Admin' : 
+                     userWithoutPassword.email?.split('@')[0] || 'User'),
+        // Admin privileges
+        isAdmin: userWithoutPassword.role === 'admin',
+        hasElevatedPermissions: userWithoutPassword.role === 'admin' || userWithoutPassword.role === 'moderator',
+        // Make walletAddress optional for admins unless performing financial actions
+        requiresWalletForFinancial: userWithoutPassword.role !== 'admin'
+      };
+      
+      return enhancedUser;
     } catch (error) {
       console.error("Error fetching user by ID:", error);
       throw new Error("Failed to fetch user");
