@@ -38,6 +38,7 @@ import AdminTaskPanel from "./pages/AdminTaskPanel";
 import StreaksBoard from "./pages/StreaksBoard";
 import LoyaltyBoard from "./pages/LoyaltyBoard";
 import OnboardingDemo from "./pages/OnboardingDemo";
+import Loan from "./pages/Loan";
 
 function App() {
   return (
@@ -65,6 +66,7 @@ function App() {
               <Route path="/referrals" element={<Referrals />} />
               <Route path="/streaks" element={<StreaksBoard />} />
               <Route path="/loyalty" element={<LoyaltyBoard />} />
+              <Route path="/loan" element={<Loan />} />
               <Route path="/confetti-demo" element={<ConfettiDemo />} />
               <Route path="/social-share-demo" element={<SocialShareDemo />} />
               <Route path="/onboarding-demo" element={<OnboardingDemo />} />

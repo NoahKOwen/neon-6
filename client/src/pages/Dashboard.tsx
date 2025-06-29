@@ -443,6 +443,30 @@ function Dashboard() {
             </CardContent>
           </Card>
 
+          {/* Loan Module */}
+          <Card className="border-0 shadow-xl bg-gradient-to-br from-emerald-50 via-emerald-100 to-green-50 hover:shadow-2xl transition-all duration-500 hover:scale-[1.02] group overflow-hidden relative">
+            <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 to-green-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <CardHeader className="relative z-10">
+              <CardTitle className="flex items-center gap-3 text-emerald-900 text-xl">
+                <div className="p-2 bg-emerald-500/20 rounded-xl group-hover:bg-emerald-500/30 transition-colors animate-float">
+                  <DollarSign className="h-6 w-6" />
+                </div>
+                Get Instant Loan
+              </CardTitle>
+              <CardDescription className="text-emerald-700 text-base">
+                Get instant loans based on your loyalty score. 5% interest, 30-day terms, up to 5000 XNRT
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="relative z-10">
+              <Link to="/loan">
+                <Button className="w-full bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-semibold py-3 shadow-lg hover:shadow-xl transition-all duration-300">
+                  Apply for Loan
+                  <ArrowUpRight className="ml-2 h-4 w-4" />
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+
           {/* Loyalty System */}
           <LoyaltyCard />
 
