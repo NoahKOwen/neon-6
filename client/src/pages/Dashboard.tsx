@@ -18,6 +18,7 @@ import {
   Users,
   Award,
   ArrowUpRight,
+
   Eye,
   EyeOff,
   Sparkles,
@@ -449,7 +450,7 @@ function Dashboard() {
             <CardHeader className="relative z-10">
               <CardTitle className="flex items-center gap-3 text-emerald-900 text-xl">
                 <div className="p-2 bg-emerald-500/20 rounded-xl group-hover:bg-emerald-500/30 transition-colors animate-float">
-                  <DollarSign className="h-6 w-6" />
+                  <Coins className="h-6 w-6" />
                 </div>
                 Get Instant Loan
               </CardTitle>
