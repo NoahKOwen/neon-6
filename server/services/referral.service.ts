@@ -1,6 +1,7 @@
 import { db } from '../db';
 import { users, deposits, referralRewards, xnrtWallets } from '../../shared/schema';
 import { eq, and, sql } from 'drizzle-orm';
+import { AuditService } from './auditService';
 
 interface ReferralChain {
   level1?: { id: number; email: string };
@@ -141,7 +142,7 @@ export class ReferralService {
         .select({
           id: deposits.id,
           userId: deposits.userId,
-          amountUSDT: deposits.amountUSDT,
+          amount: deposits.amount,
           xnrtIssued: deposits.xnrtIssued,
         })
         .from(deposits)

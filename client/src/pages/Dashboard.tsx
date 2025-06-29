@@ -34,6 +34,7 @@ import api from "../api";
 import { ReferralEarnings } from "../components/ReferralEarnings";
 import LoyaltyCard from "../components/LoyaltyCard";
 import OnboardingCard from "../components/OnboardingCard";
+import RewardAuditPanel from "../components/RewardAuditPanel";
 
 interface UserStats {
   totalBalance: number;
@@ -532,6 +533,11 @@ function Dashboard() {
               </Link>
             </CardContent>
           </Card>
+        </div>
+
+        {/* Reward System Audit Section */}
+        <div className="mt-8">
+          <RewardAuditPanel />
         </div>
 
         {/* Referral Earnings Section */}

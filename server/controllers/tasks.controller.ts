@@ -3,6 +3,7 @@ import { db } from '../db';
 import { taskTemplates, taskSubmissions, xnrtWallets, loyaltyScores, users, dailyTaskSubmissions, userStats } from '../../shared/schema';
 import { eq, and, desc, gte, lte, sql, inArray } from 'drizzle-orm';
 import { z } from 'zod';
+import { AuditService } from '../services/auditService';
 
 interface AuthenticatedRequest extends Request {
   user?: {
@@ -286,7 +287,8 @@ export async function processTaskSubmission(req: AuthenticatedRequest, res: Resp
         userId: taskSubmissions.userId,
         status: taskSubmissions.status,
         rewardAmount: taskTemplates.rewardAmount,
-        rewardType: taskTemplates.rewardType
+        rewardType: taskTemplates.rewardType,
+        taskTitle: taskTemplates.title
       })
       .from(taskSubmissions)
       .innerJoin(taskTemplates, eq(taskSubmissions.taskId, taskTemplates.id))
@@ -386,6 +388,23 @@ export async function processTaskSubmission(req: AuthenticatedRequest, res: Resp
           .where(eq(userStats.userId, submissionData.userId));
       }
     }
+
+    // Log task approval/rejection for audit trail
+    await AuditService.log(req, {
+      userId: submissionData.userId,
+      adminId: adminId,
+      action: status === 'approved' ? 'task_approved' : 'task_rejected',
+      entityType: 'task_submission',
+      entityId: submissionId,
+      details: {
+        taskTitle: submissionData.taskTitle,
+        rewardAmount: submissionData.rewardAmount,
+        rewardType: submissionData.rewardType,
+        adminNote: adminNote,
+        rewardDistributed: status === 'approved'
+      },
+      success: true
+    });
 
     res.json({
       success: true,

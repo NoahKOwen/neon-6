@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { db } from '../db';
 import { achievements, userAchievements, xnrtWallets, miningSessions } from '../../shared/schema';
 import { eq, and, sql } from 'drizzle-orm';
+import { AuditService } from '../services/auditService';
 
 interface AuthenticatedRequest extends Request {
   user?: {
@@ -174,6 +175,21 @@ export async function claimAchievement(req: AuthenticatedRequest, res: Response)
             balance: rewardAmount,
           });
       }
+    });
+
+    // Log achievement claim for audit trail
+    await AuditService.log(req, {
+      userId: userId,
+      action: 'achievement_claimed',
+      entityType: 'achievement',
+      entityId: achievementId,
+      details: {
+        achievementName: details.name,
+        rewardXnrt: rewardAmount,
+        previousProgress: currentProgress,
+        requirementValue: details.requirementValue
+      },
+      success: true
     });
 
     res.json({
