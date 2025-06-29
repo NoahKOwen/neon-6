@@ -18,11 +18,17 @@ import {
   Zap,
   Target,
   Award,
-  X
+  X,
+  BookOpen,
+  Play,
+  Route,
+  Shield
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import api from "../api";
 import ConfettiAnimation from "./ConfettiAnimation";
+import InteractiveTutorial from "./InteractiveTutorial";
+import PersonalizedPaths from "./PersonalizedPaths";
 
 interface OnboardingStep {
   stepKey: string;
@@ -65,6 +71,9 @@ interface OnboardingWizardProps {
 export default function OnboardingWizard({ isOpen, onClose, autoStart = false }: OnboardingWizardProps) {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [showCompletionCelebration, setShowCompletionCelebration] = useState(false);
+  const [showInteractiveTutorial, setShowInteractiveTutorial] = useState(false);
+  const [showPersonalizedPaths, setShowPersonalizedPaths] = useState(false);
+  const [currentTutorialStep, setCurrentTutorialStep] = useState<string | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -250,9 +259,11 @@ export default function OnboardingWizard({ isOpen, onClose, autoStart = false }:
 
           <CardContent className="overflow-y-auto max-h-[60vh]">
             <Tabs defaultValue="current" className="space-y-6">
-              <TabsList className="grid w-full grid-cols-3">
+              <TabsList className="grid w-full grid-cols-5">
                 <TabsTrigger value="current">Current Step</TabsTrigger>
                 <TabsTrigger value="overview">Overview</TabsTrigger>
+                <TabsTrigger value="interactive">Interactive</TabsTrigger>
+                <TabsTrigger value="paths">Paths</TabsTrigger>
                 <TabsTrigger value="badges">Badges</TabsTrigger>
               </TabsList>
 
@@ -393,6 +404,93 @@ export default function OnboardingWizard({ isOpen, onClose, autoStart = false }:
                 ))}
               </TabsContent>
 
+              {/* Interactive Tutorial Tab */}
+              <TabsContent value="interactive" className="space-y-6">
+                <div className="text-center space-y-4">
+                  <div className="p-6 bg-gradient-to-br from-blue-50 to-indigo-100 rounded-lg">
+                    <Zap className="h-12 w-12 text-blue-600 mx-auto mb-4" />
+                    <h3 className="text-xl font-bold mb-2">Interactive Learning</h3>
+                    <p className="text-gray-600 mb-4">
+                      Experience hands-on tutorials with interactive elements, videos, and guided walkthroughs.
+                    </p>
+                    <Button
+                      onClick={() => {
+                        if (currentStep) {
+                          setCurrentTutorialStep(currentStep.stepKey);
+                          setShowInteractiveTutorial(true);
+                        }
+                      }}
+                      className="bg-blue-500 hover:bg-blue-600"
+                      disabled={!currentStep}
+                    >
+                      <Play className="mr-2 h-4 w-4" />
+                      Start Interactive Tutorial
+                    </Button>
+                  </div>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Card className="p-4">
+                      <div className="text-center">
+                        <BookOpen className="h-8 w-8 text-green-600 mx-auto mb-2" />
+                        <h4 className="font-semibold">Guided Tours</h4>
+                        <p className="text-sm text-gray-600">Step-by-step platform exploration</p>
+                      </div>
+                    </Card>
+                    <Card className="p-4">
+                      <div className="text-center">
+                        <Play className="h-8 w-8 text-purple-600 mx-auto mb-2" />
+                        <h4 className="font-semibold">Video Tutorials</h4>
+                        <p className="text-sm text-gray-600">Watch and learn at your pace</p>
+                      </div>
+                    </Card>
+                  </div>
+                </div>
+              </TabsContent>
+
+              {/* Personalized Paths Tab */}
+              <TabsContent value="paths" className="space-y-6">
+                <div className="text-center space-y-4">
+                  <div className="p-6 bg-gradient-to-br from-purple-50 to-pink-100 rounded-lg">
+                    <Route className="h-12 w-12 text-purple-600 mx-auto mb-4" />
+                    <h3 className="text-xl font-bold mb-2">Learning Paths</h3>
+                    <p className="text-gray-600 mb-4">
+                      Choose a personalized learning journey tailored to your experience level and goals.
+                    </p>
+                    <Button
+                      onClick={() => setShowPersonalizedPaths(true)}
+                      className="bg-purple-500 hover:bg-purple-600"
+                    >
+                      <Target className="mr-2 h-4 w-4" />
+                      Explore Learning Paths
+                    </Button>
+                  </div>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <Card className="p-4">
+                      <div className="text-center">
+                        <Star className="h-8 w-8 text-blue-600 mx-auto mb-2" />
+                        <h4 className="font-semibold">Beginner</h4>
+                        <p className="text-sm text-gray-600">New to crypto staking</p>
+                      </div>
+                    </Card>
+                    <Card className="p-4">
+                      <div className="text-center">
+                        <Zap className="h-8 w-8 text-yellow-600 mx-auto mb-2" />
+                        <h4 className="font-semibold">Expert</h4>
+                        <p className="text-sm text-gray-600">Experienced crypto user</p>
+                      </div>
+                    </Card>
+                    <Card className="p-4">
+                      <div className="text-center">
+                        <Shield className="h-8 w-8 text-green-600 mx-auto mb-2" />
+                        <h4 className="font-semibold">High Value</h4>
+                        <p className="text-sm text-gray-600">Serious investor</p>
+                      </div>
+                    </Card>
+                  </div>
+                </div>
+              </TabsContent>
+
               {/* Badges Tab */}
               <TabsContent value="badges" className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -430,6 +528,34 @@ export default function OnboardingWizard({ isOpen, onClose, autoStart = false }:
           </CardContent>
         </Card>
       </div>
+
+      {/* Enhanced Interactive Components */}
+      <InteractiveTutorial
+        stepKey={currentTutorialStep || ""}
+        isOpen={showInteractiveTutorial}
+        onClose={() => {
+          setShowInteractiveTutorial(false);
+          setCurrentTutorialStep(null);
+        }}
+        onComplete={() => {
+          setShowInteractiveTutorial(false);
+          setCurrentTutorialStep(null);
+          refetch();
+        }}
+      />
+
+      <PersonalizedPaths
+        isOpen={showPersonalizedPaths}
+        onClose={() => setShowPersonalizedPaths(false)}
+        onPathSelected={(pathKey) => {
+          setShowPersonalizedPaths(false);
+          toast({
+            title: "Learning Path Selected! 🎯",
+            description: "Your personalized onboarding journey has been configured.",
+          });
+          refetch();
+        }}
+      />
     </>
   );
 }

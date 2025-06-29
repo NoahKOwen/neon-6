@@ -373,3 +373,221 @@ export const resetUserOnboarding = async (req: AuthenticatedRequest, res: Respon
     res.status(500).json({ success: false, message: "Failed to reset user onboarding" });
   }
 };
+
+// Get interactive tutorial content for a step
+export const getStepTutorial = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const { stepKey } = req.params;
+    const userId = req.user!.userId;
+
+    // Get tutorial content from database
+    const tutorialResult = await db.execute(sql`
+      SELECT 
+        ot.tutorial_type,
+        ot.content_data,
+        ot.prerequisites,
+        ot.estimated_duration,
+        ot.difficulty_level,
+        os.title,
+        os.description,
+        os.reward_type,
+        os.reward_amount
+      FROM onboarding_tutorials ot
+      JOIN onboarding_steps os ON ot.step_key = os.step_key
+      WHERE ot.step_key = ${stepKey} AND ot.is_active = true
+    `);
+
+    if (tutorialResult.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Tutorial not found"
+      });
+    }
+
+    const tutorial = tutorialResult.rows[0];
+
+    res.status(200).json({
+      success: true,
+      data: {
+        stepKey,
+        tutorialType: tutorial.tutorial_type,
+        content: tutorial.content_data,
+        estimatedDuration: tutorial.estimated_duration,
+        difficultyLevel: tutorial.difficulty_level,
+        stepInfo: {
+          title: tutorial.title,
+          description: tutorial.description,
+          rewardType: tutorial.reward_type,
+          rewardAmount: tutorial.reward_amount
+        }
+      }
+    });
+  } catch (error) {
+    console.error("Error getting tutorial:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to get tutorial content"
+    });
+  }
+};
+
+// Track user activity during tutorials
+export const trackTutorialActivity = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+    const { stepKey, activityType, activityData, sessionId } = req.body;
+
+    // Insert activity tracking record
+    await db.execute(sql`
+      INSERT INTO onboarding_activity_tracking 
+      (user_id, step_key, activity_type, activity_data, session_id, ip_address, user_agent)
+      VALUES (${userId}, ${stepKey}, ${activityType}, ${JSON.stringify(activityData)}, 
+              ${sessionId}, ${req.ip}, ${req.get('User-Agent')})
+    `);
+
+    res.status(200).json({
+      success: true,
+      message: "Activity tracked successfully"
+    });
+  } catch (error) {
+    console.error("Error tracking activity:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to track activity"
+    });
+  }
+};
+
+// Get personalized onboarding paths
+export const getPersonalizedPaths = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+
+    // Get all available paths
+    const paths = await db.execute(sql`
+      SELECT 
+        path_key,
+        name,
+        description,
+        target_audience,
+        step_sequence,
+        estimated_completion_time,
+        difficulty_rating,
+        is_recommended
+      FROM onboarding_paths 
+      WHERE is_active = true
+      ORDER BY is_recommended DESC, difficulty_rating ASC
+    `);
+
+    // Check if user already has an assigned path
+    const assignedPath = await db.execute(sql`
+      SELECT path_key, current_step_index
+      FROM user_onboarding_paths
+      WHERE user_id = ${userId} AND is_active = true
+      LIMIT 1
+    `);
+
+    res.status(200).json({
+      success: true,
+      data: {
+        availablePaths: paths.rows,
+        currentPath: assignedPath.rows[0] || null,
+        recommendations: paths.rows.filter((p: any) => p.is_recommended)
+      }
+    });
+  } catch (error) {
+    console.error("Error getting personalized paths:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to get personalized paths"
+    });
+  }
+};
+
+// Assign onboarding path to user
+export const assignOnboardingPath = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+    const { pathKey } = req.body;
+
+    // Deactivate any existing paths
+    await db.execute(sql`
+      UPDATE user_onboarding_paths 
+      SET is_active = false 
+      WHERE user_id = ${userId}
+    `);
+
+    // Assign new path
+    await db.execute(sql`
+      INSERT INTO user_onboarding_paths (user_id, path_key, assigned_at, started_at, is_active)
+      VALUES (${userId}, ${pathKey}, NOW(), NOW(), true)
+      ON CONFLICT (user_id, path_key) 
+      DO UPDATE SET is_active = true, started_at = NOW()
+    `);
+
+    res.status(200).json({
+      success: true,
+      message: "Onboarding path assigned successfully",
+      data: { pathKey }
+    });
+  } catch (error) {
+    console.error("Error assigning path:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to assign onboarding path"
+    });
+  }
+};
+
+// Get onboarding analytics for admins
+export const getOnboardingAnalytics = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    // Get completion rates by step
+    const stepAnalytics = await db.execute(sql`
+      SELECT 
+        os.step_key,
+        os.title,
+        os.category,
+        COUNT(uo.user_id) as total_attempts,
+        COUNT(CASE WHEN uo.is_completed = true THEN 1 END) as completions,
+        ROUND(
+          COUNT(CASE WHEN uo.is_completed = true THEN 1 END) * 100.0 / 
+          NULLIF(COUNT(uo.user_id), 0), 2
+        ) as completion_rate,
+        AVG(EXTRACT(EPOCH FROM (uo.completed_at - uo.created_at))/60) as avg_completion_time_minutes
+      FROM onboarding_steps os
+      LEFT JOIN user_onboarding uo ON os.step_key = uo.step_key
+      GROUP BY os.step_key, os.title, os.category, os.order_index
+      ORDER BY os.order_index
+    `);
+
+    // Get overall platform statistics
+    const overallStats = await db.execute(sql`
+      SELECT 
+        COUNT(DISTINCT u.id) as total_users,
+        COUNT(DISTINCT uo.user_id) as users_started_onboarding,
+        COUNT(DISTINCT CASE WHEN uo.step_key = 'complete_onboarding' AND uo.is_completed = true THEN uo.user_id END) as users_completed_onboarding,
+        ROUND(
+          COUNT(DISTINCT CASE WHEN uo.step_key = 'complete_onboarding' AND uo.is_completed = true THEN uo.user_id END) * 100.0 / 
+          NULLIF(COUNT(DISTINCT u.id), 0), 2
+        ) as overall_completion_rate
+      FROM users u
+      LEFT JOIN user_onboarding uo ON u.id = uo.user_id
+    `);
+
+    res.status(200).json({
+      success: true,
+      data: {
+        stepAnalytics: stepAnalytics.rows,
+        overallStats: overallStats.rows[0],
+        generatedAt: new Date().toISOString()
+      }
+    });
+  } catch (error) {
+    console.error("Error getting analytics:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to get onboarding analytics"
+    });
+  }
+};
