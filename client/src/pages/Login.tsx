@@ -33,13 +33,15 @@ function Login() {
     setError('');
 
     try {
-      const response = await login(email, password);
+      const response = await login(email, password); // ✅ Returns { token, user }
       playSound('login');
-      
-      // Role-based redirection
-      const userRole = response.user?.role || 'user';
-      
-      switch (userRole) {
+
+      // Store token and role
+      localStorage.setItem('token', response.token);
+      localStorage.setItem('role', response.user.role);
+
+      // ✅ Role-based redirection
+      switch (response.user.role) {
         case 'admin':
           navigate('/admin-dashboard');
           break;
@@ -51,13 +53,13 @@ function Login() {
           break;
         default:
           navigate('/dashboard');
-          break;
       }
     } catch (err: any) {
       console.error('Login error:', err);
-      const errorMessage = err.response?.data?.message || 
-                          err.message || 
-                          'Login failed. Please check your credentials.';
+      const errorMessage =
+        err.response?.data?.message ||
+        err.message ||
+        'Login failed. Please check your credentials.';
       setError(errorMessage);
       playSound('error');
     } finally {

@@ -80,6 +80,38 @@ function App() {
               <Route path="/micro-interactions-demo" element={<Layout><MicroInteractionsDemo /></Layout>} />
               <Route path="/sound-effects-demo" element={<Layout><SoundEffectsDemo /></Layout>} />
 
+              {/* Role-based Dashboard Routes */}
+              <Route
+                path="/admin-dashboard"
+                element={
+                  <Layout>
+                    <RoleGuard requiredRoles={["admin"]}>
+                      <AdminDashboard />
+                    </RoleGuard>
+                  </Layout>
+                }
+              />
+              <Route
+                path="/moderator-dashboard"
+                element={
+                  <Layout>
+                    <RoleGuard requiredRoles={["moderator"]}>
+                      <AdminDashboard />
+                    </RoleGuard>
+                  </Layout>
+                }
+              />
+              <Route
+                path="/vip-dashboard"
+                element={
+                  <Layout>
+                    <RoleGuard requiredRoles={["vip"]}>
+                      <Dashboard />
+                    </RoleGuard>
+                  </Layout>
+                }
+              />
+
               {/* Admin Routes */}
               <Route
                 path="/admin"
