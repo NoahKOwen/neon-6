@@ -23,8 +23,13 @@ interface MiningStatus {
   message?: string;
 }
 
+interface WalletBalance {
+  balance: number;
+}
+
 export default function Mining() {
   const [status, setStatus] = useState<MiningStatus | null>(null);
+  const [walletBalance, setWalletBalance] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -38,6 +43,7 @@ export default function Mining() {
       return;
     }
     fetchMiningStatus();
+    fetchWalletBalance();
   }, [navigate]);
 
   // Auto-refresh timer every second
@@ -80,6 +86,22 @@ export default function Mining() {
       setMessage("Failed to fetch mining status");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchWalletBalance = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${window.location.origin}/api/wallet-module/wallet`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        setWalletBalance(data.data?.balance || 0);
+      }
+    } catch (error) {
+      console.error("Failed to fetch wallet balance:", error);
     }
   };
 
@@ -142,6 +164,7 @@ export default function Mining() {
       if (res.ok) {
         setMessage(`🎉 Claimed ${data.reward?.totalReward || 'your'} XNRT rewards!`);
         fetchMiningStatus();
+        fetchWalletBalance(); // Refresh wallet balance after claiming
       } else {
         setMessage(data.error || "Failed to claim rewards");
       }
@@ -237,6 +260,33 @@ export default function Mining() {
               </div>
             </div>
           )}
+
+          {/* Wallet Balance Display */}
+          <div className="relative">
+            <div className="absolute inset-0 bg-gradient-to-r from-green-500 to-emerald-500 rounded-xl blur-lg opacity-50"></div>
+            <div className="relative bg-black/40 backdrop-blur-sm border border-green-500/30 rounded-xl p-6 shadow-2xl">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="relative">
+                    <div className="absolute inset-0 bg-gradient-to-r from-green-400 to-emerald-400 rounded-lg blur-lg opacity-75"></div>
+                    <div className="relative bg-gradient-to-r from-green-400 to-emerald-400 p-2 rounded-lg">
+                      <Coins className="w-6 h-6 text-white" />
+                    </div>
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold text-white">Current XNRT Balance</h3>
+                    <p className="text-green-300 text-sm">Available for staking and transactions</p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-3xl font-bold text-green-300">
+                    {walletBalance.toLocaleString()}
+                  </div>
+                  <div className="text-green-400 text-sm font-medium">XNRT</div>
+                </div>
+              </div>
+            </div>
+          </div>
 
           {/* Main Mining Card */}
           <Card className="relative shadow-2xl border-0 bg-black/40 backdrop-blur-sm border border-white/20 overflow-hidden">
