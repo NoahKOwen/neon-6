@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { authenticateToken } from '../middleware/auth';
-import { getUserAchievements, claimAchievement, getAllAchievements, getAchievementStats } from '../controllers/achievements.controller';
+import { getUserAchievements, claimAchievement, getAllAchievements, getAchievementStats, refreshMiningAchievements } from '../controllers/achievements.controller';
 
 const router = Router();
 
@@ -12,6 +12,9 @@ router.post('/claim/:achievementId', authenticateToken, claimAchievement);
 
 // Get achievement stats
 router.get('/stats', authenticateToken, getAchievementStats);
+
+// Refresh mining achievement progress
+router.post('/refresh-mining', authenticateToken, refreshMiningAchievements);
 
 // Get all achievements (for admin or public view)
 router.get('/', getAllAchievements);

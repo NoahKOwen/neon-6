@@ -5,6 +5,7 @@ import { db } from "../db";
 import { miningSessions, xnrtWallets } from "@shared/schema";
 import { eq, and } from "drizzle-orm";
 import { z } from "zod";
+import { updateAchievementProgress } from "../controllers/achievements.controller";
 
 const router = Router();
 
@@ -212,6 +213,20 @@ router.post(
         .update(miningSessions)
         .set({ status: "claimed" })
         .where(eq(miningSessions.id, activeMining.id));
+
+      // Count total completed mining sessions for achievements
+      const completedSessions = await db
+        .select()
+        .from(miningSessions)
+        .where(
+          and(
+            eq(miningSessions.userId, userId),
+            eq(miningSessions.status, "claimed")
+          )
+        );
+
+      // Update achievement progress for mining sessions
+      await updateAchievementProgress(userId, "mining_sessions", completedSessions.length);
 
       res.json({
         message: "Mining rewards claimed successfully",

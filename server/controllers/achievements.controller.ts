@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { db } from '../db';
-import { achievements, userAchievements, xnrtWallets } from '../../shared/schema';
+import { achievements, userAchievements, xnrtWallets, miningSessions } from '../../shared/schema';
 import { eq, and, sql } from 'drizzle-orm';
 
 interface AuthenticatedRequest extends Request {
@@ -321,5 +321,39 @@ export async function getAchievementStats(req: AuthenticatedRequest, res: Respon
   } catch (error) {
     console.error('Error fetching achievement stats:', error);
     res.status(500).json({ error: 'Failed to fetch achievement stats' });
+  }
+}
+
+// Refresh mining achievement progress for current user
+export async function refreshMiningAchievements(req: AuthenticatedRequest, res: Response) {
+  try {
+    const userId = req.user?.userId || req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ error: 'User not authenticated' });
+    }
+
+    // Count total completed mining sessions
+    const completedSessions = await db
+      .select()
+      .from(miningSessions)
+      .where(
+        and(
+          eq(miningSessions.userId, userId),
+          eq(miningSessions.status, "claimed")
+        )
+      );
+
+    // Update achievement progress for mining sessions
+    await updateAchievementProgress(userId, "mining_sessions", completedSessions.length);
+
+    res.json({
+      success: true,
+      message: 'Mining achievements refreshed successfully',
+      completedSessions: completedSessions.length
+    });
+
+  } catch (error) {
+    console.error('Error refreshing mining achievements:', error);
+    res.status(500).json({ error: 'Failed to refresh mining achievements' });
   }
 }
