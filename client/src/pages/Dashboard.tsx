@@ -25,7 +25,8 @@ import {
   Zap,
   Shield,
   ArrowRight,
-  Flame
+  Flame,
+  DollarSign
 } from "lucide-react";
 import api from "../api";
 import { ReferralEarnings } from "../components/ReferralEarnings";
@@ -94,7 +95,7 @@ function Dashboard() {
             <div className="absolute top-1/4 right-1/3 w-1 h-1 bg-purple-400/40 rounded-full animate-bounce" style={{animationDelay: '0.5s'}}></div>
             <div className="absolute bottom-1/4 left-1/3 w-1.5 h-1.5 bg-pink-400/35 rounded-full animate-bounce" style={{animationDelay: '1s'}}></div>
           </div>
-          
+
           <div className="relative">
             <div className="inline-flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 rounded-full border border-white/30 backdrop-blur-sm shadow-lg">
               <Sparkles className="h-5 w-5 text-blue-600 animate-pulse" />
@@ -104,14 +105,14 @@ function Dashboard() {
               <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
             </div>
           </div>
-          
+
           <div className="space-y-4">
             <h1 className="text-6xl md:text-7xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent leading-tight">
               Welcome back, {userInfo?.email?.split("@")[0]}!
             </h1>
             <div className="w-24 h-1 bg-gradient-to-r from-blue-500 to-purple-500 mx-auto rounded-full"></div>
           </div>
-          
+
           <p className="text-gray-600 dark:text-gray-300 text-xl md:text-2xl max-w-3xl mx-auto leading-relaxed font-light">
             Track your XNRT portfolio and explore staking opportunities with our
             <span className="font-semibold text-blue-600"> advanced platform</span>
@@ -124,7 +125,7 @@ function Dashboard() {
           <Card className="relative border-0 shadow-2xl bg-gradient-to-br from-blue-50/80 via-white to-blue-50/50 dark:from-blue-950/50 dark:via-slate-900 dark:to-blue-950/30 backdrop-blur-xl hover:shadow-3xl transition-all duration-500 group overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-cyan-500/5 group-hover:from-blue-500/10 group-hover:to-cyan-500/10 transition-all duration-500"></div>
             <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-blue-400/20 to-transparent rounded-bl-full"></div>
-            
+
             <CardHeader className="relative flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide">
                 Total Balance
@@ -169,7 +170,7 @@ function Dashboard() {
           <Card className="relative border-0 shadow-2xl bg-gradient-to-br from-green-50/80 via-white to-emerald-50/50 dark:from-green-950/50 dark:via-slate-900 dark:to-emerald-950/30 backdrop-blur-xl hover:shadow-3xl transition-all duration-500 group overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-br from-green-500/5 via-transparent to-emerald-500/5 group-hover:from-green-500/10 group-hover:to-emerald-500/10 transition-all duration-500"></div>
             <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-green-400/20 to-transparent rounded-bl-full"></div>
-            
+
             <CardHeader className="relative flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide">
                 Active Stakes
@@ -195,7 +196,7 @@ function Dashboard() {
           <Card className="relative border-0 shadow-2xl bg-gradient-to-br from-yellow-50/80 via-white to-orange-50/50 dark:from-yellow-950/50 dark:via-slate-900 dark:to-orange-950/30 backdrop-blur-xl hover:shadow-3xl transition-all duration-500 group overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-br from-yellow-500/5 via-transparent to-orange-500/5 group-hover:from-yellow-500/10 group-hover:to-orange-500/10 transition-all duration-500"></div>
             <div className="absolute top-0 right-0 w-28 h-28 bg-gradient-to-bl from-yellow-400/20 to-transparent rounded-bl-full"></div>
-            
+
             <CardHeader className="relative flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide">
                 Total Earnings
@@ -223,7 +224,7 @@ function Dashboard() {
           <Card className="relative border-0 shadow-2xl bg-gradient-to-br from-purple-50/80 via-white to-pink-50/50 dark:from-purple-950/50 dark:via-slate-900 dark:to-pink-950/30 backdrop-blur-xl hover:shadow-3xl transition-all duration-500 group overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-transparent to-pink-500/5 group-hover:from-purple-500/10 group-hover:to-pink-500/10 transition-all duration-500"></div>
             <div className="absolute top-0 right-0 w-26 h-26 bg-gradient-to-bl from-purple-400/20 to-transparent rounded-bl-full"></div>
-            
+
             <CardHeader className="relative flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide">
                 Referrals
