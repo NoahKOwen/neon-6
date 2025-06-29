@@ -87,7 +87,7 @@ function Dashboard() {
       <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-tr from-blue-500/5 via-transparent to-purple-500/5 pointer-events-none"></div>
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Admin Quick Access */}
-        {userProfile?.role === "admin" && (
+        {(userProfile?.role === "admin" || userInfo?.role === "admin") && (
           <div className="flex justify-end mb-4">
             <Link 
               to="/admin"
@@ -97,6 +97,15 @@ function Dashboard() {
               Admin Dashboard
               <ArrowRight className="w-4 h-4" />
             </Link>
+          </div>
+        )}
+
+        {/* Debug Info - Remove this after testing */}
+        {process.env.NODE_ENV === 'development' && (
+          <div className="fixed top-0 left-0 bg-black text-white p-2 text-xs z-50">
+            UserProfile: {JSON.stringify(userProfile)}
+            <br />
+            UserInfo: {JSON.stringify(userInfo)}
           </div>
         )}
 
