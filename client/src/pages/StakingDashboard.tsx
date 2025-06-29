@@ -208,7 +208,7 @@ export default function StakingDashboard() {
       <div className="flex items-center justify-center min-h-[600px]">
         <div className="flex flex-col items-center space-y-4">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-          <p className="text-gray-600">Loading your staking dashboard...</p>
+          <p className="text-gray-600">Loading your achievements...</p>
         </div>
       </div>
     );
@@ -243,7 +243,7 @@ export default function StakingDashboard() {
               <ArrowLeft className="w-5 h-5" />
               Back to Dashboard
             </Link>
-            <h1 className="text-xl font-semibold text-gray-900">Staking Dashboard</h1>
+            <h1 className="text-xl font-semibold text-gray-900">Achievements</h1>
             <div></div> {/* Spacer for flexbox alignment */}
           </div>
         </div>

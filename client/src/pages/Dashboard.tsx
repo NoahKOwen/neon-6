@@ -306,7 +306,7 @@ function Dashboard() {
                 <div className="p-2 bg-purple-500/20 rounded-xl group-hover:bg-purple-500/30 transition-colors animate-float">
                   <Award className="h-6 w-6" />
                 </div>
-                Staking Dashboard
+                Achievements
               </CardTitle>
               <CardDescription className="text-purple-700 text-base">
                 Track achievements, view progress badges, and monitor your staking milestones
