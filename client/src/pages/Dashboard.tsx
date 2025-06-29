@@ -22,13 +22,11 @@ import {
 
   Eye,
   EyeOff,
-  Sparkles,
   Zap,
   Shield,
   ArrowRight,
   Flame,
-  DollarSign,
-  Volume2
+  DollarSign
 } from "lucide-react";
 import api from "../api";
 import { ReferralEarnings } from "../components/ReferralEarnings";
@@ -485,59 +483,7 @@ function Dashboard() {
           {/* Onboarding Tutorial */}
           <OnboardingCard />
 
-          {/* Micro-Interactions Demo */}
-          <Card className="border-0 shadow-xl bg-gradient-to-br from-pink-50 via-purple-50 to-indigo-50 hover:shadow-2xl transition-all duration-500 hover:scale-[1.02] group overflow-hidden relative">
-            <div className="absolute inset-0 bg-gradient-to-br from-pink-500/10 to-indigo-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            <CardHeader className="relative z-10">
-              <CardTitle className="flex items-center gap-3 text-purple-900 text-xl">
-                <div className="p-2 bg-purple-500/20 rounded-xl group-hover:bg-purple-500/30 transition-colors animate-float">
-                  <Sparkles className="h-6 w-6" />
-                </div>
-                Design System
-              </CardTitle>
-              <CardDescription className="text-purple-700 text-base">
-                Explore our comprehensive micro-interaction design system with animations, tooltips, and UI feedback
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="relative z-10">
-              <Link to="/micro-interactions-demo">
-                <Button 
-                  onClick={() => playSound('click')}
-                  className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold py-3 shadow-lg hover:shadow-xl transition-all duration-300"
-                >
-                  View Demo
-                  <ArrowUpRight className="ml-2 h-4 w-4" />
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
 
-          {/* Sound Effects Demo */}
-          <Card className="border-0 shadow-xl bg-gradient-to-br from-indigo-50 via-blue-50 to-cyan-50 hover:shadow-2xl transition-all duration-500 hover:scale-[1.02] group overflow-hidden relative">
-            <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 to-cyan-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            <CardHeader className="relative z-10">
-              <CardTitle className="flex items-center gap-3 text-indigo-900 text-xl">
-                <div className="p-2 bg-indigo-500/20 rounded-xl group-hover:bg-indigo-500/30 transition-colors animate-float">
-                  <Volume2 className="h-6 w-6" />
-                </div>
-                Sound Effects
-              </CardTitle>
-              <CardDescription className="text-indigo-700 text-base">
-                Experience gamification sound effects system with contextual audio feedback for all user interactions
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="relative z-10">
-              <Link to="/sound-effects-demo">
-                <Button 
-                  onClick={() => playSound('notification')}
-                  className="w-full bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-700 hover:to-cyan-700 text-white font-semibold py-3 shadow-lg hover:shadow-xl transition-all duration-300"
-                >
-                  Test Sounds
-                  <ArrowUpRight className="ml-2 h-4 w-4" />
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
         </div>
 
         {/* Reward System Audit Section */}
