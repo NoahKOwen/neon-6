@@ -98,7 +98,10 @@ export default function Mining() {
 
       if (res.ok) {
         const data = await res.json();
+        console.log("Wallet balance data:", data);
         setWalletBalance(data.data?.balance || 0);
+      } else {
+        console.error("Failed to fetch wallet balance - status:", res.status);
       }
     } catch (error) {
       console.error("Failed to fetch wallet balance:", error);
