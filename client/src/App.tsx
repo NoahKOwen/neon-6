@@ -3,7 +3,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from "./contexts/AuthContext";
-import { NotificationProvider } from "./contexts/NotificationContext";
+import { NotificationProvider } from "./contexts/SimpleNotificationContext";
 import { SoundProvider } from "./hooks/useSoundContext";
 import { RoleGuard } from "./components/RoleGuard";
 import { Layout } from "./components/Layout";
