@@ -5,7 +5,7 @@ import API from "../api";
 import { Zap, TrendingUp, Clock, DollarSign, Target, Sparkles, Star, Crown, Gem, RefreshCw } from "lucide-react";
 
 interface StakingTier {
-  id: number;
+  id: string | number;
   name: string;
   minAmount: number;
   maxAmount: number;
@@ -66,34 +66,59 @@ const Stake: React.FC = () => {
       ]);
 
       // Handle unified API response format
-      const tiersData = tiersResponse.data?.success ? tiersResponse.data.data.tiers : (tiersResponse.data?.tiers || tiersResponse.data || []);
+      const rawTiersData = tiersResponse.data?.success ? tiersResponse.data.data.tiers : (tiersResponse.data?.tiers || tiersResponse.data || []);
       const stakesData = stakesResponse.data?.success ? stakesResponse.data.data.positions : (stakesResponse.data?.stakes || stakesResponse.data || []);
 
-      // Validate and set tiers
-      if (Array.isArray(tiersData)) {
-        setTiers(tiersData.filter(tier => 
-          tier && 
-          typeof tier.id === 'number' && 
-          typeof tier.name === 'string' &&
-          typeof tier.minAmount === 'number' &&
-          typeof tier.maxAmount === 'number' &&
-          typeof tier.durationDays === 'number' &&
-          typeof tier.roiPercent !== 'undefined'
-        ));
+      // Transform API data to frontend format
+      let transformedTiers = [];
+      if (Array.isArray(rawTiersData)) {
+        transformedTiers = rawTiersData
+          .filter(tier => tier && tier.isActive)
+          .map(tier => ({
+            id: tier.id,
+            name: tier.name,
+            minAmount: tier.minXNRT || tier.minAmount || 0,
+            maxAmount: tier.maxXNRT || tier.maxAmount || 0,
+            durationDays: tier.durationDays || 0,
+            roiPercent: tier.dailyRate || tier.roiPercent || 0
+          }))
+          .filter(tier => 
+            tier.name && 
+            tier.minAmount >= 0 && 
+            tier.maxAmount > 0 && 
+            tier.durationDays > 0
+          );
+        
+        setTiers(transformedTiers);
+        console.log('Transformed tiers:', transformedTiers);
       }
 
-      // Validate and set stakes
+      // Transform and set stakes data
       if (Array.isArray(stakesData)) {
-        setStakes(stakesData.filter(stake => 
-          stake && 
-          typeof stake.id === 'number' &&
-          typeof stake.amount === 'number'
-        ));
+        const transformedStakes = stakesData
+          .filter(stake => stake && stake.id)
+          .map(stake => ({
+            id: stake.id,
+            amount: stake.amount || 0,
+            startDate: stake.startDate || stake.createdAt,
+            endDate: stake.endDate || stake.maturesAt,
+            status: stake.status || 'active',
+            claimStatus: stake.claimStatus || stake.status,
+            tierName: stake.tierName || stake.planName || 'Unknown',
+            roiPercent: stake.roiPercent || stake.expectedReturn || 0,
+            durationDays: stake.durationDays || 0
+          }));
+        
+        setStakes(transformedStakes);
+        console.log('Transformed stakes:', transformedStakes);
       }
 
+      const tierCount = Array.isArray(rawTiersData) ? rawTiersData.length : 0;
+      const stakeCount = Array.isArray(stakesData) ? stakesData.length : 0;
+      
       toast({
         title: "Data loaded successfully",
-        description: `Found ${tiersData.length} tiers and ${stakesData.length} stakes`,
+        description: `Found ${tierCount} tiers and ${stakeCount} stakes`,
       });
 
     } catch (error) {
