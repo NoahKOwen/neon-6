@@ -33,9 +33,26 @@ function Login() {
     setError('');
 
     try {
-      await login(email, password);
+      const response = await login(email, password);
       playSound('login');
-      navigate('/dashboard');
+      
+      // Role-based redirection
+      const userRole = response.user?.role || 'user';
+      
+      switch (userRole) {
+        case 'admin':
+          navigate('/admin-dashboard');
+          break;
+        case 'moderator':
+          navigate('/moderator-dashboard');
+          break;
+        case 'vip':
+          navigate('/vip-dashboard');
+          break;
+        default:
+          navigate('/dashboard');
+          break;
+      }
     } catch (err: any) {
       console.error('Login error:', err);
       const errorMessage = err.response?.data?.message || 

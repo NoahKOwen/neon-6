@@ -147,7 +147,7 @@ export const NotificationProvider = ({ children }: { children: React.ReactNode }
 
     try {
       const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-      const wsUrl = `${protocol}//${window.location.host}/ws/notifications`;
+      const wsUrl = `${protocol}//${window.location.host}/ws/notifications?userId=${userInfo.userId}`;
       
       const newSocket = new WebSocket(wsUrl);
       

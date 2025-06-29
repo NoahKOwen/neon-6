@@ -28,6 +28,8 @@ import onboardingRoutes from "./routes/onboarding.routes";
 import loanRoutes from "./routes/loan.routes";
 import userStatsRoutes from "./routes/userStats.routes";
 import { rewardSyncRoutes } from "./routes/rewardSync.routes";
+import rbacRoutes from "./routes/rbac.routes";
+import { loginController, registerController } from "./controllers/auth.controller";
 // import newStakingRoutes from "./routes/newStaking.routes"; // Temporarily disabled
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -78,47 +80,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/auth/login", async (req, res) => {
-    try {
-      const { email, password } = req.body;
-
-      if (!email || !password) {
-        return res.status(400).json({ message: "Email and password are required" });
-      }
-
-      // Get user by email
-      const user = await storage.getUserByEmail(email);
-      if (!user) {
-        return res.status(401).json({ message: "Invalid credentials" });
-      }
-
-      // Verify password using bcrypt
-      const bcrypt = await import("bcrypt");
-      const isValidPassword = await bcrypt.compare(password, user.password);
-
-      if (!isValidPassword) {
-        return res.status(401).json({ message: "Invalid credentials" });
-      }
-
-      // Generate JWT token
-      const { generateToken } = await import("./utils/jwt");
-      const token = generateToken({
-        userId: user.id,
-        email: user.email,
-        role: user.role || "user",
-      });
-
-      const { password: _, ...userWithoutPassword } = user;
-      res.json({
-        message: "Login successful",
-        token,
-        user: userWithoutPassword,
-      });
-    } catch (error) {
-      console.error("Login error:", error);
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
+  app.post("/api/auth/login", loginController);
+  app.post("/api/auth/register", registerController);
+  
+  // RBAC routes
+  app.use("/api/auth", rbacRoutes);
 
   // Protected route example
   app.get("/api/protected", authenticateToken, async (req: AuthenticatedRequest, res) => {

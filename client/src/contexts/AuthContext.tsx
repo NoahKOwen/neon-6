@@ -53,7 +53,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const fetchUserInfo = async (authToken: string) => {
     try {
-      const response = await fetch("/api/rbac/me", {
+      const response = await fetch("/api/auth/me", {
         headers: {
           Authorization: `Bearer ${authToken}`,
           "Content-Type": "application/json",
@@ -114,7 +114,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return () => clearInterval(interval);
   }, []);
 
-  const login = async (email: string, password: string): Promise<boolean> => {
+  const login = async (email: string, password: string): Promise<any> => {
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
@@ -122,16 +122,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         body: JSON.stringify({ email, password }),
       });
 
-      if (!res.ok) return false;
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || 'Login failed');
+      }
 
-      const { token: newToken } = await res.json();
+      const response = await res.json();
+      const { token: newToken } = response;
       localStorage.setItem("token", newToken);
       setToken(newToken);
       await fetchUserInfo(newToken);
-      return true;
+      return response;
     } catch (err) {
       console.error("Login failed:", err);
-      return false;
+      throw err;
     }
   };
 
