@@ -5,7 +5,8 @@ import {
   userStreaks, 
   streakActivities, 
   streakRewards, 
-  streakMilestones
+  streakMilestones,
+  users
 } from '../../shared/schema';
 
 interface AuthenticatedRequest extends Request {
@@ -148,12 +149,15 @@ export async function getStreakLeaderboard(req: AuthenticatedRequest, res: Respo
     const leaderboard = await db
       .select({
         userId: userStreaks.userId,
+        username: users.username,
+        email: users.email,
         streakType: userStreaks.streakType,
         currentStreak: userStreaks.currentStreak,
         longestStreak: userStreaks.longestStreak,
         totalActiveDays: userStreaks.totalActiveDays
       })
       .from(userStreaks)
+      .innerJoin(users, eq(userStreaks.userId, users.id))
       .where(eq(userStreaks.isActive, true))
       .orderBy(desc(userStreaks.longestStreak))
       .limit(Number(limit));

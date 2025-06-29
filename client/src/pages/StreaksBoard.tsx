@@ -48,7 +48,7 @@ const StreaksBoard = () => {
     queryKey: ['streaks', 'user'],
     queryFn: async () => {
       const response = await api.get('/streaks/user');
-      return response.data;
+      return response.data?.data || [];
     },
   });
 
@@ -57,7 +57,7 @@ const StreaksBoard = () => {
     queryKey: ['streaks', 'milestones'],
     queryFn: async () => {
       const response = await api.get('/streaks/milestones');
-      return response.data;
+      return response.data?.data || [];
     },
   });
 
@@ -66,7 +66,7 @@ const StreaksBoard = () => {
     queryKey: ['streaks', 'leaderboard'],
     queryFn: async () => {
       const response = await api.get('/streaks/leaderboard');
-      return response.data;
+      return response.data?.data || [];
     },
   });
 
