@@ -468,13 +468,7 @@ export const xnrtWalletsRelations = relations(xnrtWallets, ({ one }) => ({
   user: one(users, { fields: [xnrtWallets.userId], references: [users.id] }),
 }));
 
-export const stakesRelations = relations(stakes, ({ one }) => ({
-  user: one(users, { fields: [stakes.userId], references: [users.id] }),
-  tier: one(stakingTiers, {
-    fields: [stakes.tierId],
-    references: [stakingTiers.id],
-  }),
-}));
+// Legacy stakesRelations removed - using stakingPositions instead
 
 export const stakingPlansRelations = relations(stakingPlans, ({ many }) => ({
   positions: many(stakingPositions),
@@ -617,15 +611,7 @@ export const insertDepositSchema = createInsertSchema(deposits).omit({
   createdAt: true,
 });
 
-export const insertStakeSchema = createInsertSchema(stakes).omit({
-  id: true,
-  startDate: true,
-  endDate: true,
-});
-
-export const insertStakingTierSchema = createInsertSchema(stakingTiers).omit({
-  id: true,
-});
+// Legacy stake schemas removed - using stakingPositions instead
 
 export const insertWithdrawalSchema = createInsertSchema(withdrawals).omit({
   id: true,
@@ -928,8 +914,9 @@ export type User = typeof users.$inferSelect;
 export type Deposit = typeof deposits.$inferSelect;
 export type Wallet = typeof wallets.$inferSelect;
 export type XnrtWallet = typeof xnrtWallets.$inferSelect;
-export type StakingTier = typeof stakingTiers.$inferSelect;
-export type Stake = typeof stakes.$inferSelect;
+// Legacy types removed - using new unified staking types
+export type StakingTier = typeof stakingPlans.$inferSelect; // Backward compatibility
+export type Stake = typeof stakingPositions.$inferSelect; // Backward compatibility
 export type ReferralReward = typeof referralRewards.$inferSelect;
 export type ReferralConfig = typeof referralConfig.$inferSelect;
 export type Withdrawal = typeof withdrawals.$inferSelect;

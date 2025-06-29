@@ -1,5 +1,5 @@
 import { db } from "../db";
-import { stakes, stakingTiers, xnrtWallets } from "../../shared/schema";
+import { stakingPositions, stakingPlans, xnrtWallets } from "../../shared/schema";
 import { eq, and, lte } from "drizzle-orm";
 
 const stakingMaturityChecker = async () => {

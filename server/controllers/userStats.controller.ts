@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import { db } from '../db';
 import { 
   xnrtWallets, 
-  stakes, 
+  stakingPositions, 
   referralRewards, 
   taskSubmissions,
   taskTemplates, 
@@ -34,10 +34,10 @@ export async function getUserStats(req: AuthenticatedRequest, res: Response) {
     const stakesResult = await db
       .select({
         count: sql<number>`COUNT(*)`,
-        totalStaked: sql<number>`COALESCE(SUM(${stakes.amount}), 0)`
+        totalStaked: sql<number>`COALESCE(SUM(${stakingPositions.amount}), 0)`
       })
-      .from(stakes)
-      .where(eq(stakes.userId, userId));
+      .from(stakingPositions)
+      .where(eq(stakingPositions.userId, userId));
 
     const activeStakes = stakesResult[0]?.count || 0;
     const totalStaked = stakesResult[0]?.totalStaked || 0;
