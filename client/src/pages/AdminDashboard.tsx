@@ -46,11 +46,14 @@ export default function AdminDashboard() {
   const fetchAdminData = async () => {
     try {
       const token = localStorage.getItem("token");
-      const [summaryRes, leaderboardRes] = await Promise.all([
+      const [summaryRes, leaderboardRes, statsRes] = await Promise.all([
         fetch("/api/admin/summary", {
           headers: { Authorization: `Bearer ${token}` },
         }),
         fetch("/api/leaderboard", {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        fetch("/api/admin/stats", {
           headers: { Authorization: `Bearer ${token}` },
         }),
       ]);

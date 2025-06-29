@@ -31,7 +31,7 @@ import { rewardSyncRoutes } from "./routes/rewardSync.routes";
 export async function registerRoutes(app: Express): Promise<Server> {
   // New wallet module routes (must be before general /api routes)
   app.use("/api/wallet-module", generalLimiter, walletSimpleRoutes);
-  
+
   // Core API routes
   app.use("/api/wallet", generalLimiter, walletRoutes);
   app.use("/api/checkin", generalLimiter, checkinRoutes);
@@ -148,7 +148,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/admin", adminMiningRoutes);
   app.use("/api/deposit", depositRoutesNew); // Corrected usage
   app.use("/api/withdrawal", (await import("./routes/withdrawal.routes")).default);
-  
+
   app.use("/api/achievements", achievementsRoutes);
   app.use("/api/tasks", tasksRoutes);
   app.use("/api/streaks", streaksRoutes);
