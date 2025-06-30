@@ -62,16 +62,16 @@ export function StakingPlansGrid({ plans }: StakingPlansGridProps) {
 
   // Calculate ROI percentage from daily rate
   const calculateROI = (plan: StakingPlan) => {
-    const dailyRatePercent = (plan.dailyRate / 10) / 100; // Convert to percentage (dailyRate is stored as integer)
-    const totalROI = dailyRatePercent * plan.durationDays * 100;
+    // ROI = (dailyRate / 10000) * durationDays * 100 to get percentage
+    const totalROI = (plan.dailyRate / 10000) * plan.durationDays * 100;
     return totalROI.toFixed(2);
   };
 
   // Calculate expected rewards
   const calculateRewards = (plan: StakingPlan, amount: number) => {
+    // Formula: (amount / 10000) * dailyRate * durationDays
     const normalizedAmount = amount / 10000;
-    const actualDailyRate = plan.dailyRate / 10;
-    const totalReward = normalizedAmount * actualDailyRate * plan.durationDays;
+    const totalReward = normalizedAmount * plan.dailyRate * plan.durationDays;
     return Math.floor(totalReward);
   };
 

@@ -2,7 +2,7 @@ import { Router, Response } from "express";
 import { authenticateToken, AuthenticatedRequest } from "../middleware/auth";
 import { requirePermission, PERMISSIONS } from "../middleware/rbac";
 import { db } from "../db";
-import { stakes, stakingTiers, xnrtWallets } from "@shared/schema";
+import { stakingPositions, stakingPlans, xnrtWallets } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 

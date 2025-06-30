@@ -14,6 +14,7 @@ interface StakingPlan {
   maxXNRT: number;
   tier: string;
   isActive: boolean;
+  calculatedROI?: number; // NEW: Injected manually below
 }
 
 export default function StakingPlans() {
@@ -21,19 +22,23 @@ export default function StakingPlans() {
     queryKey: ['/api/unified/staking-tiers'],
   });
 
-  const plans: StakingPlan[] = plansData?.data?.tiers || [];
+  // Extract raw plans
+  const rawPlans: StakingPlan[] = plansData?.data?.tiers || [];
+
+  // Add calculated ROI to each plan (dailyRate is per 10K, so we divide by 10000)
+  const plans: StakingPlan[] = rawPlans.map(plan => ({
+    ...plan,
+    calculatedROI: ((plan.dailyRate / 10000) * plan.durationDays * 100),
+  }));
 
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-6">
         <div className="max-w-7xl mx-auto">
-          {/* Header Skeleton */}
           <div className="text-center mb-12">
             <Skeleton className="h-12 w-96 mx-auto mb-4" />
             <Skeleton className="h-6 w-[600px] mx-auto" />
           </div>
-
-          {/* Cards Skeleton */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {Array.from({ length: 8 }).map((_, i) => (
               <Card key={i} className="border-slate-700 bg-slate-800/50">
@@ -75,18 +80,17 @@ export default function StakingPlans() {
     );
   }
 
-  // Calculate stats for header
+  // Stats
   const totalPlans = plans.length;
   const shortestDuration = Math.min(...plans.map(p => p.durationDays));
   const longestDuration = Math.max(...plans.map(p => p.durationDays));
-  const highestROI = Math.max(...plans.map(p => (p.dailyRate / 10) * p.durationDays));
+  const highestROI = Math.max(...plans.map(p => p.calculatedROI ?? 0));
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-6">
       <div className="max-w-7xl mx-auto">
         {/* Header Section */}
         <div className="text-center mb-12">
-          {/* Decorative elements */}
           <div className="flex items-center justify-center gap-4 mb-8">
             <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse" />
             <div className="h-px w-8 bg-gradient-to-r from-transparent via-blue-400 to-transparent" />
@@ -94,11 +98,11 @@ export default function StakingPlans() {
             <div className="h-px w-8 bg-gradient-to-r from-transparent via-purple-400 to-transparent" />
             <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse" />
           </div>
-          
+
           <h1 className="text-5xl font-bold mb-6 bg-gradient-to-r from-blue-400 via-purple-500 to-pink-500 bg-clip-text text-transparent">
             Staking Plans
           </h1>
-          
+
           <p className="text-xl text-slate-300 max-w-4xl mx-auto leading-relaxed mb-8">
             Choose from our{" "}
             <span className="text-blue-400 font-semibold">{totalPlans} premium staking plans</span>. 
@@ -117,7 +121,7 @@ export default function StakingPlans() {
                 <div className="text-sm text-slate-400">Active Plans</div>
               </CardContent>
             </Card>
-            
+
             <Card className="border-slate-700 bg-slate-800/50">
               <CardContent className="p-6 text-center">
                 <DollarSign className="h-8 w-8 text-green-400 mx-auto mb-2" />
@@ -125,7 +129,7 @@ export default function StakingPlans() {
                 <div className="text-sm text-slate-400">Highest ROI</div>
               </CardContent>
             </Card>
-            
+
             <Card className="border-slate-700 bg-slate-800/50">
               <CardContent className="p-6 text-center">
                 <Zap className="h-8 w-8 text-purple-400 mx-auto mb-2" />
