@@ -45,6 +45,7 @@ import Loan from "./pages/Loan";
 import MicroInteractionsDemo from "./pages/MicroInteractionsDemo";
 import SoundEffectsDemo from "./pages/SoundEffectsDemo";
 import ROICalculatorPage from "./pages/ROICalculatorPage";
+import StakingPlans from "./pages/StakingPlans";
 
 function App() {
   return (
@@ -198,6 +199,7 @@ function App() {
 
               {/* Miscellaneous Routes */}
               <Route path="/enhanced-staking" element={<Layout><EnhancedStaking /></Layout>} />
+              <Route path="/staking-plans" element={<Layout><StakingPlans /></Layout>} />
               <Route path="/admin/staking-plans" element={<Layout><AdminStakingPlans /></Layout>} />
 
               {/* 404 Page */}

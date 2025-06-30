@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import StakingTierCard from "@/components/StakingTierCard";
+import { TierSelector } from "@/components/TierSelector";
 import { triggerAchievementConfetti, triggerEpicConfetti } from "@/components/ConfettiAnimation";
 import {
   DollarSign,
@@ -146,7 +147,7 @@ const EnhancedStaking: React.FC = () => {
     }
 
     createStakeMutation.mutate({
-      planId: selectedTier.id,
+      planId: String(selectedTier.id),
       amount: stakeAmount,
     });
   };
@@ -237,17 +238,27 @@ const EnhancedStaking: React.FC = () => {
 
           {/* Stake Tokens Tab */}
           <TabsContent value="stake" className="space-y-8">
-            {/* Staking Tiers Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {tiers.map((tier: StakingTier) => (
-                <StakingTierCard
-                  key={tier.id}
-                  tier={tier}
-                  isSelected={selectedTier?.id === tier.id}
-                  onSelect={setSelectedTier}
-                />
-              ))}
-            </div>
+            {/* Navigation to Staking Plans */}
+            <Card className="bg-gradient-to-r from-blue-900/20 to-purple-900/20 border-blue-700/30">
+              <CardContent className="p-6 text-center">
+                <h3 className="text-lg font-semibold text-white mb-2">New Card-Based Staking Interface</h3>
+                <p className="text-slate-300 mb-4">Experience our enhanced staking plans with detailed cards and better selection</p>
+                <Button 
+                  onClick={() => window.location.href = '/staking-plans'}
+                  className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                >
+                  <Star className="h-4 w-4 mr-2" />
+                  Try New Staking Plans
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* Tier Selector */}
+            <TierSelector 
+              tiers={tiers}
+              selectedTier={selectedTier}
+              onSelectTier={setSelectedTier}
+            />
 
             {/* Staking Form */}
             {selectedTier && (
