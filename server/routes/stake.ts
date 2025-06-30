@@ -1,6 +1,6 @@
-import { Router, Response } from "express";
+import { Router, Response, NextFunction } from "express";
 import { authenticateToken, AuthenticatedRequest } from "../middleware/auth";
-import { requirePermission, PERMISSIONS } from "../middleware/rbac";
+import { requirePermission } from "../middleware/rbac";
 import { db } from "../db";
 import { stakingPositions, stakingPlans, xnrtWallets } from "@shared/schema";
 import { eq } from "drizzle-orm";
@@ -9,7 +9,7 @@ import { z } from "zod";
 const router = Router();
 
 const stakeSchema = z.object({
-  tierId: z.number().min(1, "Valid tier ID is required"),
+  planId: z.string().min(1, "Valid plan ID is required"),
   amount: z.number().min(1, "Amount must be at least 1 XNRT"),
 });
 
@@ -17,11 +17,11 @@ const stakeSchema = z.object({
 router.post(
   "/stake",
   authenticateToken,
-  requirePermission(PERMISSIONS.STAKE_CREATE),
-  async (req: AuthenticatedRequest, res: Response) => {
+  requirePermission("FINANCIAL_TRANSACTIONS"),
+  async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const validatedData = stakeSchema.parse(req.body);
-      const { tierId, amount } = validatedData;
+      const { planId, amount } = validatedData;
       const userId = req.user!.userId;
 
       // Check user's wallet balance
@@ -33,29 +33,34 @@ router.post(
         return res.status(400).json({ message: "Insufficient XNRT balance" });
       }
 
-      // Verify staking tier exists
-      const tier = await db.query.stakingTiers.findFirst({
-        where: eq(stakingTiers.id, tierId),
+      // Verify staking plan exists
+      const plan = await db.query.stakingPlans.findFirst({
+        where: eq(stakingPlans.id, planId),
       });
 
-      if (!tier) {
-        return res.status(404).json({ message: "Invalid staking tier" });
+      if (!plan) {
+        return res.status(404).json({ message: "Invalid staking plan" });
       }
 
       // Calculate stake end date
       const startDate = new Date();
       const endDate = new Date(startDate);
-      endDate.setDate(startDate.getDate() + (tier.durationDays || 0));
+      endDate.setDate(startDate.getDate() + (plan.durationDays || 0));
 
-      // Create stake record
-      const [stake] = await db
-        .insert(stakes)
+      // Calculate expected reward
+      const normalizedAmount = amount / 10000;
+      const expectedReward = Math.floor(normalizedAmount * plan.dailyRate * plan.durationDays);
+
+      // Create staking position
+      const [position] = await db
+        .insert(stakingPositions)
         .values({
           userId,
-          tierId,
+          planId,
           amount,
           startDate,
           endDate,
+          expectedReward,
         })
         .returning();
 
@@ -68,24 +73,26 @@ router.post(
       res.json({
         message: "Stake created successfully",
         stake: {
-          id: stake.id,
+          id: position.id,
           amount,
-          tier: tier.name,
-          durationDays: tier.durationDays,
-          roiPercent: tier.roiPercent,
-          startDate: stake.startDate,
-          endDate: stake.endDate,
+          planName: plan.name,
+          durationDays: plan.durationDays,
+          dailyRate: plan.dailyRate,
+          expectedReward,
+          startDate: position.startDate,
+          endDate: position.endDate,
         },
       });
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({
+        res.status(400).json({
           message: "Validation error",
           errors: error.errors.map((err) => ({
             field: err.path.join("."),
             message: err.message,
           })),
         });
+        return;
       }
 
       console.error("Stake creation error:", error);
@@ -98,19 +105,19 @@ router.post(
 router.get(
   "/stakes",
   authenticateToken,
-  requirePermission(PERMISSIONS.STAKE_VIEW),
-  async (req: AuthenticatedRequest, res: Response) => {
+  requirePermission("VIEW_STAKES"),
+  async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const userId = req.user!.userId;
 
-      const userStakes = await db.query.stakes.findMany({
-        where: eq(stakes.userId, userId),
+      const userPositions = await db.query.stakingPositions.findMany({
+        where: eq(stakingPositions.userId, userId),
         with: {
-          tier: true,
+          plan: true,
         },
       });
 
-      res.json({ stakes: userStakes });
+      res.json({ stakes: userPositions });
     } catch (error) {
       console.error("Get stakes error:", error);
       res.status(500).json({ message: "Internal server error" });
