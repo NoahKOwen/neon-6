@@ -220,14 +220,15 @@ A complete Express.js backend API with TypeScript, PostgreSQL, JWT authenticatio
 
 ## Recent Changes
 
-- June 30, 2025: API Routing Verification and Clean Tier Data Implementation
-  - Verified active controller routing: ROI Calculator uses UnifiedStaking.controller.ts via /api/unified/staking-tiers
-  - Confirmed clean 11-tier staking system with correct dailyPer10K rates (110-250 range for Elite to Mythic)
-  - Updated EnhancedStaking.tsx to use unified endpoints (/api/unified/staking-tiers, /api/unified/staking)
-  - Fixed staking plan mutations to use planId instead of tierId for proper data structure
-  - Cleaned database to ensure only active clean tier data (Elite: 110, Master: 120, Legend: 130, etc.)
-  - ROI Calculator correctly fetches and maps tier.dailyRate to dailyPer10K for accurate calculations
-  - Both frontend and backend now consistently use stakingPlans table with clean structure
+- June 30, 2025: Backend Clean Tier Data Implementation and Verification
+  - Created comprehensive seedCleanStakingPlans.ts script using clean constants from server/constants/stakingTiers.ts
+  - Successfully seeded database with 12 clean staking tiers: Elite (7d, 9 rate), Master (15d, 11 rate), Legend (21d, 12 rate), Silver (30d, 13 rate), Gold (45d, 15 rate), Platinum (90d, 17 rate), Enhanced Premium (180d, 7 rate), Diamond (120d, 18 rate), Emerald (150d, 19 rate), Ruby (180d, 20 rate), Sapphire (270d, 22 rate), Mythic (365d, 25 rate)
+  - Implemented TierMatchingService for unified tier lookup and validation using clean constants
+  - Enhanced UnifiedStakingService with double validation against both constants and database
+  - Updated calculation methods to handle integer dailyRate values (divided by 10 for actual rate)
+  - Verified complete backend consistency with verification script: all 12 constants synced with database
+  - ROI Calculator and staking operations now use identical clean tier data from unified controller
+  - Fixed staking mutations to use planId structure and proper unified API endpoints
 - June 29, 2025: Role-Based Authentication Redirection Implementation
   - Fixed critical infinite loop issue in NotificationContext causing excessive API calls and system overload
   - Implemented temporary SimpleNotificationContext to stabilize application while maintaining notification functionality

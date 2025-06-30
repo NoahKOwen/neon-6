@@ -1,14 +1,17 @@
 import { db } from '../db';
 import { stakingPlans, stakingPositions, xnrtWallets } from '@shared/schema';
 import { eq, sql, and } from 'drizzle-orm';
+import { TierMatchingService } from './tierMatchingService';
 // import { notificationService } from './notificationService'; // Temporarily disabled
 
 export class UnifiedStakingService {
   // Calculate expected reward based on plan and amount
   static calculateExpectedReward(amount: number, plan: any): number {
-    // Using daily rate calculation: (amount / 10000) * dailyRate * durationDays
+    // Using daily rate calculation: (amount / 10000) * (dailyRate / 10) * durationDays
+    // dailyRate is stored as integer (multiplied by 10), so divide by 10 to get actual rate
     const normalizedAmount = amount / 10000;
-    const totalReward = normalizedAmount * plan.dailyRate * plan.durationDays;
+    const actualDailyRate = plan.dailyRate / 10;
+    const totalReward = normalizedAmount * actualDailyRate * plan.durationDays;
     return Math.floor(totalReward);
   }
 
@@ -35,7 +38,13 @@ export class UnifiedStakingService {
 
     const stakingPlan = plan[0];
 
-    // Validate amount limits
+    // Double validation: Check against both database and constants
+    const constantsValidation = TierMatchingService.validateAmountForTier(amount, stakingPlan.name);
+    if (!constantsValidation.isValid) {
+      throw new Error(constantsValidation.message);
+    }
+
+    // Validate amount limits against database (backup validation)
     if (amount < stakingPlan.minXNRT || amount > stakingPlan.maxXNRT) {
       throw new Error(`Amount must be between ${stakingPlan.minXNRT} and ${stakingPlan.maxXNRT} XNRT`);
     }
