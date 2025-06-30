@@ -50,27 +50,31 @@ const EnhancedStaking: React.FC = () => {
   const queryClient = useQueryClient();
 
   // Fetch staking tiers
-  const { data: tiers = [], isLoading: tiersLoading } = useQuery({
-    queryKey: ["/api/staking-tiers"],
+  const { data: tiersData, isLoading: tiersLoading } = useQuery({
+    queryKey: ["/api/unified/staking-tiers"],
     queryFn: async () => {
-      const response = await api.get("/api/staking-tiers");
-      return Array.isArray(response.data) ? response.data : [];
+      const response = await api.get("/api/unified/staking-tiers");
+      return response.data;
     },
   });
 
+  const tiers = tiersData?.data?.tiers || [];
+
   // Fetch user stakes
-  const { data: stakes = [], isLoading: stakesLoading } = useQuery({
-    queryKey: ["/api/stakes"],
+  const { data: stakesData, isLoading: stakesLoading } = useQuery({
+    queryKey: ["/api/unified/staking"],
     queryFn: async () => {
-      const response = await api.get("/api/stakes");
-      return Array.isArray(response.data) ? response.data : [];
+      const response = await api.get("/api/unified/staking");
+      return response.data;
     },
   });
+
+  const stakes = stakesData?.data?.stakes || [];
 
   // Create stake mutation
   const createStakeMutation = useMutation({
-    mutationFn: async (data: { tierId: number; amount: number }) => {
-      const response = await api.post("/api/stake", data);
+    mutationFn: async (data: { planId: string; amount: number }) => {
+      const response = await api.post("/api/unified/stake", data);
       return response.data;
     },
     onSuccess: (data, variables) => {
@@ -86,7 +90,7 @@ const EnhancedStaking: React.FC = () => {
         title: "Success",
         description: "Stake created successfully!",
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/stakes"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/unified/staking"] });
       setAmount("");
       setSelectedTier(null);
     },
@@ -142,7 +146,7 @@ const EnhancedStaking: React.FC = () => {
     }
 
     createStakeMutation.mutate({
-      tierId: selectedTier.id,
+      planId: selectedTier.id,
       amount: stakeAmount,
     });
   };

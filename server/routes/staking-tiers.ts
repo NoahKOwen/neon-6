@@ -2,6 +2,7 @@ import { Router, Response } from "express";
 import { authenticateToken, AuthenticatedRequest } from "../middleware/auth";
 import { db } from "../db";
 import { stakingPlans } from "@shared/schema";
+import { eq } from "drizzle-orm";
 import { z } from "zod";
 
 const router = Router();
@@ -31,11 +32,15 @@ router.post(
       const { name, durationDays, roiPercent } = validatedData;
 
       const [tier] = await db
-        .insert(stakingTiers)
+        .insert(stakingPlans)
         .values({
+          tier: "Custom",
           name,
           durationDays,
-          roiPercent,
+          dailyRate: roiPercent / durationDays, // Convert total ROI to daily rate
+          minXNRT: 1000,
+          maxXNRT: 1000000,
+          isActive: true
         })
         .returning();
 
@@ -63,7 +68,7 @@ router.post(
 // Get all staking tiers (public)
 router.get("/staking-tiers", async (req, res: Response) => {
   try {
-    const tiers = await db.select().from(stakingTiers);
+    const tiers = await db.select().from(stakingPlans).where(eq(stakingPlans.isActive, true));
     res.json({ tiers });
   } catch (error) {
     console.error("Get staking tiers error:", error);

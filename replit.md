@@ -220,6 +220,14 @@ A complete Express.js backend API with TypeScript, PostgreSQL, JWT authenticatio
 
 ## Recent Changes
 
+- June 30, 2025: API Routing Verification and Clean Tier Data Implementation
+  - Verified active controller routing: ROI Calculator uses UnifiedStaking.controller.ts via /api/unified/staking-tiers
+  - Confirmed clean 11-tier staking system with correct dailyPer10K rates (110-250 range for Elite to Mythic)
+  - Updated EnhancedStaking.tsx to use unified endpoints (/api/unified/staking-tiers, /api/unified/staking)
+  - Fixed staking plan mutations to use planId instead of tierId for proper data structure
+  - Cleaned database to ensure only active clean tier data (Elite: 110, Master: 120, Legend: 130, etc.)
+  - ROI Calculator correctly fetches and maps tier.dailyRate to dailyPer10K for accurate calculations
+  - Both frontend and backend now consistently use stakingPlans table with clean structure
 - June 29, 2025: Role-Based Authentication Redirection Implementation
   - Fixed critical infinite loop issue in NotificationContext causing excessive API calls and system overload
   - Implemented temporary SimpleNotificationContext to stabilize application while maintaining notification functionality
