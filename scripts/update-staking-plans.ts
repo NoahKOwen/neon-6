@@ -1,5 +1,5 @@
 import { db } from "../server/db";
-import { stakingPlans } from "@shared/schema";
+import { stakingPlans } from "../shared/schema";
 import { eq } from "drizzle-orm";
 
 // Current staking plans based on the tier system
