@@ -20,6 +20,8 @@ import achievementsRoutes from "./routes/achievements.routes";
 import stakingRoutes from "./routes/staking.routes";
 import stakingTiersRoutes from "./routes/staking-tiers";
 import unifiedStakingRoutes from "./routes/UnifiedStaking.routes";
+import stakingPlanRoutes from "./routes/StakingPlan.routes";
+import stakeRoutes from "./routes/stake";
 import notificationRoutes from "./routes/notifications.routes";
 import tasksRoutes from "./routes/tasks.routes";
 import streaksRoutes from "./routes/streaks.routes";
@@ -128,6 +130,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/staking", stakingRoutes);
   app.use("/api", stakingRoutes); // For direct API endpoints like /api/stakes, /api/stake
   app.use("/api", stakingTiersRoutes);
+  app.use("/api", stakeRoutes); // Add stake.ts routes
+  app.use("/api/staking", stakingPlanRoutes); // Add StakingPlan routes
   // app.use("/api", newStakingRoutes); // New staking API endpoints - Temporarily disabled
   
   // Unified Staking Routes (prefixed to avoid conflicts)
