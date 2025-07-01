@@ -13,7 +13,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import Tasks from "./pages/Tasks";
-import Stake from "./pages/Stake";
+// import Stake from "./pages/Stake"; // Removed
 import Wallet from "./pages/Wallet";
 import Deposit from "./pages/Deposit";
 import AdminDashboard from "./pages/AdminDashboard";
@@ -28,12 +28,12 @@ import AdminReferrals from "./pages/AdminReferrals";
 import AdminDeposits from "./pages/AdminDeposits";
 import AdminMining from "./pages/AdminMining";
 import AdminWithdrawals from "./pages/AdminWithdrawals";
-import EnhancedStaking from "./pages/EnhancedStaking";
-import AdminStakingPlans from "./pages/AdminStakingPlans";
+// import EnhancedStaking from "./pages/EnhancedStaking"; // Removed
+// import AdminStakingPlans from "./pages/AdminStakingPlans"; // Removed
 import Rewards from "./pages/Rewards";
-import StakingApp from "./pages/StakingApp";
+// import StakingApp from "./pages/StakingApp"; // Removed
 import Mining from "./pages/Mining";
-import StakingDashboard from "./pages/StakingDashboard";
+// import StakingDashboard from "./pages/StakingDashboard"; // Removed
 import ConfettiDemo from "./pages/ConfettiDemo";
 import SocialShareDemo from "./pages/SocialShareDemo";
 import TaskList from "./pages/TaskList";
@@ -45,8 +45,8 @@ import Loan from "./pages/Loan";
 import MicroInteractionsDemo from "./pages/MicroInteractionsDemo";
 import SoundEffectsDemo from "./pages/SoundEffectsDemo";
 import ROICalculatorPage from "./pages/ROICalculatorPage";
-import StakingPlans from "./pages/StakingPlans";
-import StartStaking from "./pages/StartStaking";
+// import StakingPlans from "./pages/StakingPlans"; // Removed
+// import StartStaking from "./pages/StartStaking"; // Removed
 
 function App() {
   return (
@@ -66,10 +66,10 @@ function App() {
               <Route path="/dashboard" element={<Layout><Dashboard /></Layout>} />
               <Route path="/mining" element={<Layout><Mining /></Layout>} />
               <Route path="/tasks" element={<Layout><TaskList /></Layout>} />
-              <Route path="/stake" element={<Layout><Stake /></Layout>} />
-              <Route path="/staking-dashboard" element={<Layout><StakingDashboard /></Layout>} />
-              <Route path="/enhanced-stake" element={<Layout><EnhancedStaking /></Layout>} />
-              <Route path="/staking-app" element={<Layout><StakingApp /></Layout>} />
+              {/* <Route path="/stake" element={<Layout><Stake /></Layout>} /> */}
+              {/* <Route path="/staking-dashboard" element={<Layout><StakingDashboard /></Layout>} /> */}
+              {/* <Route path="/enhanced-stake" element={<Layout><EnhancedStaking /></Layout>} /> */}
+              {/* <Route path="/staking-app" element={<Layout><StakingApp /></Layout>} /> */}
               <Route path="/wallet" element={<Layout><Wallet /></Layout>} />
               <Route path="/deposit" element={<Layout><Deposit /></Layout>} />
               <Route path="/rewards" element={<Layout><Rewards /></Layout>} />
@@ -199,10 +199,10 @@ function App() {
               } />
 
               {/* Miscellaneous Routes */}
-              <Route path="/enhanced-staking" element={<Layout><EnhancedStaking /></Layout>} />
-              <Route path="/staking-plans" element={<Layout><StakingPlans /></Layout>} />
-              <Route path="/start-staking" element={<Layout><StartStaking /></Layout>} />
-              <Route path="/admin/staking-plans" element={<Layout><AdminStakingPlans /></Layout>} />
+              {/* <Route path="/enhanced-staking" element={<Layout><EnhancedStaking /></Layout>} /> */}
+              {/* <Route path="/staking-plans" element={<Layout><StakingPlans /></Layout>} /> */}
+              {/* <Route path="/start-staking" element={<Layout><StartStaking /></Layout>} /> */}
+              {/* <Route path="/admin/staking-plans" element={<Layout><AdminStakingPlans /></Layout>} /> */}
 
               {/* 404 Page */}
               <Route path="*" element={<NotFound />} />

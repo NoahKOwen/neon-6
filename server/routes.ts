@@ -9,7 +9,7 @@ import walletSimpleRoutes from "./routes/wallet-simple.routes";
 import checkinRoutes from "./routes/checkin";
 import roleManagementRoutes from "./routes/roleManagement";
 import userRoutes from "./routes/user.routes";
-import * as stakingController from "./controllers/staking.controller";
+// import * as stakingController from "./controllers/staking.controller"; // Removed
 import referralRoutes from "./routes/referral.routes";
 import adminUserRoutes from "./routes/adminUser.routes";
 import adminStatsRoutes from "./routes/adminStats.routes";
@@ -17,11 +17,10 @@ import adminMiningRoutes from "./routes/adminMining";
 import miningRoutes from "./routes/mining";
 import depositRoutesNew from "./routes/deposit.routes"; // Corrected import
 import achievementsRoutes from "./routes/achievements.routes";
-import stakingRoutes from "./routes/staking.routes";
-import stakingTiersRoutes from "./routes/staking-tiers";
-import unifiedStakingRoutes from "./routes/UnifiedStaking.routes";
-import stakingPlanRoutes from "./routes/StakingPlan.routes";
-import stakeRoutes from "./routes/stake";
+// import stakingRoutes from "./routes/staking.routes"; // Removed
+// import stakingTiersRoutes from "./routes/staking-tiers"; // Removed
+// import unifiedStakingRoutes from "./routes/UnifiedStaking.routes"; // Removed
+// import stakingPlanRoutes from "./routes/StakingPlan.routes"; // Removed
 import notificationRoutes from "./routes/notifications.routes";
 import tasksRoutes from "./routes/tasks.routes";
 import streaksRoutes from "./routes/streaks.routes";
@@ -46,8 +45,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/referrals", generalLimiter, referralRoutes);
 
   // Staking routes (unified system)
-  app.use("/api/unified", unifiedStakingRoutes);
-  app.use("/api", stakingRoutes); // Keep legacy routes for compatibility
+  // app.use("/api/unified", unifiedStakingRoutes); // Removed
+  // app.use("/api", stakingRoutes); // Keep legacy routes for compatibility - Removed
 
   // Auth routes
   app.post("/api/auth/register", async (req, res): Promise<void> => {
@@ -127,15 +126,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/onboarding", onboardingRoutes);
   app.use("/api/loan", loanRoutes);
   app.use("/api", miningRoutes);
-  app.use("/api/staking", stakingRoutes);
-  app.use("/api", stakingRoutes); // For direct API endpoints like /api/stakes, /api/stake
-  app.use("/api", stakingTiersRoutes);
-  app.use("/api", stakeRoutes); // Add stake.ts routes
-  app.use("/api/staking", stakingPlanRoutes); // Add StakingPlan routes
+  // app.use("/api/staking", stakingRoutes); // Removed
+  // app.use("/api", stakingRoutes); // For direct API endpoints like /api/stakes, /api/stake - Removed
+  // app.use("/api", stakingTiersRoutes); // Removed
+  // app.use("/api", stakeRoutes); // Add stake.ts routes - Removed
+  // app.use("/api/staking", stakingPlanRoutes); // Add StakingPlan routes - Removed
   // app.use("/api", newStakingRoutes); // New staking API endpoints - Temporarily disabled
   
   // Unified Staking Routes (prefixed to avoid conflicts)
-  app.use("/api/unified", unifiedStakingRoutes);
+  // app.use("/api/unified", unifiedStakingRoutes); // Removed
   
   // Notification Routes
   app.use("/api/notifications", notificationRoutes);
