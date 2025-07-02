@@ -1,0 +1,62 @@
+Create a complete Admin Module for an XNRT staking and wallet platform. This module must include both backend (Express + PostgreSQL via Drizzle ORM) and frontend (React + Tailwind + TanStack Query) logic. Ensure the system uses Role-Based Access Control (RBAC) to protect all routes.
+
+### 🔐 Authentication & RBAC
+- Use existing JWT-based auth with role claims (`admin`, `moderator`, `user`)
+- Middleware: `requireRole('admin')` for admin routes
+
+---
+
+### 🛠 Backend (Node + Express + Drizzle)
+
+#### 1. ✅ API Route Prefix: `/api/admin`
+
+#### 2. 📦 Endpoints to Implement:
+- `GET /deposits/pending` → List all pending deposits
+- `POST /deposits/:id/approve` → Approve deposit request
+- `GET /withdrawals/pending` → List all pending withdrawals
+- `POST /withdrawals/:id/approve` → Approve withdrawal request
+- `GET /users` → List users with basic info (id, email, balance, role)
+- `POST /wallet/credit` → Credit XNRT manually to a user
+- `POST /wallet/debit` → Debit XNRT from a user
+- `GET /staking-tiers` → List tiers
+- `POST /staking-tiers` → Create or update staking tiers
+
+#### 3. 🗂 DB Tables Required (if not already exist):
+- `users`: Add `balanceXNRT`, `role`
+- `deposits`, `withdrawals`, `stakingTiers`
+
+#### 4. 🧠 Controller Logic:
+- Fetch data with proper joins (user names etc.)
+- Validate ID before approval
+- Log all admin actions (basic logging in console or DB)
+
+---
+
+### 🎨 Frontend (React + Tailwind + TanStack Query)
+
+#### 1. ⚙️ Pages
+Create new page: `pages/admin/AdminDashboard.tsx`
+
+#### 2. 🧩 Components:
+- `PendingDepositsTable.tsx`
+- `PendingWithdrawalsTable.tsx`
+- `UserList.tsx`
+- `TierManagementForm.tsx`
+- `WalletAdjustmentForm.tsx`
+
+#### 3. 🧠 UI Logic:
+- Use `useQuery` to fetch lists
+- Use `useMutation` to approve deposits/withdrawals
+- Show toast/alerts on action success/failure
+- Table layout for deposits/withdrawals with buttons
+- Form for manual credit/debit with validations
+- RBAC-protected route: redirect non-admins
+
+#### 4. 🔐 Protect Admin Routes
+- Use `<RequireRole role="admin">...</RequireRole>` wrapper
+- Redirect non-admins to `/dashboard`
+
+---
+
+### 🔗 Add to Navigation
+- From user dashboard, show "Admin Panel" only if role is `admin`
