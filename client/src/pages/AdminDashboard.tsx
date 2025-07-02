@@ -1,277 +1,277 @@
-import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
+import { useAdmin } from "../contexts/AdminContext";
 import AdminNavigation from "../components/AdminNavigation";
-
-interface AdminSummary {
-  totalUsers: number;
-  totalDeposits: number; // USDT
-  totalStakes: number;
-  totalWithdrawals: number;
-  pendingKyc: number;
-  pendingTasks: number;
-  pendingLoans: number;
-}
-
-interface LeaderboardData {
-  investors: Array<{ email: string; totalInvested: number }>;
-  referrers: Array<{ email: string; totalReferrals: number }>;
-  miners: Array<{ email: string; totalMined: number }>;
-}
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "@/hooks/use-toast";
+import { 
+  Users, 
+  DollarSign, 
+  Activity, 
+  UserCheck, 
+  Clock, 
+  TrendingUp,
+  AlertCircle,
+  BarChart
+} from "lucide-react";
 
 export default function AdminDashboard() {
-  const [leaderboard, setLeaderboard] = useState<LeaderboardData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [message, setMessage] = useState("");
   const navigate = useNavigate();
-  const [stats, setStats] = useState({
-      totalUsers: 0,
-      totalDeposits: 0,
-      totalStaked: 0,
-      activeUsers: 0,
-      verifiedUsers: 0,
-      recentUsers: 0,
-      dailyActiveUsers: 0
-  }); // Initialize stats
+  const { userInfo, isLoading: authLoading } = useAuth();
+  const { stats: adminStats, isLoading: adminLoading, error: adminError, suspiciousUsers } = useAdmin();
 
+  // Redirect if not admin
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    const userData = localStorage.getItem("user");
-
-    if (!token || !userData) {
-      navigate("/");
-      return;
-    }
-
-    const user = JSON.parse(userData);
-    if (user.role !== "admin") {
-      navigate("/dashboard");
-      return;
-    }
-
-    fetchLeaderboardData();
-    fetchAdminStats(); // Fetch admin stats
-  }, [navigate]);
-
-  const fetchLeaderboardData = async () => {
-    try {
-      const token = localStorage.getItem("token");
-      const leaderboardRes = await fetch("/api/leaderboard", {
-        headers: { Authorization: `Bearer ${token}` },
+    if (!authLoading && (!userInfo || userInfo.role !== "admin")) {
+      toast({
+        title: "Access Denied",
+        description: "You need admin privileges to access this page",
+        variant: "destructive",
       });
-
-      if (leaderboardRes.ok) {
-        const leaderboardData = await leaderboardRes.json();
-        setLeaderboard(leaderboardData);
-      }
-    } catch (error) {
-      setMessage("Failed to fetch leaderboard data");
+      navigate(userInfo ? "/dashboard" : "/login");
     }
-  };
+  }, [authLoading, userInfo, navigate]);
 
-  const fetchAdminStats = async () => {
-      try {
-          const token = localStorage.getItem("token");
-          const statsRes = await fetch("/api/admin/stats", {
-              headers: { Authorization: `Bearer ${token}` },
-          });
-
-          if (statsRes.ok) {
-              const statsData = await statsRes.json();
-              setStats(statsData); // Update the stats state
-          } else {
-              setMessage("Failed to fetch admin stats");
-          }
-      } catch (error) {
-          setMessage("Server error while loading admin dashboard.");
-      } finally {
-          setLoading(false);
-      }
-  };
-
-  if (loading) {
+  // Show loading state
+  if (authLoading || adminLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-lg">Loading...</div>
+      <div className="container mx-auto p-6">
+        <AdminNavigation />
+        <div className="mt-8">
+          <h1 className="text-3xl font-bold mb-6">Admin Dashboard</h1>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[...Array(8)].map((_, i) => (
+              <Card key={i}>
+                <CardContent className="p-6">
+                  <Skeleton className="h-4 w-24 mb-2" />
+                  <Skeleton className="h-8 w-32" />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
       </div>
     );
   }
 
-  return (
-    <>
-      <AdminNavigation />
-      <div className="min-h-screen bg-gray-50">
-        <div className="bg-white shadow">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between items-center py-4">
-              <h1 className="text-2xl font-bold text-gray-900">
-                Admin Dashboard
-              </h1>
-              <Link
-                to="/dashboard"
-                className="text-blue-600 hover:text-blue-500"
-              >
-                ← Back to Dashboard
-              </Link>
-            </div>
-          </div>
-        </div>
+  // Check if user is admin
+  if (!userInfo || userInfo.role !== "admin") {
+    return null; // Redirect will happen in useEffect
+  }
 
-        <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-          <div className="px-4 py-6 sm:px-0">
-            {message && (
-              <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
-                {message}
+  // Show error state
+  if (adminError) {
+    return (
+      <div className="container mx-auto p-6">
+        <AdminNavigation />
+        <div className="mt-8">
+          <Card className="border-red-200 bg-red-50">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-2 text-red-700">
+                <AlertCircle className="h-5 w-5" />
+                <p>Failed to load admin statistics. Please try again later.</p>
               </div>
-            )}
-
-            {/* Platform Stats */}
-            <div className="bg-white shadow rounded-lg p-6 mb-6">
-              <h2 className="text-xl font-semibold mb-4">
-                Platform Statistics
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <StatCard
-                  label="Total Users"
-                  value={stats?.totalUsers}
-                  color="blue"
-                />
-                <StatCard
-                  label="Total Deposits"
-                  value={`$${stats?.totalDeposits || 0}`}
-                  color="green"
-                />
-                <StatCard
-                  label="Total Staked"
-                  value={stats?.totalStaked}
-                  color="purple"
-                />
-                <StatCard
-                  label="Active Users"
-                  value={stats?.activeUsers}
-                  color="yellow"
-                />
-              </div>
-            </div>
-
-            {/* Pending Items */}
-            <div className="bg-white shadow rounded-lg p-6 mb-6">
-              <h2 className="text-xl font-semibold mb-4">User Insights</h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <StatCard
-                  label="Verified Users"
-                  value={stats?.verifiedUsers}
-                  color="red"
-                />
-                <StatCard
-                  label="Recent Users"
-                  value={stats?.recentUsers}
-                  color="orange"
-                />
-                <StatCard
-                  label="Daily Active"
-                  value={stats?.dailyActiveUsers}
-                  color="indigo"
-                />
-              </div>
-            </div>
-
-            {/* Leaderboards */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <LeaderboardSection
-                title="Top Investors"
-                data={leaderboard?.investors}
-                valueKey="totalInvested"
-                suffix="$"
-              />
-              <LeaderboardSection
-                title="Top Referrers"
-                data={leaderboard?.referrers}
-                valueKey="totalReferrals"
-              />
-              <LeaderboardSection
-                title="Top Miners"
-                data={leaderboard?.miners}
-                valueKey="totalMined"
-                suffix=" XNRT"
-              />
-            </div>
-
-            {/* Quick Actions */}
-            <div className="bg-white shadow rounded-lg p-6 mt-6">
-              <h2 className="text-xl font-semibold mb-4">Quick Actions</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <QuickAction label="Manage Users" color="blue" />
-                <QuickAction label="Review KYC" color="green" />
-                <QuickAction label="Approve Tasks" color="purple" />
-                <QuickAction label="Process Loans" color="orange" />
-              </div>
-            </div>
-          </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
-    </>
-  );
-}
+    );
+  }
 
-// Components
-function StatCard({
-  label,
-  value,
-  color,
-}: {
-  label: string;
-  value: number | string | undefined;
-  color: string;
-}) {
-  return (
-    <div className={`bg-${color}-100 p-4 rounded`}>
-      <h3 className={`font-medium text-${color}-800`}>{label}</h3>
-      <p className={`text-2xl font-bold text-${color}-900`}>
-        {value !== undefined ? value : 0}
-      </p>
-    </div>
-  );
-}
+  // Default stats if not loaded
+  const stats = adminStats || {
+    totalUsers: 0,
+    totalAdmins: 0,
+    verifiedUsers: 0,
+    activeUsers: 0,
+    totalStaked: 0,
+    recentUsers: 0,
+    totalDeposits: 0,
+    dailyActiveUsers: 0,
+    monthlyRewardPayouts: 0,
+    referralTreeDepth: 0,
+    suspiciousActivities: []
+  };
 
-function LeaderboardSection({
-  title,
-  data,
-  valueKey,
-  suffix = "",
-}: {
-  title: string;
-  data?: Array<any>;
-  valueKey: string;
-  suffix?: string;
-}) {
   return (
-    <div className="bg-white shadow rounded-lg p-6">
-      <h2 className="text-lg font-semibold mb-4">{title}</h2>
-      {data && data.length > 0 ? (
-        <div className="space-y-2">
-          {data.slice(0, 5).map((item, index) => (
-            <div key={index} className="flex justify-between items-center">
-              <span className="text-sm text-gray-600">{item.email}</span>
-              <span className="font-medium">
-                {item[valueKey]}
-                {suffix}
-              </span>
-            </div>
-          ))}
+    <div className="container mx-auto p-6">
+      <AdminNavigation />
+      
+      <div className="mt-8">
+        <h1 className="text-3xl font-bold mb-6">Admin Dashboard</h1>
+
+        {/* Key Metrics */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Users</CardTitle>
+              <Users className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.totalUsers.toLocaleString()}</div>
+              <p className="text-xs text-muted-foreground">
+                {stats.totalAdmins} admins
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Active Users</CardTitle>
+              <Activity className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.activeUsers.toLocaleString()}</div>
+              <p className="text-xs text-muted-foreground">
+                {stats.dailyActiveUsers} daily active
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Verified Users</CardTitle>
+              <UserCheck className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.verifiedUsers.toLocaleString()}</div>
+              <p className="text-xs text-muted-foreground">
+                {stats.totalUsers > 0 ? Math.round((stats.verifiedUsers / stats.totalUsers) * 100) : 0}% verified
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Staked</CardTitle>
+              <DollarSign className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.totalStaked.toLocaleString()} XNRT</div>
+              <p className="text-xs text-muted-foreground">
+                Across all tiers
+              </p>
+            </CardContent>
+          </Card>
         </div>
-      ) : (
-        <p className="text-gray-500">No data available</p>
-      )}
-    </div>
-  );
-}
 
-function QuickAction({ label, color }: { label: string; color: string }) {
-  return (
-    <button
-      className={`bg-${color}-600 text-white p-3 rounded hover:bg-${color}-700 transition`}
-    >
-      {label}
-    </button>
+        {/* Secondary Metrics */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Recent Signups</CardTitle>
+              <Clock className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.recentUsers}</div>
+              <p className="text-xs text-muted-foreground">
+                Last 24 hours
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Deposits</CardTitle>
+              <TrendingUp className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.totalDeposits.toLocaleString()} USDT</div>
+              <p className="text-xs text-muted-foreground">
+                Platform deposits
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Monthly Payouts</CardTitle>
+              <BarChart className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.monthlyRewardPayouts.toLocaleString()} XNRT</div>
+              <p className="text-xs text-muted-foreground">
+                Reward distributions
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Referral Depth</CardTitle>
+              <Users className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.referralTreeDepth}</div>
+              <p className="text-xs text-muted-foreground">
+                Max tree depth
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Suspicious Activities Alert */}
+        {suspiciousUsers && suspiciousUsers.length > 0 && (
+          <Card className="mb-8 border-orange-200 bg-orange-50">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-orange-700">
+                <AlertCircle className="h-5 w-5" />
+                Suspicious Activities Detected
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-orange-600 mb-2">
+                {suspiciousUsers.length} users flagged for unusual activity patterns
+              </p>
+              <div className="space-y-2">
+                {suspiciousUsers.slice(0, 3).map((user, idx) => (
+                  <div key={idx} className="text-sm text-gray-600">
+                    • User {user.email}: {user.reason}
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Quick Actions */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => navigate("/admin/users")}>
+            <CardHeader>
+              <CardTitle className="text-lg">User Management</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                Manage user roles, permissions, and account status
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => navigate("/admin/panel")}>
+            <CardHeader>
+              <CardTitle className="text-lg">Staking Tiers</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                Configure staking tiers and ROI percentages
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => navigate("/analytics")}>
+            <CardHeader>
+              <CardTitle className="text-lg">Analytics</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                View detailed platform analytics and trends
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
   );
 }

@@ -15,6 +15,7 @@ interface AdminStats {
   monthlyRewardPayouts: number;
   referralTreeDepth: number;
   suspiciousActivities: any[];
+  [key: string]: any; // Allow additional properties
 }
 
 interface AdminContextType {
@@ -34,46 +35,38 @@ export const AdminProvider = ({ children }: { children: React.ReactNode }) => {
   const queryClient = useQueryClient();
   const [suspiciousUsers, setSuspiciousUsers] = useState<any[]>([]);
 
-  console.log("AdminContext - userInfo:", userInfo, "authLoading:", authLoading);
-
-  // Wait for auth to complete before making admin queries
-  if (authLoading || !userInfo) {
-    return (
-      <AdminContext.Provider value={{
-        stats: null,
-        isLoading: true,
-        error: null,
-        refetchStats: () => {},
-        banUser: async () => {},
-        suspiciousUsers: [],
-        checkSuspiciousActivity: async () => {},
-      }}>
-        {children}
-      </AdminContext.Provider>
-    );
-  }
-
   // Only proceed if user is authenticated and has admin role
   const isAdmin = userInfo?.role === "admin" || userInfo?.role === "moderator";
+  const shouldEnableQueries = !authLoading && !!userInfo && isAdmin;
   
-  // Fetch admin statistics
-  const { data: stats, isLoading, error, refetch: refetchStats } = useQuery({
+  // Fetch admin statistics - hooks must always be called in the same order
+  const { data: stats, isLoading: statsLoading, error, refetch: refetchStats } = useQuery({
     queryKey: ["/api/admin/stats"],
-    enabled: isAdmin,
+    enabled: shouldEnableQueries,
+    retry: 2,
+    staleTime: 30000, // 30 seconds
   });
 
   // Check for suspicious activities
   const checkSuspiciousActivity = async () => {
+    if (!shouldEnableQueries) return;
+    
     try {
-      const data = await apiRequest("/api/admin/suspicious", "GET");
-      setSuspiciousUsers(data || []);
+      const response = await apiRequest("GET", "/api/admin/suspicious");
+      const data = await response.json();
+      setSuspiciousUsers(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error("Failed to check suspicious activity:", error);
+      setSuspiciousUsers([]);
     }
   };
 
   // Ban user function
   const banUser = async (userId: number) => {
+    if (!isAdmin) {
+      throw new Error("Unauthorized: Admin access required");
+    }
+    
     try {
       await apiRequest(`/api/admin/users/${userId}/ban`, "POST");
       // Refresh stats and user list
@@ -87,20 +80,28 @@ export const AdminProvider = ({ children }: { children: React.ReactNode }) => {
 
   // Auto-check suspicious activity for admins
   useEffect(() => {
-    if (userInfo?.role === "admin") {
+    if (shouldEnableQueries) {
       checkSuspiciousActivity();
       const interval = setInterval(checkSuspiciousActivity, 60000); // Check every minute
       return () => clearInterval(interval);
     }
-  }, [userInfo?.role]);
+  }, [shouldEnableQueries]);
+
+  // Determine loading state
+  const isLoading = authLoading || (shouldEnableQueries && statsLoading);
+
+  // Ensure stats has the correct type
+  const validStats: AdminStats | null = stats && typeof stats === 'object' && 'totalUsers' in stats 
+    ? stats as AdminStats 
+    : null;
 
   const value: AdminContextType = {
-    stats: stats || null,
+    stats: shouldEnableQueries ? validStats : null,
     isLoading,
-    error: error as Error | null,
-    refetchStats,
+    error: shouldEnableQueries ? (error as Error | null) : null,
+    refetchStats: shouldEnableQueries ? refetchStats : () => {},
     banUser,
-    suspiciousUsers,
+    suspiciousUsers: shouldEnableQueries ? suspiciousUsers : [],
     checkSuspiciousActivity,
   };
 
