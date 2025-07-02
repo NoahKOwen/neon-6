@@ -2,6 +2,7 @@ import { Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useToast } from "@/hooks/use-toast";
+import { useEffect } from "react";
 
 interface RoleGuardProps {
   children: JSX.Element;
@@ -22,6 +23,37 @@ export const RoleGuard = ({
   const { hasRole, hasAnyRole, hasPermission } = usePermissions();
   const { toast } = useToast();
 
+  // Check if user has access
+  const hasRequiredRole = !requiredRole || hasRole(requiredRole);
+  const hasRequiredRoles = !requiredRoles || hasAnyRole(requiredRoles);
+  const hasRequiredPermission = !requiredPermission || hasPermission(requiredPermission);
+  
+  const hasAccess = hasRequiredRole && hasRequiredRoles && hasRequiredPermission;
+  const isLoggedIn = !!userInfo;
+
+  // Show toast after render to avoid React warnings
+  useEffect(() => {
+    if (!isLoading && isLoggedIn && !hasAccess) {
+      const timer = setTimeout(() => {
+        if (!hasRequiredRole || !hasRequiredRoles) {
+          toast({
+            title: "Access Denied",
+            description: "You don't have the required role to access this page.",
+            variant: "destructive",
+          });
+        } else if (!hasRequiredPermission) {
+          toast({
+            title: "Access Denied", 
+            description: "You don't have the required permission to access this page.",
+            variant: "destructive",
+          });
+        }
+      }, 100);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [isLoading, isLoggedIn, hasAccess, hasRequiredRole, hasRequiredRoles, hasRequiredPermission, toast]);
+
   // Show loading while fetching user info
   if (isLoading) {
     return (
@@ -36,33 +68,8 @@ export const RoleGuard = ({
     return <Navigate to="/login" replace />;
   }
 
-  // Check role-based access
-  if (requiredRole && !hasRole(requiredRole)) {
-    toast({
-      title: "Access Denied",
-      description: "You don't have the required role to access this page.",
-      variant: "destructive",
-    });
-    return <Navigate to={fallbackRoute} replace />;
-  }
-
-  // Check multiple roles access
-  if (requiredRoles && !hasAnyRole(requiredRoles)) {
-    toast({
-      title: "Access Denied",
-      description: "You don't have the required role to access this page.",
-      variant: "destructive",
-    });
-    return <Navigate to={fallbackRoute} replace />;
-  }
-
-  // Check permission-based access
-  if (requiredPermission && !hasPermission(requiredPermission)) {
-    toast({
-      title: "Access Denied",
-      description: "You don't have the required permission to access this page.",
-      variant: "destructive",
-    });
+  // Check access and redirect if denied
+  if (!hasAccess) {
     return <Navigate to={fallbackRoute} replace />;
   }
 
