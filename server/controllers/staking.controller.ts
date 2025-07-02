@@ -12,7 +12,6 @@ export async function getStakingTiers(req: Request, res: Response) {
     const tiers = await db
       .select()
       .from(stakingTiers)
-      .where(eq(stakingTiers.isActive, true))
       .orderBy(stakingTiers.duration);
     
     return res.json(tiers);
@@ -44,10 +43,6 @@ export async function createStake(req: AuthenticatedRequest, res: Response) {
     
     if (!tier) {
       return res.status(404).json({ error: 'Staking tier not found' });
-    }
-
-    if (!tier.isActive) {
-      return res.status(400).json({ error: 'This staking tier is not active' });
     }
 
     // Validate amount against tier limits

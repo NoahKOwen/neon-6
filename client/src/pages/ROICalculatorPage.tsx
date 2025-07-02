@@ -4,24 +4,21 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Calculator, TrendingUp, Info } from 'lucide-react';
-// import ROICalculator from '@/components/ROICalculator'; // Temporarily commented out
+import ROICalculator from '@/components/ROICalculator';
 import { useToast } from '@/hooks/use-toast';
-// import type { StakingTierData } from '@/utils/roiCalculator'; // Temporarily commented out
-type StakingTierData = any; // Temporary fix
 
-interface APIResponse {
-  success: boolean;
-  data: {
-    tiers: Array<{
-      id: string;
-      name: string;
-      durationDays: number;
-      dailyRate: number;
-      minXNRT: number;
-      maxXNRT: number;
-      isActive: boolean;
-    }>;
-  };
+interface StakingTier {
+  id: number;
+  name: string;
+  duration: number;
+  dailyRate: string;
+  roiPercent: string;
+  minAmount: number;
+  maxAmount: number;
+  description: string | null;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export default function ROICalculatorPage() {
@@ -31,24 +28,12 @@ export default function ROICalculatorPage() {
   const navigate = (path: string) => setLocation(path);
 
   // Fetch staking tiers
-  const { data: tiersData, isLoading, error } = useQuery<APIResponse>({
-    queryKey: ['/api/unified/staking-tiers'],
+  const { data: stakingTiers = [], isLoading, error } = useQuery<StakingTier[]>({
+    queryKey: ['/api/staking-tiers'],
     retry: 2,
   });
 
-  // Transform API data to match ROI calculator interface
-  const stakingTiers: StakingTierData[] = tiersData?.data?.tiers?.map(tier => ({
-    id: tier.id,
-    name: tier.name,
-    durationDays: tier.durationDays,
-    dailyPer10K: tier.dailyRate,
-    minXNRT: tier.minXNRT,
-    maxXNRT: tier.maxXNRT,
-    usdtMin: tier.minXNRT / 100, // Convert XNRT to USDT
-    usdtMax: tier.maxXNRT / 100
-  })) || [];
-
-  const handleStakeClick = (tier: StakingTierData, amount: number) => {
+  const handleStakeClick = (tier: StakingTier, amount: number) => {
     // Store the stake details and navigate to staking page
     localStorage.setItem('selectedStake', JSON.stringify({
       tierId: tier.id,
@@ -160,14 +145,11 @@ export default function ROICalculatorPage() {
       </div>
 
       {/* ROI Calculator */}
-      {/* <ROICalculator
+      <ROICalculator
         tiers={stakingTiers}
         onStakeClick={handleStakeClick}
         className="mb-8"
-      /> */}
-      <div className="bg-muted p-8 rounded-lg text-center mb-8">
-        <p className="text-muted-foreground">ROI Calculator temporarily unavailable</p>
-      </div>
+      />
 
       {/* Tier Overview */}
       {!isLoading && stakingTiers.length > 0 && (
@@ -194,12 +176,12 @@ export default function ROICalculatorPage() {
                 >
                   <div className="flex justify-between items-start mb-2">
                     <h3 className="font-semibold text-lg">{tier.name}</h3>
-                    <Badge variant="outline">{tier.durationDays} days</Badge>
+                    <Badge variant="outline">{tier.duration} days</Badge>
                   </div>
                   <div className="space-y-1 text-sm text-muted-foreground">
-                    <div>Daily Rate: {tier.dailyPer10K}/10K</div>
-                    <div>Min: {tier.minXNRT.toLocaleString()} XNRT</div>
-                    <div>Max: {tier.maxXNRT.toLocaleString()} XNRT</div>
+                    <div>Daily Rate: {tier.dailyRate}/10K</div>
+                    <div>Min: {tier.minAmount.toLocaleString()} XNRT</div>
+                    <div>Max: {tier.maxAmount.toLocaleString()} XNRT</div>
                   </div>
                 </div>
               ))}
