@@ -10,7 +10,7 @@ interface Tier {
 }
 
 export default function AdminPanel() {
-  const user = useUser();
+  const { userInfo: user } = useAuth();
   const [tiers, setTiers] = useState<Tier[]>([]);
   const [form, setForm] = useState({
     name: "",

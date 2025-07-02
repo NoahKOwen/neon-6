@@ -30,14 +30,36 @@ interface AdminContextType {
 const AdminContext = createContext<AdminContextType | null>(null);
 
 export const AdminProvider = ({ children }: { children: React.ReactNode }) => {
-  const { userInfo } = useAuth();
+  const { userInfo, isLoading: authLoading } = useAuth();
   const queryClient = useQueryClient();
   const [suspiciousUsers, setSuspiciousUsers] = useState<any[]>([]);
 
+  console.log("AdminContext - userInfo:", userInfo, "authLoading:", authLoading);
+
+  // Wait for auth to complete before making admin queries
+  if (authLoading || !userInfo) {
+    return (
+      <AdminContext.Provider value={{
+        stats: null,
+        isLoading: true,
+        error: null,
+        refetchStats: () => {},
+        banUser: async () => {},
+        suspiciousUsers: [],
+        checkSuspiciousActivity: async () => {},
+      }}>
+        {children}
+      </AdminContext.Provider>
+    );
+  }
+
+  // Only proceed if user is authenticated and has admin role
+  const isAdmin = userInfo?.role === "admin" || userInfo?.role === "moderator";
+  
   // Fetch admin statistics
   const { data: stats, isLoading, error, refetch: refetchStats } = useQuery({
     queryKey: ["/api/admin/stats"],
-    enabled: userInfo?.role === "admin" || userInfo?.role === "moderator",
+    enabled: isAdmin,
   });
 
   // Check for suspicious activities

@@ -3,6 +3,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from "./contexts/AuthContext";
+import { AdminProvider } from "./contexts/AdminContext";
 import { NotificationProvider } from "./contexts/SimpleNotificationContext";
 import { SoundProvider } from "./hooks/useSoundContext";
 import { RoleGuard } from "./components/RoleGuard";
@@ -57,6 +58,7 @@ function App() {
         <BrowserRouter>
           <SoundProvider>
             <AuthProvider>
+              <AdminProvider>
               <NotificationProvider>
                 <Routes>
               {/* Public Routes */}
@@ -212,6 +214,7 @@ function App() {
               <Route path="*" element={<NotFound />} />
                 </Routes>
               </NotificationProvider>
+              </AdminProvider>
             </AuthProvider>
           </SoundProvider>
         </BrowserRouter>

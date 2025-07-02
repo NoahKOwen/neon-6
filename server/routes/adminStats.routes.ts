@@ -1,16 +1,19 @@
-import { Router } from 'express';
-import { authenticateToken } from '../middleware/auth';
-import { requirePermission } from '../middleware/rbac';
-import { adminLimiter } from '../middleware/rateLimiter';
-import { getAdminStats } from '../controllers/adminStats.controller';
+import { Router } from "express";
+import { getAdminStats } from "../controllers/adminStats.controller";
+import { authenticateToken, AuthenticatedRequest } from "../middleware/auth";
+import { adminLimiter } from "../middleware/rateLimiter";
+import { Response } from "express";
 
 const router = Router();
 
-// Apply rate limiting and authentication
-router.use(adminLimiter);
-router.use(authenticateToken);
+// Admin middleware to check role
+const requireAdmin = (req: AuthenticatedRequest, res: Response, next: Function) => {
+  if (!req.user || (req.user.role !== "admin" && req.user.role !== "moderator")) {
+    return res.status(403).json({ error: "Admin access required" });
+  }
+  next();
+};
 
-// Protected admin-only stats endpoint
-router.get('/stats', requirePermission('VIEW_ANALYTICS'), getAdminStats);
+router.get("/stats", adminLimiter, authenticateToken, requireAdmin, getAdminStats);
 
 export default router;
