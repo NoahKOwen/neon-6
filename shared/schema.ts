@@ -434,11 +434,11 @@ export const streakMilestones = pgTable("streak_milestones", {
 export const stakingTiers = pgTable("staking_tiers", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  duration: integer("duration").notNull(), // in days
+  duration: integer("duration_days").notNull(), // in days
   dailyRate: decimal("daily_rate", { precision: 10, scale: 6 }).notNull(), // per 10,000 XNRT per day
   roiPercent: decimal("roi_percent", { precision: 10, scale: 2 }).notNull(), // total ROI percentage
-  minAmount: decimal("min_amount", { precision: 20, scale: 2 }).notNull(),
-  maxAmount: decimal("max_amount", { precision: 20, scale: 2 }).notNull(),
+  minAmount: integer("min_amount").notNull(),
+  maxAmount: integer("max_amount").notNull(),
   description: text("description"),
   isActive: boolean("is_active").default(true).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
