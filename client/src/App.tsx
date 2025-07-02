@@ -46,6 +46,7 @@ import Loan from "./pages/Loan";
 import MicroInteractionsDemo from "./pages/MicroInteractionsDemo";
 import SoundEffectsDemo from "./pages/SoundEffectsDemo";
 import ROICalculatorPage from "./pages/ROICalculatorPage";
+import RoleGuardDemo from "./pages/RoleGuardDemo";
 // import StakingPlans from "./pages/StakingPlans"; // Removed
 // import StartStaking from "./pages/StartStaking"; // Removed
 
@@ -85,6 +86,7 @@ function App() {
               <Route path="/micro-interactions-demo" element={<Layout><MicroInteractionsDemo /></Layout>} />
               <Route path="/sound-effects-demo" element={<Layout><SoundEffectsDemo /></Layout>} />
               <Route path="/roi-calculator" element={<Layout><ROICalculatorPage /></Layout>} />
+              <Route path="/role-guard-demo" element={<Layout><RoleGuardDemo /></Layout>} />
 
               {/* Role-based Dashboard Routes */}
               <Route

@@ -1,10 +1,7 @@
 import { Navigate } from "react-router-dom";
-import {
-  useUserInfo,
-  hasRole,
-  hasAnyRole,
-  hasPermission,
-} from "@/hooks/useAuth";
+import { useAuth } from "@/contexts/AuthContext";
+import { usePermissions } from "@/hooks/usePermissions";
+import { useToast } from "@/hooks/use-toast";
 
 interface RoleGuardProps {
   children: JSX.Element;
@@ -21,7 +18,9 @@ export const RoleGuard = ({
   requiredPermission,
   fallbackRoute = "/dashboard",
 }: RoleGuardProps) => {
-  const { userInfo, isLoading, error } = useUserInfo();
+  const { userInfo, isLoading } = useAuth();
+  const { hasRole, hasAnyRole, hasPermission } = usePermissions();
+  const { toast } = useToast();
 
   // Show loading while fetching user info
   if (isLoading) {
@@ -32,26 +31,38 @@ export const RoleGuard = ({
     );
   }
 
-  // If there's an error or no user info, redirect to login
-  if (error || !userInfo) {
+  // If no user info, redirect to login
+  if (!userInfo) {
     return <Navigate to="/login" replace />;
   }
 
   // Check role-based access
-  if (requiredRole && !hasRole(userInfo.role, requiredRole)) {
+  if (requiredRole && !hasRole(requiredRole)) {
+    toast({
+      title: "Access Denied",
+      description: "You don't have the required role to access this page.",
+      variant: "destructive",
+    });
     return <Navigate to={fallbackRoute} replace />;
   }
 
   // Check multiple roles access
-  if (requiredRoles && !hasAnyRole(userInfo.role, requiredRoles)) {
+  if (requiredRoles && !hasAnyRole(requiredRoles)) {
+    toast({
+      title: "Access Denied",
+      description: "You don't have the required role to access this page.",
+      variant: "destructive",
+    });
     return <Navigate to={fallbackRoute} replace />;
   }
 
   // Check permission-based access
-  if (
-    requiredPermission &&
-    !hasPermission(userInfo.permissions, requiredPermission)
-  ) {
+  if (requiredPermission && !hasPermission(requiredPermission)) {
+    toast({
+      title: "Access Denied",
+      description: "You don't have the required permission to access this page.",
+      variant: "destructive",
+    });
     return <Navigate to={fallbackRoute} replace />;
   }
 

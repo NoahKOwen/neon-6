@@ -220,6 +220,15 @@ A complete Express.js backend API with TypeScript, PostgreSQL, JWT authenticatio
 
 ## Recent Changes
 
+- July 02, 2025: Role Guarding with Toast Notifications
+  - Verified RoleGuard component already implements toast notifications for unauthorized access attempts
+  - Created comprehensive RoleGuardDemo page (/role-guard-demo) for testing access control functionality
+  - Added visual demonstration showing how role-based and permission-based access control works
+  - Toast notifications appear when users attempt to access protected routes without proper authorization
+  - Notifications show specific error messages for role or permission requirements
+  - Users are redirected to their dashboard or a fallback route after unauthorized attempts
+  - Fixed suspicious activities controller with correct database column names (adBoostPercent, startTime)
+  - Resolved table alias issues in referral chain queries using raw SQL
 - January 01, 2025: Complete Staking Module Removal
   - Deleted all staking-related files from backend and frontend in preparation for clean rebuild
   - Backend files removed: stake.ts, stakingPlan.ts, staking.controller.ts, StakingPlan.controller.ts, UnifiedStaking files

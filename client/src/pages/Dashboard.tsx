@@ -511,6 +511,29 @@ function Dashboard() {
           {/* Onboarding Tutorial */}
           <OnboardingCard />
 
+          {/* Role Guard Demo */}
+          <Card className="border-0 shadow-xl bg-gradient-to-br from-red-50 via-red-100 to-orange-50 hover:shadow-2xl transition-all duration-500 hover:scale-[1.02] group overflow-hidden relative">
+            <div className="absolute inset-0 bg-gradient-to-br from-red-500/10 to-orange-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <CardHeader className="relative z-10">
+              <CardTitle className="flex items-center gap-3 text-red-900 text-xl">
+                <div className="p-2 bg-red-500/20 rounded-xl group-hover:bg-red-500/30 transition-colors animate-float">
+                  <Shield className="h-6 w-6" />
+                </div>
+                Role Guard Demo
+              </CardTitle>
+              <CardDescription className="text-red-700 text-base">
+                Test role-based access control with toast notifications for unauthorized access attempts
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="relative z-10">
+              <Link to="/role-guard-demo">
+                <Button className="w-full bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white font-semibold py-3 shadow-lg hover:shadow-xl transition-all duration-300">
+                  Test Access Control
+                  <ArrowUpRight className="ml-2 h-4 w-4" />
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
 
         </div>
 

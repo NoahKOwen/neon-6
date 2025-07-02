@@ -114,6 +114,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/rewards", rewardSyncRoutes);
   app.use("/api/admin", adminUserRoutes);
   app.use("/api/admin", adminStatsRoutes);
+  app.use("/api/admin", (await import("./routes/suspicious.routes")).default);
   app.use("/api/referrals", referralRoutes);
   app.use("/api/admin", adminMiningRoutes);
   app.use("/api/deposit", depositRoutesNew); // Corrected usage
