@@ -9,7 +9,7 @@ import { toast } from "@/hooks/use-toast";
 import { BarChart3, TrendingUp, Users, DollarSign, Calendar } from "lucide-react";
 import AdminNavigation from "../components/AdminNavigation";
 import PermissionGuard from "../components/PermissionGuard";
-import StakingChart from "../components/charts/StakingChart";
+// import StakingChart from "../components/charts/StakingChart"; // Removed
 import AnalyticsChart from "../components/charts/AnalyticsChart";
 import UserActivityChart from "../components/charts/UserActivityChart";
 
@@ -210,11 +210,14 @@ const Analytics = () => {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <StakingChart 
+              {/* <StakingChart 
                 data={analyticsData.stakingData} 
                 type="bar"
                 title="Staking by Tier"
-              />
+              /> */}
+              <div className="text-center text-muted-foreground p-8">
+                Staking chart temporarily unavailable
+              </div>
             </CardContent>
           </Card>
 
@@ -274,11 +277,14 @@ const Analytics = () => {
           </CardHeader>
           <CardContent>
             <div className="max-w-md mx-auto">
-              <StakingChart 
+              {/* <StakingChart 
                 data={analyticsData.stakingData} 
                 type="doughnut"
                 title="Tier Distribution"
-              />
+              /> */}
+              <div className="text-center text-muted-foreground p-8">
+                Staking chart temporarily unavailable
+              </div>
             </div>
           </CardContent>
         </Card>

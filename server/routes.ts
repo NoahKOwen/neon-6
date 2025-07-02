@@ -31,7 +31,7 @@ import userStatsRoutes from "./routes/userStats.routes";
 import { rewardSyncRoutes } from "./routes/rewardSync.routes";
 import rbacRoutes from "./routes/rbac.routes";
 import { loginController, registerController } from "./controllers/auth.controller";
-// import newStakingRoutes from "./routes/newStaking.routes"; // Temporarily disabled
+import stakingRoutes from "./routes/staking.routes";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // New wallet module routes (must be before general /api routes)
@@ -129,12 +129,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // app.use("/api/staking", stakingRoutes); // Removed
   // app.use("/api", stakingRoutes); // For direct API endpoints like /api/stakes, /api/stake - Removed
   // app.use("/api", stakingTiersRoutes); // Removed
-  // app.use("/api", stakeRoutes); // Add stake.ts routes - Removed
-  // app.use("/api/staking", stakingPlanRoutes); // Add StakingPlan routes - Removed
-  // app.use("/api", newStakingRoutes); // New staking API endpoints - Temporarily disabled
-  
-  // Unified Staking Routes (prefixed to avoid conflicts)
-  // app.use("/api/unified", unifiedStakingRoutes); // Removed
+  // New staking routes
+  app.use("/api", stakingRoutes);
   
   // Notification Routes
   app.use("/api/notifications", notificationRoutes);

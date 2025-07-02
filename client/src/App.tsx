@@ -14,6 +14,7 @@ import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import Tasks from "./pages/Tasks";
 // import Stake from "./pages/Stake"; // Removed
+import Staking from "./pages/Staking"; // New staking module
 import Wallet from "./pages/Wallet";
 import Deposit from "./pages/Deposit";
 import AdminDashboard from "./pages/AdminDashboard";
@@ -67,6 +68,7 @@ function App() {
               <Route path="/mining" element={<Layout><Mining /></Layout>} />
               <Route path="/tasks" element={<Layout><TaskList /></Layout>} />
               {/* <Route path="/stake" element={<Layout><Stake /></Layout>} /> */}
+              <Route path="/staking" element={<Layout><Staking /></Layout>} />
               {/* <Route path="/staking-dashboard" element={<Layout><StakingDashboard /></Layout>} /> */}
               {/* <Route path="/enhanced-stake" element={<Layout><EnhancedStaking /></Layout>} /> */}
               {/* <Route path="/staking-app" element={<Layout><StakingApp /></Layout>} /> */}

@@ -292,7 +292,7 @@ function Dashboard() {
               </CardDescription>
             </CardHeader>
             <CardContent className="relative z-10">
-              <Link to="/stake">
+              <Link to="/staking">
                 <Button className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-3 shadow-lg hover:shadow-xl transition-all duration-300">
                   Explore Staking Options
                   <ArrowUpRight className="ml-2 h-4 w-4" />

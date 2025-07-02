@@ -4,9 +4,10 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Calculator, TrendingUp, Info } from 'lucide-react';
-import ROICalculator from '@/components/ROICalculator';
+// import ROICalculator from '@/components/ROICalculator'; // Temporarily commented out
 import { useToast } from '@/hooks/use-toast';
-import type { StakingTierData } from '@/utils/roiCalculator';
+// import type { StakingTierData } from '@/utils/roiCalculator'; // Temporarily commented out
+type StakingTierData = any; // Temporary fix
 
 interface APIResponse {
   success: boolean;
@@ -159,11 +160,14 @@ export default function ROICalculatorPage() {
       </div>
 
       {/* ROI Calculator */}
-      <ROICalculator
+      {/* <ROICalculator
         tiers={stakingTiers}
         onStakeClick={handleStakeClick}
         className="mb-8"
-      />
+      /> */}
+      <div className="bg-muted p-8 rounded-lg text-center mb-8">
+        <p className="text-muted-foreground">ROI Calculator temporarily unavailable</p>
+      </div>
 
       {/* Tier Overview */}
       {!isLoading && stakingTiers.length > 0 && (

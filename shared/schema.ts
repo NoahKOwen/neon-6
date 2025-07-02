@@ -430,11 +430,45 @@ export const streakMilestones = pgTable("streak_milestones", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Staking System Tables
+export const stakingTiers = pgTable("staking_tiers", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  duration: integer("duration").notNull(), // in days
+  dailyRate: decimal("daily_rate", { precision: 10, scale: 6 }).notNull(), // per 10,000 XNRT per day
+  roiPercent: decimal("roi_percent", { precision: 10, scale: 2 }).notNull(), // total ROI percentage
+  minAmount: decimal("min_amount", { precision: 20, scale: 2 }).notNull(),
+  maxAmount: decimal("max_amount", { precision: 20, scale: 2 }).notNull(),
+  description: text("description"),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const stakes = pgTable("stakes", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id),
+  tierId: integer("tier_id")
+    .notNull()
+    .references(() => stakingTiers.id),
+  amount: decimal("amount", { precision: 20, scale: 2 }).notNull(),
+  reward: decimal("reward", { precision: 20, scale: 2 }).notNull(),
+  startDate: timestamp("start_date").defaultNow().notNull(),
+  endDate: timestamp("end_date").notNull(),
+  status: text("status").default("active").notNull(), // active, completed, cancelled
+  claimedAt: timestamp("claimed_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // RELATIONS - Updated for unified staking system
 export const usersRelations = relations(users, ({ one, many }) => ({
   wallet: one(xnrtWallets),
   deposits: many(deposits),
   stakingPositions: many(stakingPositions),
+  stakes: many(stakes),
   withdrawals: many(withdrawals),
   miningSessions: many(miningSessions),
   kycSubmissions: many(kycSubmissions),
@@ -599,6 +633,16 @@ export const xpLogsRelations = relations(xpLogs, ({ one }) => ({
   user: one(users, { fields: [xpLogs.userId], references: [users.id] }),
 }));
 
+// Staking Relations
+export const stakingTiersRelations = relations(stakingTiers, ({ many }) => ({
+  stakes: many(stakes),
+}));
+
+export const stakesRelations = relations(stakes, ({ one }) => ({
+  user: one(users, { fields: [stakes.userId], references: [users.id] }),
+  tier: one(stakingTiers, { fields: [stakes.tierId], references: [stakingTiers.id] }),
+}));
+
 // Zod schemas (unchanged)
 export const insertUserSchema = createInsertSchema(users).pick({
   email: true,
@@ -681,6 +725,20 @@ export const insertTaskSchema = createInsertSchema(tasks).omit({
 export const insertDailyCheckinSchema = createInsertSchema(dailyCheckins).omit({
   id: true,
   createdAt: true,
+});
+
+// Staking schemas
+export const insertStakingTierSchema = createInsertSchema(stakingTiers).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertStakeSchema = createInsertSchema(stakes).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  claimedAt: true,
 });
 
 export const insertStakingPlanSchema = createInsertSchema(stakingPlans).omit({
@@ -913,9 +971,11 @@ export type User = typeof users.$inferSelect;
 export type Deposit = typeof deposits.$inferSelect;
 export type Wallet = typeof wallets.$inferSelect;
 export type XnrtWallet = typeof xnrtWallets.$inferSelect;
-// Legacy types removed - using new unified staking types
-export type StakingTier = typeof stakingPlans.$inferSelect; // Backward compatibility
-export type Stake = typeof stakingPositions.$inferSelect; // Backward compatibility
+// New staking types
+export type StakingTier = typeof stakingTiers.$inferSelect;
+export type Stake = typeof stakes.$inferSelect;
+export type InsertStakingTier = z.infer<typeof insertStakingTierSchema>;
+export type InsertStake = z.infer<typeof insertStakeSchema>;
 export type ReferralReward = typeof referralRewards.$inferSelect;
 export type ReferralConfig = typeof referralConfig.$inferSelect;
 export type Withdrawal = typeof withdrawals.$inferSelect;
